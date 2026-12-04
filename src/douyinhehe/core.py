@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import time
+import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
-import hashlib
 from pathlib import Path
 from urllib.parse import urlsplit
+from .file_ops import file_sha256 as file_sha256
 
 KEYWORDS = {
     "Nhà bếp": ["厨房好物", "厨房神器", "厨房收纳", "厨房用品"],
@@ -28,13 +31,6 @@ def user_data_dir() -> Path:
 def now_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-
-def file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with Path(path).open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -127,16 +123,27 @@ class Store:
                 cache_key TEXT PRIMARY KEY, text TEXT NOT NULL, created_at TEXT NOT NULL
             );
             """)
+            conn.execute("BEGIN IMMEDIATE")
             existing = {row[1] for row in conn.execute("PRAGMA table_info(sources)")}
             for col in ("expires_on", "evidence_file", "evidence_sha256"):
                 if col not in existing:
                     conn.execute(f"ALTER TABLE sources ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
+            job_columns = {row[1] for row in conn.execute("PRAGMA table_info(render_jobs)")}
+            for name, definition in (("owner_token", "TEXT NOT NULL DEFAULT ''"),
+                                     ("lease_expires", "REAL NOT NULL DEFAULT 0")):
+                if name not in job_columns:
+                    conn.execute(f"ALTER TABLE render_jobs ADD COLUMN {name} {definition}")
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         conn = sqlite3.connect(self.path, timeout=15)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def save_source(self, grant: LicenseGrant, niche: str = "", score: float = 0) -> int:
         """Persist only URL and rights flags, never personal permission materials."""
@@ -239,18 +246,25 @@ class Store:
             row = conn.execute("SELECT * FROM render_jobs WHERE status='pending' ORDER BY id LIMIT 1").fetchone()
             if row is None:
                 return None
-            conn.execute("""UPDATE render_jobs SET status='running',
-                attempts=attempts+1,updated_at=? WHERE id=?""", (now_utc(), row['id']))
-            return dict(row)
+            token = uuid.uuid4().hex
+            conn.execute("""UPDATE render_jobs SET status='running', owner_token=?, lease_expires=?,
+                attempts=attempts+1,updated_at=? WHERE id=?""", (token, time.time() + 120, now_utc(), row['id']))
+            return dict(row) | {"owner_token": token}
 
-    def finish_render(self, job_id: int, path: str, error: str) -> None:
+    def heartbeat_render(self, job_id: int, owner_token: str) -> bool:
+        with self._connect() as conn:
+            return conn.execute("""UPDATE render_jobs SET lease_expires=?,updated_at=?
+                WHERE id=? AND status='running' AND owner_token=? AND lease_expires>?""",
+                (time.time() + 120, now_utc(), job_id, owner_token, time.time())).rowcount == 1
+
+    def finish_render(self, job_id: int, path: str, error: str, *, owner_token: str) -> None:
         with self._connect() as conn:
             cur = conn.execute("""UPDATE render_jobs
-                SET status=?,result_path=?,error=?,updated_at=?
-                WHERE id=? AND status='running'""",
-                ("failed" if error else "done", path, error, now_utc(), job_id))
+                SET status=?,result_path=?,error=?,updated_at=?,owner_token='',lease_expires=0
+                WHERE id=? AND status='running' AND owner_token=? AND lease_expires>?""",
+                ("failed" if error else "done", path, error, now_utc(), job_id, owner_token, time.time()))
             if cur.rowcount != 1:
-                raise RuntimeError("Render job was not running")
+                raise RuntimeError("Render job lease was lost")
 
     def retry_failed_renders(self) -> int:
         with self._connect() as conn:
@@ -258,10 +272,11 @@ class Store:
                 WHERE status='failed'""", (now_utc(),)).rowcount
 
     def recover_interrupted_renders(self) -> int:
-        """Only safe for local renders, never for remote posts (risk of duplicates)."""
+        """Recover only expired claims, including interrupted jobs from older databases."""
         with self._connect() as conn:
-            return conn.execute("""UPDATE render_jobs SET status='pending',updated_at=?
-                WHERE status='running'""", (now_utc(),)).rowcount
+            return conn.execute("""UPDATE render_jobs SET status='pending',updated_at=?,
+                owner_token='',lease_expires=0 WHERE status='running' AND lease_expires<=?""",
+                (now_utc(), time.time())).rowcount
 
     def render_counts(self) -> dict[str, int]:
         with self._connect() as conn:

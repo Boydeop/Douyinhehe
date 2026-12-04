@@ -11,6 +11,9 @@ import csv
 import hashlib
 import json
 import re
+import threading
+from contextlib import contextmanager
+from concurrent.futures import CancelledError
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
@@ -19,6 +22,7 @@ from .core import LicenseGrant, Store, file_sha256, now_utc
 from .downloader import parse_douyin_urls
 from .media import EditPreset, probe_video, render_video, safe_source_metadata
 from .editor_ops import safe_output_path
+from .file_ops import atomic_write_text
 
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm"}
 REQUIRED_COLUMNS = ("file", "original_url")
@@ -155,22 +159,59 @@ def read_manifest(path: Path, *, limit: int = 500) -> list[BatchItem]:
     return result
 
 
-def job_key(item: BatchItem) -> str:
-    encoded = json.dumps(item.payload(), ensure_ascii=False, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(b"douyinhehe-v2-render\x00" + encoded).hexdigest()
+def _hash_input(path: Path, progress: Callable[[str], None] | None,
+                cancelled: Callable[[], bool] | None) -> str:
+    previous = -1
+
+    def report(done: int, total: int) -> None:
+        nonlocal previous
+        percent = done * 100 // max(1, total)
+        if progress and percent != previous:
+            progress(f"{percent}% · {path.name}")
+            previous = percent
+
+    return file_sha256(path, cancelled=cancelled, progress=report)
 
 
-def enqueue_manifest(store: Store, path: Path) -> tuple[int, int]:
+def job_key(item: BatchItem, *, progress: Callable[[str], None] | None = None,
+            cancelled: Callable[[], bool] | None = None) -> str:
+    payload = item.payload()
+    payload["input_sha256"] = {"file": _hash_input(item.file, progress, cancelled),
+                               "subtitle": _hash_input(item.subtitle, progress, cancelled) if item.subtitle else None}
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(b"douyinhehe-v3-render\x00" + encoded).hexdigest()
+
+
+def enqueue_manifest(store: Store, path: Path, *, progress: Callable[[str], None] | None = None,
+                     cancelled: Callable[[], bool] | None = None) -> tuple[int, int]:
     items = read_manifest(path)
-    return store.enqueue_renders([(job_key(item), item.payload()) for item in items])
+    jobs = [(job_key(item, progress=progress, cancelled=cancelled), item.payload()) for item in items]
+    if cancelled and cancelled():
+        raise CancelledError("Đã hủy nhập manifest.")
+    return store.enqueue_renders(jobs)
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+
+@contextmanager
+def _render_lease(store: Store, job: dict):
+    stopped = threading.Event()
+
+    def heartbeat():
+        while not stopped.wait(10):
+            try:
+                if not store.heartbeat_render(job["id"], job["owner_token"]):
+                    return
+            except Exception:
+                # A temporary SQLite lock can be retried while the lease is valid.
+                continue
+
+    worker = threading.Thread(target=heartbeat, daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stopped.set()
+        worker.join()
 
 
 def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None = None,
@@ -183,45 +224,50 @@ def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None
         job = store.claim_next_render()
         if job is None:
             break
-        try:
-            item = BatchItem.from_payload(json.loads(job["payload"]))
-            item.validate()  # permissions and source can change since enqueue
-            source_hash = _sha256(item.file)
-            filename = re.sub(r"[^\w.-]", "_", item.file.stem, flags=re.UNICODE)[:64]
-            dest = outdir / f"{filename}_{job['job_key'][:10]}.mp4"
-            # A previous attempt may have written MP4 before the DB state was
-            # committed. Never overwrite that orphan on retry: export a new
-            # uniquely named MP4 and keep both available for inspection.
-            if dest.exists():
-                dest = safe_output_path(outdir, dest)
-            if progress:
-                progress(f"#{job['id']} Render {item.file.name}")
-            render_video(item.file, dest, item.preset(), progress)
-            meta = probe_video(dest)
-            sidecar = {
-                "schema": "douyinhehe.provenance.v2", "created_at": now_utc(),
-                "source_url": safe_source_metadata(item.original_url), "commercial": item.commercial,
-                "derivative": item.derivative, "platforms": item.platforms,
-                "niche": item.niche, "source_sha256": source_hash,
-                "output_sha256": _sha256(dest),
-                "streams": [{"codec_type": s.get("codec_type"), "codec_name": s.get("codec_name"),
-                             "width": s.get("width"), "height": s.get("height")}
-                            for s in meta.get("streams", [])],
-            }
-            sidecar_path = dest.with_suffix(".provenance.json")
-            sidecar_path.write_text(json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
-            store.finish_render(job["id"], str(dest), "")
-            done += 1
-        except Exception as exc:
-            store.finish_render(job["id"], "", f"{type(exc).__name__}: {exc}"[:800])
-            failed += 1
-            if progress:
-                progress(f"#{job['id']} lỗi: {type(exc).__name__}: {exc}")
+        with _render_lease(store, job):
+            try:
+                item = BatchItem.from_payload(json.loads(job["payload"]))
+                item.validate()  # permissions and source can change since enqueue
+                source_hash = file_sha256(item.file)
+                filename = re.sub(r"[^\w.-]", "_", item.file.stem, flags=re.UNICODE)[:64]
+                dest = outdir / f"{filename}_{job['job_key'][:10]}.mp4"
+                # A previous attempt may have written MP4 before the DB state was
+                # committed. Never overwrite that orphan on retry: export a new
+                # uniquely named MP4 and keep both available for inspection.
+                if dest.exists():
+                    dest = safe_output_path(outdir, dest)
+                if progress:
+                    progress(f"#{job['id']} Render {item.file.name}")
+                render_video(item.file, dest, item.preset(), progress)
+                meta = probe_video(dest)
+                sidecar = {
+                    "schema": "douyinhehe.provenance.v2", "created_at": now_utc(),
+                    "source_url": safe_source_metadata(item.original_url), "commercial": item.commercial,
+                    "derivative": item.derivative, "platforms": item.platforms,
+                    "niche": item.niche, "source_sha256": source_hash,
+                    "output_sha256": file_sha256(dest),
+                    "streams": [{"codec_type": s.get("codec_type"), "codec_name": s.get("codec_name"),
+                                 "width": s.get("width"), "height": s.get("height")}
+                                for s in meta.get("streams", [])],
+                }
+                sidecar_path = dest.with_suffix(".provenance.json")
+                atomic_write_text(sidecar_path, json.dumps(sidecar, ensure_ascii=False, indent=2))
+                store.finish_render(job["id"], str(dest), "", owner_token=job["owner_token"])
+                done += 1
+            except Exception as exc:
+                if store.heartbeat_render(job["id"], job["owner_token"]):
+                    store.finish_render(job["id"], "", f"{type(exc).__name__}: {exc}"[:800],
+                                        owner_token=job["owner_token"])
+                failed += 1
+                if progress:
+                    progress(f"#{job['id']} lỗi: {type(exc).__name__}: {exc}")
     return {"done": done, "failed": failed, "pending": store.render_counts().get("pending", 0)}
 
 
 def create_local_manifest(folder: Path, manifest: Path, *, creator: str = "", evidence: str = "",
-                          rights_confirmed: bool = False, expires_on: str = "") -> Path:
+                          rights_confirmed: bool = False, expires_on: str = "",
+                          progress: Callable[[str], None] | None = None,
+                          cancelled: Callable[[], bool] | None = None) -> Path:
     """Import self-shot or otherwise licensed local clips without a Douyin URL."""
     if not rights_confirmed:
         raise PermissionError("Phải xác nhận quyền dùng thương mại và biên tập video nguồn.")
@@ -231,16 +277,19 @@ def create_local_manifest(folder: Path, manifest: Path, *, creator: str = "", ev
     files = [p for p in sorted(folder.iterdir()) if p.is_file() and p.suffix.lower() in ALLOWED_EXTENSIONS]
     if not 1 <= len(files) <= 500:
         raise ValueError("Chỉ hỗ trợ từ 1 đến 500 video hợp lệ mỗi lần nhập.")
-    rows = [{"file": str(path), "original_url": "local://" + _sha256(path),
-             "commercial": True, "derivative": True, "expires_on": expires_on} for path in files]
+    rows = []
+    for index, path in enumerate(files, 1):
+        if progress:
+            progress(f"[{index}/{len(files)}] {path.name}")
+        digest = _hash_input(path, progress, cancelled)
+        rows.append({"file": str(path), "original_url": "local://" + digest,
+                     "commercial": True, "derivative": True, "expires_on": expires_on})
     dest = Path(manifest).resolve()
     if dest.suffix.lower() != ".json":
         raise ValueError("Manifest xuất cần đuôi .json.")
     # Only write after every grant passes validation.
     for row in rows:
-        LicenseGrant(row["original_url"], "", "", True, True, expires_on=expires_on).validate()
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    part = dest.with_suffix(".tmp")
-    part.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    part.replace(dest)
-    return dest
+        LicenseGrant(str(row["original_url"]), "", "", True, True, expires_on=expires_on).validate()
+    if cancelled and cancelled():
+        raise CancelledError("Đã hủy tạo manifest.")
+    return atomic_write_text(dest, json.dumps(rows, ensure_ascii=False, indent=2))

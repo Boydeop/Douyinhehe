@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .core import user_data_dir
+from .file_ops import atomic_write_text
 
 DEFAULT_GLOSSARIES = {
     "Gia dụng": {"收纳": "sắp xếp và lưu trữ", "折叠": "gấp gọn", "防滑": "chống trượt", "厨房": "nhà bếp"},
@@ -42,8 +43,4 @@ def load_glossary(niche: str) -> dict[str, str]:
 def save_glossary(niche: str, value: dict[str, str]) -> Path:
     terms = validate_glossary(value)
     path = glossary_path(niche)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(terms, ensure_ascii=False, indent=2), encoding="utf-8")
-    temporary.replace(path)
-    return path
+    return atomic_write_text(path, json.dumps(terms, ensure_ascii=False, indent=2))

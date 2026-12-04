@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import re
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from .media import _subtitle_filter, find_binary, probe_video
-from .subtitles import Caption, parse_srt
+from .resources import RENDER_LOCK
+from .subtitles import Caption, parse_srt, trim_srt
 
 _STAMP = re.compile(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})")
 
@@ -74,10 +76,17 @@ def preview_five_seconds(video: Path, subtitle: Path, dest: Path, *, start: floa
     if target in (Path(video).resolve(), Path(subtitle).resolve()):
         raise ValueError("File preview không được ghi đè nguồn.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-ss", str(start),
-           "-i", str(video), "-t", "5", "-vf", _subtitle_filter(subtitle),
-           "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-c:a", "aac", str(target)]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+    with tempfile.TemporaryDirectory(prefix="douyinhehe-subtitle-") as folder:
+        staged = Path(folder) / "captions.srt"
+        has_captions = trim_srt(subtitle, staged, start, start + 5)
+        cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-filter_threads", "2", "-ss", str(start),
+               "-i", str(video), "-t", "5"]
+        if has_captions:
+            cmd += ["-vf", _subtitle_filter(staged)]
+        cmd += ["-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
+                "-c:v", "libx264", "-threads", "2", "-preset", "ultrafast", "-crf", "25", "-c:a", "aac", str(target)]
+        with RENDER_LOCK:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
     if result.returncode:
         target.unlink(missing_ok=True)
         raise RuntimeError("Không thể render xem trước: " + (result.stderr or "")[-700:])

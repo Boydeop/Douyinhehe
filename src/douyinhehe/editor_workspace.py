@@ -27,7 +27,7 @@ except ImportError:
     MULTIMEDIA_AVAILABLE = False
 
 from .core import user_data_dir
-from .editor_ops import (clip_duration, safe_output_path, preview_preset,
+from .editor_ops import (ClipEditState, clip_duration, safe_output_path, preview_preset,
                          preset_from_editor_state, seconds_label)
 from .logging_support import redact
 from .media import EditPreset, probe_video, render_video
@@ -61,7 +61,9 @@ class EditorWorkspace(QWidget):
         self._last_export: Path | None = None
         self._source_generation = 0
         self._frame_generation = 0
-        self._clip_states: dict[Path, dict] = {}
+        self._clip_states: dict[Path, ClipEditState] = {}
+        self._clip_tokens: dict[Path, object] = {}
+        self._playback_offset = 0.0
         self._build()
         self._default_edit_state = self._capture_edit_state()
         self.setAcceptDrops(True)
@@ -129,6 +131,7 @@ class EditorWorkspace(QWidget):
         self.preview_stack.setMinimumHeight(360)
         self.canvas = MaskCanvas()
         self.canvas.setMinimumSize(250, 310)
+        self.player: QMediaPlayer | None
         if MULTIMEDIA_AVAILABLE:
             self.player = QMediaPlayer(self)
             self.audio_output = QAudioOutput(self)
@@ -230,10 +233,10 @@ class EditorWorkspace(QWidget):
         tab = QWidget()
         form = QFormLayout(tab)
         form.setVerticalSpacing(12)
-        self.size = QComboBox()
+        self.output_size_combo = QComboBox()
         for name, w, h in OUTPUT_FORMATS:
-            self.size.addItem(name, (w, h))
-        form.addRow("Khung đầu ra", self.size)
+            self.output_size_combo.addItem(name, (w, h))
+        form.addRow("Khung đầu ra", self.output_size_combo)
         self.fit = QComboBox()
         self.fit.addItem("Cắt vừa khung", "crop")
         self.fit.addItem("Giữ toàn cảnh, viền đen", "pad")
@@ -347,6 +350,7 @@ class EditorWorkspace(QWidget):
                 continue
             if file not in self.sources:
                 self.sources.append(file)
+                self._clip_tokens[file] = object()
                 item = QListWidgetItem(file.name)
                 item.setToolTip(str(file))
                 item.setData(Qt.ItemDataRole.UserRole, str(file))
@@ -355,35 +359,47 @@ class EditorWorkspace(QWidget):
             self.clip_list.setCurrentRow(0)
         self._refresh_enabled()
 
-    def _capture_edit_state(self) -> dict:
-        """Keep edits separately for each local clip until the app closes."""
-        return {
-            "size": self.size.currentIndex(),
-            "output_size": tuple(self.size.currentData()),
-            "fit": self.fit.currentIndex(),
-            "fit_mode": self.fit.currentData(),
-            "brightness": self.brightness.value(),
-            "contrast": self.contrast.value(),
-            "saturation": self.saturation.value(),
-            "trim_start": self.trim_start.value(),
-            "trim_end": self.trim_end.value(),
-            "mask_type": self.mask_type.currentIndex(),
-            "mask_mode": self.mask_type.currentData(),
-            "masks": tuple(self.canvas.regions()),
-            "cta": self.cta.text(),
-            "source_url": self.source_url.text(),
-            "subtitle": self.subtitle.text(),
-            "voice": self.voice.text(),
-        }
+    def generated_file_target(self) -> tuple[Path, object] | None:
+        if self.source is None:
+            return None
+        return self.source, self._clip_tokens[self.source]
 
-    def _restore_edit_state(self, saved: dict) -> None:
-        for name in ("size", "fit", "mask_type"):
-            getattr(self, name).setCurrentIndex(saved[name])
+    def attach_generated_file(self, target: tuple[Path, object] | None, path: Path, kind: str) -> None:
+        """Apply a worker result to the clip selected when the task was submitted."""
+        if kind not in {"subtitle", "voice"}:
+            raise ValueError("Unsupported generated file kind")
+        if target is None:
+            return
+        source, token = target
+        if self._clip_tokens.get(source) is not token:
+            return
+        if self.source == source:
+            getattr(self, kind).setText(str(path))
+        else:
+            state = self._clip_states.get(source, self._default_edit_state)
+            self._clip_states[source] = (replace(state, subtitle=str(path)) if kind == "subtitle"
+                                         else replace(state, voice=str(path)))
+
+    def _capture_edit_state(self) -> ClipEditState:
+        return ClipEditState(
+            output_size=tuple(self.output_size_combo.currentData()),
+            fit_mode=self.fit.currentData(), mask_mode=self.mask_type.currentData(),
+            brightness=self.brightness.value(), contrast=self.contrast.value(),
+            saturation=self.saturation.value(), trim_start=self.trim_start.value(),
+            trim_end=self.trim_end.value(), masks=tuple(self.canvas.regions()),
+            cta=self.cta.text(), source_url=self.source_url.text(),
+            subtitle=self.subtitle.text(), voice=self.voice.text(),
+        )
+
+    def _restore_edit_state(self, saved: ClipEditState) -> None:
+        self.output_size_combo.setCurrentIndex(self.output_size_combo.findData(saved.output_size))
+        self.fit.setCurrentIndex(self.fit.findData(saved.fit_mode))
+        self.mask_type.setCurrentIndex(self.mask_type.findData(saved.mask_mode))
         for name in ("brightness", "contrast", "saturation", "trim_start", "trim_end"):
-            getattr(self, name).setValue(saved[name])
+            getattr(self, name).setValue(getattr(saved, name))
         for name in ("cta", "source_url", "subtitle", "voice"):
-            getattr(self, name).setText(saved[name])
-        self.canvas.set_regions(saved["masks"])
+            getattr(self, name).setText(getattr(saved, name))
+        self.canvas.set_regions(saved.masks)
 
     def select_clip(self, item, _previous=None):
         if self.source is not None and self.source in self.sources:
@@ -397,6 +413,7 @@ class EditorWorkspace(QWidget):
             return
         source = Path(item.data(Qt.ItemDataRole.UserRole))
         self.source = source
+        self._playback_offset = 0.0
         generation = self._source_generation
         self._frame = None
         self.source_duration = 0.0
@@ -433,6 +450,7 @@ class EditorWorkspace(QWidget):
         if self.player:
             self.player.stop()
         self.sources.remove(path)
+        self._clip_tokens.pop(path, None)
         self._clip_states.pop(path, None)
         self.clip_list.takeItem(index)
         if self.clip_list.count():
@@ -449,6 +467,8 @@ class EditorWorkspace(QWidget):
         if self.player:
             self.player.stop()
         self.sources.clear()
+        self._clip_tokens.clear()
+        self._playback_offset = 0.0
         self._clip_states.clear()
         self.source = None
         self._source_generation += 1
@@ -492,7 +512,7 @@ class EditorWorkspace(QWidget):
         )
 
     def current_seconds(self):
-        return self.current_millis() / 1000
+        return self._playback_offset + self.current_millis() / 1000
 
     def _start_scrub(self):
         self._dragging = True
@@ -521,6 +541,8 @@ class EditorWorkspace(QWidget):
     def restore_original(self):
         if not self.source:
             return
+        self._playback_offset = 0.0
+        self._duration_ms = round(self.source_duration * 1000)
         if self.player:
             self.player.stop()
             self.player.setSource(QUrl.fromLocalFile(str(self.source)))
@@ -568,7 +590,7 @@ class EditorWorkspace(QWidget):
         source_generation = self._source_generation
         position = self.current_seconds()
         fit = self.fit.currentData()
-        w, h = self.size.currentData()
+        w, h = self.output_size_combo.currentData()
         if w > h:
             width, height = 640, 360
         elif w == h:
@@ -588,7 +610,7 @@ class EditorWorkspace(QWidget):
         self.owner.job(
             "Đọc khung video", lambda report: extract_preview_frame(
                 path, temp, seconds=position, fit=fit, width=width, height=height
-            ), ready
+            ), ready, resource="render"
         )
 
     def detect_subtitles(self):
@@ -659,6 +681,7 @@ class EditorWorkspace(QWidget):
             self.preview_stack.setCurrentIndex(0)
             if self.player:
                 self.player.stop()
+                self._playback_offset = sample.trim_start
                 self.player.setSource(QUrl.fromLocalFile(str(result)))
                 self.player.play()
                 self.play_button.setText("⏸ Tạm dừng")
@@ -668,7 +691,7 @@ class EditorWorkspace(QWidget):
             "Render xem thử video thật",
             lambda progress: render_video(source, destination, sample, progress),
             done,
-            lambda error: self._busy_state(False, "Render xem thử thất bại: " + error[:200]),
+            lambda error: self._busy_state(False, "Render xem thử thất bại: " + error[:200]), resource="render",
         )
 
     def export(self, *, batch: bool):
@@ -739,7 +762,7 @@ class EditorWorkspace(QWidget):
                 )
         self.owner.job(
             "Xuất MP4 bằng FFmpeg", task, done,
-            lambda error: self._busy_state(False, "Render thất bại: " + error[:240]),
+            lambda error: self._busy_state(False, "Render thất bại: " + error[:240]), resource="render",
         )
 
     def open_output(self):

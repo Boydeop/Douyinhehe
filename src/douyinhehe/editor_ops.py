@@ -1,40 +1,67 @@
 """Small editor operations that can be unit tested without Qt installed."""
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Mapping, Any
 
 from .media import EditPreset
 from .studio_engine import MaskRegion, parse_regions
 
 
-def preset_from_editor_state(state: dict) -> EditPreset:
-    """Build a validated independent render preset from one clip's Qt snapshot.
+@dataclass(frozen=True)
+class ClipEditState:
+    """Immutable clip settings, independent of Qt widget indices."""
+    output_size: tuple[int, int]
+    fit_mode: str
+    mask_mode: str
+    brightness: float = 0
+    contrast: float = 1
+    saturation: float = 1
+    trim_start: float = 0
+    trim_end: float = 0
+    masks: tuple[MaskRegion, ...] = ()
+    cta: str = ""
+    source_url: str = ""
+    subtitle: str = ""
+    voice: str = ""
 
-    This runs without Qt, so batch exports can freeze each clip's options
-    before the worker starts. A missing saved state must be handled by the
-    caller, never by accidentally borrowing another clip's values.
-    """
-    if not isinstance(state, dict):
+    @classmethod
+    def from_mapping(cls, state: Mapping[str, Any]) -> "ClipEditState":
+        size = state["output_size"]
+        if (not isinstance(size, (tuple, list)) or len(size) != 2 or
+                any(type(n) is not int for n in size)):
+            raise ValueError("Khung hình video không hợp lệ.")
+        return cls(
+            output_size=(size[0], size[1]), fit_mode=state["fit_mode"], mask_mode=state["mask_mode"],
+            brightness=float(state["brightness"]), contrast=float(state["contrast"]),
+            saturation=float(state["saturation"]), trim_start=float(state["trim_start"]),
+            trim_end=float(state["trim_end"]), masks=parse_regions(state["masks"]),
+            cta=str(state["cta"]), source_url=str(state["source_url"]),
+            subtitle=str(state["subtitle"]), voice=str(state["voice"]),
+        )
+
+    def preset(self) -> EditPreset:
+        preset = EditPreset(
+            width=self.output_size[0], height=self.output_size[1], fit=self.fit_mode,
+            brightness=self.brightness, contrast=self.contrast, saturation=self.saturation,
+            cta=self.cta.strip(), original_url=self.source_url.strip(),
+            subtitle=Path(self.subtitle).expanduser() if self.subtitle.strip() else None,
+            narration=Path(self.voice).expanduser() if self.voice.strip() else None,
+            masks=tuple(replace(region, mode=self.mask_mode) for region in self.masks),
+            trim_start=self.trim_start, trim_end=self.trim_end or None,
+        )
+        preset.validate()
+        return preset
+
+
+def preset_from_editor_state(state: ClipEditState | dict | None) -> EditPreset:
+    """Accept typed snapshots and legacy dictionary callers."""
+    if isinstance(state, dict):
+        state = ClipEditState.from_mapping(state)
+    if not isinstance(state, ClipEditState):
         raise ValueError("Thiếu cấu hình chỉnh sửa cho clip.")
-    size = state["output_size"]
-    if (not isinstance(size, (tuple, list)) or len(size) != 2 or
-            any(type(n) is not int for n in size)):
-        raise ValueError("Khung hình video không hợp lệ.")
-    masks = tuple(MaskRegion(region.x, region.y, region.width, region.height,
-                             state["mask_mode"]) for region in parse_regions(state["masks"]))
-    preset = EditPreset(
-        width=size[0], height=size[1], fit=state["fit_mode"],
-        brightness=float(state["brightness"]), contrast=float(state["contrast"]),
-        saturation=float(state["saturation"]), cta=str(state["cta"]).strip(),
-        original_url=str(state["source_url"]).strip(),
-        subtitle=Path(state["subtitle"]).expanduser() if state["subtitle"].strip() else None,
-        narration=Path(state["voice"]).expanduser() if state["voice"].strip() else None,
-        masks=masks, trim_start=float(state["trim_start"]),
-        trim_end=float(state["trim_end"]) if state["trim_end"] else None,
-    )
-    preset.validate()
-    return preset
+    return state.preset()
 
 
 def clip_duration(info: dict) -> float:
@@ -80,7 +107,7 @@ def preview_preset(preset: EditPreset, *, source_duration: float = 0.0) -> EditP
         size = (480, 480)
     else:
         size = (360, 640)
-    return replace(preset, width=size[0], height=size[1], trim_end=end)
+    return replace(preset, width=size[0], height=size[1], trim_end=end, encoder_preset="veryfast")
 
 
 def seconds_label(milliseconds: int) -> str:
