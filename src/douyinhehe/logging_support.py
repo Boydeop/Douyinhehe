@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .core import user_data_dir
 
+_LOG_LOCK = threading.RLock()
 _LOG_MAX_BYTES = 2 * 1024 * 1024
 _PATTERNS = (
     (re.compile(r"(?im)(?:cookie|set-cookie)\s*:\s*[^\r\n]+"), "[REDACTED_COOKIE_HEADER]"),
@@ -35,16 +38,17 @@ def log_path() -> Path:
 
 
 def write_event(event: str, message: str) -> None:
-    path = log_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.stat().st_size > _LOG_MAX_BYTES:
-        rotated = path.with_suffix(".previous.jsonl")
-        rotated.unlink(missing_ok=True)
-        path.replace(rotated)
-    entry = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-             "event": redact(event)[:60], "message": redact(message)[:1200]}
-    with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    with _LOG_LOCK:
+        path = log_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() and path.stat().st_size > _LOG_MAX_BYTES:
+            rotated = path.with_suffix(".previous.jsonl")
+            rotated.unlink(missing_ok=True)
+            path.replace(rotated)
+        entry = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                 "event": redact(event)[:60], "message": redact(message)[:1200]}
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 def export_redacted_logs(target: Path) -> Path:
@@ -61,3 +65,14 @@ def export_redacted_logs(target: Path) -> Path:
         for line in src:
             dst.write(redact(line))
     return target
+
+
+def write_exception(trace: str) -> None:
+    """Retain the redacted traceback in bounded log records, including its final frame."""
+    sanitized = redact(trace)
+    identifier = uuid.uuid4().hex
+    try:
+        for offset in range(0, len(sanitized), 1000):
+            write_event(f"worker_exception/{identifier}/{offset // 1000}", sanitized[offset:offset + 1000])
+    except OSError:
+        pass

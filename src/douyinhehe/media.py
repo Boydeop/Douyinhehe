@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import json
+import copy
+from functools import lru_cache
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit, urlunsplit
 from .studio_engine import MaskRegion, parse_regions, mask_filter_chain
+from .resources import RENDER_LOCK
 
 
 def find_binary(name: str) -> str:
@@ -37,8 +40,15 @@ def probe_video(path: Path, ffprobe: str | None = None) -> dict:
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(source)
-    cmd = [ffprobe or find_binary("ffprobe"), "-v", "error", "-show_format", "-show_streams",
-           "-of", "json", str(source)]
+    stat = source.stat()
+    signature = (stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino)
+    return copy.deepcopy(_cached_probe(str(source.resolve()), ffprobe or find_binary("ffprobe"), signature))
+
+
+@lru_cache(maxsize=128)
+def _cached_probe(source: str, ffprobe: str, signature: tuple[int, ...]) -> dict:
+    cmd = [ffprobe, "-v", "error", "-show_format", "-show_streams",
+           "-of", "json", source]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
     if proc.returncode:
         raise RuntimeError((proc.stderr or "ffprobe thất bại")[:1000])
@@ -68,6 +78,7 @@ class EditPreset:
     masks: tuple[MaskRegion, ...] = ()
     trim_start: float = 0.0
     trim_end: float | None = None
+    encoder_preset: str = "medium"
 
     def validate(self) -> None:
         if (self.width < 256 or self.height < 256 or self.width % 2 or self.height % 2
@@ -81,6 +92,8 @@ class EditPreset:
             raise ValueError("Độ bão hòa màu vượt giới hạn.")
         if len(self.cta) > 140 or len(self.creator) > 140:
             raise ValueError("CTA/tên tác giả quá dài.")
+        if self.encoder_preset not in {"medium", "veryfast"}:
+            raise ValueError("Encoder preset không hợp lệ.")
         parse_regions(self.masks)
         if not 0 <= self.trim_start <= 36000:
             raise ValueError("Mốc bắt đầu phải trong 0 đến 36000 giây.")
@@ -153,8 +166,10 @@ def _subtitle_filter(path: Path) -> str:
     """Escape path for ffmpeg filtergraph, including drive colon on Windows."""
     # ffmpeg's filtergraph parser consumes one escape layer; protect ':' and '\\'.
     raw = str(path.resolve()).replace("\\", "/")
-    escaped = raw.replace("'", "\\\\'").replace(":", "\\\\:").replace(",", "\\,")
-    return f"subtitles=filename='{escaped}'"
+    # Escape once for the option parser, then again for the filtergraph parser.
+    option = "".join("\\" + char if char in "\\':" else char for char in raw)
+    escaped = "".join("\\" + char if char in "\\'[],;" else char for char in option)
+    return f"subtitles=filename={escaped}"
 
 
 def safe_source_metadata(url: str) -> str:
@@ -190,6 +205,8 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
         video = (f"[0:v]split=2[bg][fg];[bg]scale={w}:{h}:force_original_aspect_ratio=increase,"
                  f"crop={w}:{h},boxblur=18:1[blur];[fg]scale={w}:{h}:force_original_aspect_ratio=decrease[front];"
                  "[blur][front]overlay=(W-w)/2:(H-h)/2[v0]")
+    # Work in display pixels before fitting anamorphic sources into the canvas.
+    video = "[0:v]scale=iw*sar:ih,setsar=1[square];" + video.replace("[0:v]", "[square]")
     look = (f"[v0]eq=brightness={preset.brightness}:contrast={preset.contrast}:"
             f"saturation={preset.saturation}[v1]")
     chain = f"{video};{look}"
@@ -201,8 +218,8 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
     if preset.subtitle:
         chain += f";[{subtitle_node}]{_subtitle_filter(preset.subtitle)}[vs]"
         subtitle_node = "vs"
-    chain += f";[{subtitle_node}][1:v]overlay=0:0:format=auto:shortest=1,format=yuv420p[vout]"
-    cmd = [ffmpeg, "-hide_banner", "-nostdin", "-y"]
+    chain += f";[{subtitle_node}][1:v]overlay=0:0:format=auto:shortest=1,setsar=1,format=yuv420p[vout]"
+    cmd = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-filter_complex_threads", "2"]
     if preset.trim_start:
         cmd += ["-ss", str(preset.trim_start)]
     cmd += ["-i", str(source), "-loop", "1", "-i", str(overlay)]
@@ -212,10 +229,11 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
     cmd += ["-map", "2:a:0"] if preset.narration else ["-map", "0:a?"]
     if preset.trim_end is not None:
         cmd += ["-t", str(preset.trim_end - preset.trim_start)]
-    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
+    cmd += ["-c:v", "libx264", "-preset", preset.encoder_preset, "-threads", "2", "-crf", "22", "-pix_fmt", "yuv420p",
             "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart",
             # Pad short audio (narration or source track) so -shortest follows video duration.
-             "-af", "apad", "-shortest", "-metadata", f"comment=Source: {safe_source_metadata(preset.original_url)}",
+             "-af", "apad", "-shortest", "-map_metadata", "-1", "-map_metadata:s", "-1",
+            "-map_chapters", "-1", "-metadata", f"comment=Source: {safe_source_metadata(preset.original_url)}",
             str(output)]
     return cmd
 
@@ -234,11 +252,17 @@ def render_video(source: Path, target: Path, preset: EditPreset,
     with tempfile.TemporaryDirectory(prefix=".douyinhehe-", dir=target.parent) as temp:
         overlay = Path(temp) / "credit.png"
         staged = Path(temp) / "render.mp4"
+        if preset.subtitle:
+            from .subtitles import trim_srt
+            subtitle = Path(temp) / "subtitles.srt"
+            has_captions = trim_srt(preset.subtitle, subtitle, preset.trim_start, preset.trim_end)
+            preset = replace(preset, subtitle=subtitle if has_captions else None)
         make_overlay(preset, overlay)
         command = build_edit_command(source, staged, overlay, preset, find_binary("ffmpeg"))
         if progress:
             progress(f"Render: {source.name}")
-        proc = subprocess.run(command, capture_output=True, text=True, timeout=7200, check=False)
+        with RENDER_LOCK:
+            proc = subprocess.run(command, capture_output=True, text=True, timeout=7200, check=False)
         if proc.returncode:
             raise RuntimeError(f"FFmpeg thất bại: {proc.stderr[-2000:]}")
         probe_video(staged)

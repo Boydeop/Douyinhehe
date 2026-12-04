@@ -5,6 +5,7 @@ import re
 import subprocess
 from dataclasses import dataclass, asdict
 from pathlib import Path
+from .resources import RENDER_LOCK
 
 @dataclass(frozen=True)
 class MaskRegion:
@@ -95,9 +96,11 @@ def extract_preview_frame(video: Path, image: Path, *, seconds: float = 1.0, fit
               f"crop={width}:{height},boxblur=18:1[blur];"
               f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease[front];"
               "[blur][front]overlay=(W-w)/2:(H-h)/2")
-    cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-ss", str(seconds),
+    vf = "scale=iw*sar:ih,setsar=1," + vf + ",setsar=1"
+    cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-filter_threads", "2", "-ss", str(seconds),
            "-i", str(video), "-frames:v", "1", "-vf", vf, "-an", str(image)]
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    with RENDER_LOCK:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
     if p.returncode or not image.is_file():
         raise RuntimeError("Không đọc được khung hình: " + p.stderr[-350:])
     if image.stat().st_size > 15_000_000:

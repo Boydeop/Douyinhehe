@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .core import user_data_dir
+from .file_ops import atomic_write_text
 
 
 @dataclass(frozen=True)
@@ -33,11 +34,7 @@ def preset_file(name: str) -> Path:
 def save_preset(name: str, style: CTAStyle) -> Path:
     style.validate()
     path = preset_file(name)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(".tmp")
-    part.write_text(json.dumps(asdict(style), ensure_ascii=False, indent=2), encoding="utf-8")
-    part.replace(path)
-    return path
+    return atomic_write_text(path, json.dumps(asdict(style), ensure_ascii=False, indent=2))
 
 
 def load_preset(name: str) -> CTAStyle:

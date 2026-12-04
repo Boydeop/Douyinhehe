@@ -35,8 +35,8 @@ def test_manifest_rights_and_dedup(tmp_path):
     assert store.render_counts() == {"pending": 1}
     assert store.claim_next_render()["status"] == "pending"
     assert store.render_counts()["running"] == 1
-    assert store.recover_interrupted_renders() == 1
-    assert store.render_counts()["pending"] == 1
+    assert store.recover_interrupted_renders() == 0
+    assert store.render_counts()["running"] == 1
 
 
 def test_missing_commercial_right_blocks_before_job_created(tmp_path):
@@ -123,3 +123,82 @@ def test_recovered_batch_never_replaces_existing_video(tmp_path, monkeypatch):
     new_video = output_folder / f"item_{batch.job_key(item)[:10]}_edited.mp4"
     assert new_video.read_bytes() == b"replacement render at new path"
     assert new_video.with_suffix(".provenance.json").is_file()
+
+
+def test_render_lease_fences_expired_workers(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import douyinhehe.core as core
+
+    clock = [1000.0]
+    monkeypatch.setattr(core, "time", SimpleNamespace(time=lambda: clock[0]))
+    store = Store(tmp_path / "jobs.db")
+    enqueue_manifest(store, make_manifest(tmp_path))
+    first = store.claim_next_render()
+    clock[0] += 100
+    assert store.heartbeat_render(first["id"], first["owner_token"])
+    clock[0] += 100
+    assert store.recover_interrupted_renders() == 0
+    clock[0] += 21
+    assert store.recover_interrupted_renders() == 1
+    second = store.claim_next_render()
+    assert second["id"] == first["id"] and second["owner_token"] != first["owner_token"]
+    assert not store.heartbeat_render(first["id"], first["owner_token"])
+    with pytest.raises(RuntimeError, match="lease"):
+        store.finish_render(first["id"], "stale.mp4", "", owner_token=first["owner_token"])
+    store.finish_render(second["id"], "valid.mp4", "", owner_token=second["owner_token"])
+    assert store.render_counts() == {"done": 1}
+
+
+def test_recovery_during_active_queue_does_not_start_duplicate_worker(tmp_path, monkeypatch):
+    import douyinhehe.batch as batch
+
+    store = Store(tmp_path / "jobs.db")
+    enqueue_manifest(store, make_manifest(tmp_path))
+    other = Store(store.path)
+
+    def render(source, dest, preset, progress=None):
+        assert other.recover_interrupted_renders() == 0
+        assert run_queue(other, tmp_path / "other") == {"done": 0, "failed": 0, "pending": 0}
+        dest.write_bytes(b"rendered")
+        return dest
+
+    monkeypatch.setattr(batch, "render_video", render)
+    monkeypatch.setattr(batch, "probe_video", lambda _: {"streams": []})
+    assert run_queue(store, tmp_path / "out") == {"done": 1, "failed": 0, "pending": 0}
+
+
+def test_old_queue_database_migrates_and_recovers(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as conn:
+        conn.execute("""CREATE TABLE render_jobs (
+            id INTEGER PRIMARY KEY, job_key TEXT UNIQUE, status TEXT, payload TEXT,
+            result_path TEXT DEFAULT '', error TEXT DEFAULT '', attempts INTEGER DEFAULT 0,
+            created_at TEXT, updated_at TEXT)""")
+        conn.execute("INSERT INTO render_jobs(job_key,status,payload) VALUES('old','running','{}')")
+    store = Store(path)
+    assert store.recover_interrupted_renders() == 1
+    claimed = store.claim_next_render()
+    assert claimed["owner_token"]
+    store.finish_render(claimed["id"], "result.mp4", "", owner_token=claimed["owner_token"])
+
+
+def test_changed_subtitle_or_source_creates_new_job(tmp_path):
+    clip = tmp_path / "source.mp4"
+    clip.write_bytes(b"source")
+    subtitle = tmp_path / "source.srt"
+    subtitle.write_text("first version")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps([{
+        "file": str(clip), "subtitle": str(subtitle), "original_url": "local://source",
+        "commercial": True, "derivative": True}]))
+    store = Store(tmp_path / "jobs.db")
+    assert enqueue_manifest(store, manifest) == (1, 0)
+    job = store.claim_next_render()
+    store.finish_render(job["id"], "out.mp4", "", owner_token=job["owner_token"])
+    assert enqueue_manifest(store, manifest) == (0, 1)
+    subtitle.write_text("other version")
+    assert enqueue_manifest(store, manifest) == (1, 0)
+    clip.write_bytes(b"updated source")
+    assert enqueue_manifest(store, manifest) == (1, 0)

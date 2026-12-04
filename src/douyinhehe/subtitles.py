@@ -5,11 +5,26 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
+from functools import lru_cache
 from dataclasses import dataclass
 from pathlib import Path
 
 from .core import Store
 from .glossary import validate_glossary
+from .file_ops import atomic_write_text
+
+_ASR_LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=1)
+def _whisper_model(model_name: str, device: str):
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:
+        raise RuntimeError("Thiếu faster-whisper; cài extra [asr].") from exc
+    return WhisperModel(model_name, device=device, compute_type="int8" if device == "cpu" else "float16",
+                        cpu_threads=2, num_workers=1)
 
 _SRT_TIME = re.compile(r"\d\d:\d\d:\d\d,\d{3}\s*-->\s*\d\d:\d\d:\d\d,\d{3}")
 
@@ -33,20 +48,38 @@ def parse_srt(value: str) -> list[Caption]:
 
 
 def write_srt(captions: list[Caption], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n\n".join(f"{i}\n{c.start_end}\n{c.text}" for i, c in enumerate(captions, 1)) + "\n",
-                    encoding="utf-8")
+    atomic_write_text(path, "\n\n".join(f"{i}\n{c.start_end}\n{c.text}" for i, c in enumerate(captions, 1)) + "\n")
+
+
+def trim_srt(source: Path, target: Path, start: float, end: float | None) -> bool:
+    """Clip captions to the source interval and rebase them to the output timeline."""
+    def milliseconds(stamp: str) -> int:
+        hours, minutes, seconds, millis = map(int, re.split(r"[:,]", stamp))
+        return ((hours * 60 + minutes) * 60 + seconds) * 1000 + millis
+
+    def timestamp(value: int) -> str:
+        seconds, millis = divmod(value, 1000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours:02}:{minutes:02}:{seconds:02},{millis:03}"
+
+    offset = round(start * 1000)
+    limit = round(end * 1000) if end is not None else None
+    clipped = []
+    for caption in parse_srt(source.read_text(encoding="utf-8-sig")):
+        begin, finish = map(milliseconds, re.split(r"\s*-->\s*", caption.start_end))
+        begin = max(begin, offset)
+        if limit is not None:
+            finish = min(finish, limit)
+        if begin < finish:
+            clipped.append(Caption(f"{timestamp(begin - offset)} --> {timestamp(int(finish) - offset)}",
+                                   caption.text))
+    write_srt(clipped, target)
+    return bool(clipped)
 
 
 def transcribe_to_srt(source: Path, target: Path, *, model_name: str = "small",
                       device: str = "cpu") -> Path:
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError as exc:
-        raise RuntimeError("Thiếu faster-whisper; cài extra [asr].") from exc
-    model = WhisperModel(model_name, device=device, compute_type="int8" if device == "cpu" else "float16")
-    segments, _ = model.transcribe(str(source), language="zh", vad_filter=True, beam_size=5)
-
     def tc(sec: float) -> str:
         milliseconds = round(sec * 1000)
         hh, remain = divmod(milliseconds, 3600_000)
@@ -54,7 +87,11 @@ def transcribe_to_srt(source: Path, target: Path, *, model_name: str = "small",
         ss, ms = divmod(remain, 1000)
         return f"{hh:02}:{mm:02}:{ss:02},{ms:03}"
 
-    captions = [Caption(f"{tc(s.start)} --> {tc(s.end)}", s.text.strip()) for s in segments if s.text.strip()]
+    # Whisper yields segments lazily. Hold the lock until inference is fully consumed.
+    with _ASR_LOCK:
+        model = _whisper_model(model_name, device)
+        segments, _ = model.transcribe(str(source), language="zh", vad_filter=True, beam_size=5)
+        captions = [Caption(f"{tc(s.start)} --> {tc(s.end)}", s.text.strip()) for s in segments if s.text.strip()]
     if not captions:
         raise ValueError("Không nhận dạng được lời nói tiếng Trung.")
     write_srt(captions, Path(target))
@@ -156,8 +193,8 @@ def text_to_voice(text: str, target: Path, *, voice_id: str = "") -> Path:
             raise ValueError("Không tìm thấy giọng đã chọn.")
         engine.setProperty("voice", voice_id)
     else:
-        voices = list(engine.getProperty("voices"))
-        vietnamese = [v for v in voices if "vi" in str(getattr(v, "languages", "")).lower() or
+        available_voices = list(engine.getProperty("voices"))
+        vietnamese = [v for v in available_voices if "vi" in str(getattr(v, "languages", "")).lower() or
                       "vietnam" in v.name.lower()]
         if not vietnamese:
             raise RuntimeError("Windows chưa cài giọng đọc tiếng Việt. Không tự chọn giọng sai ngôn ngữ.")

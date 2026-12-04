@@ -2,65 +2,30 @@
 
 from __future__ import annotations
 
-import json
-import traceback
-from datetime import datetime
-from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, QDateTime, Qt, Signal, QUrl, QSettings
-from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
+from PySide6.QtCore import QDateTime, QSettings
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDoubleSpinBox, QFileDialog,
-    QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+    QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
-    QScrollArea, QSpinBox, QTabWidget, QVBoxLayout, QWidget,
+    QScrollArea, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from .affiliate import Metrics
-from .batch import create_local_manifest, enqueue_manifest, run_queue
-from .delivery import DESTINATIONS, delivery_preflight
-from .core import KEYWORDS, LicenseGrant, Store, opportunity_score, user_data_dir
-from .credentials import get_secret, save_secret
-from .downloader import (download_authorized, parse_douyin_urls, is_channel_url,
-                         classify_douyin_url, f2_worker_executable, selected_video_from_profile,
-                         offline_downloader_health)
-from .diagnostics import downloader_status, update_ytdlp
-from .subtitle_qc import audit_srt, preview_five_seconds
-from .glossary import load_glossary, save_glossary, validate_glossary
-from .logging_support import export_redacted_logs, redact, write_event
-from .cta_presets import CTAStyle, load_preset, save_preset
-from .affiliate_reports import import_report
-from .tts_adapters import get_tts_engine
-from .media import EditPreset, find_binary, render_video
-from .publisher import PostizClient
-from .subtitles import transcribe_to_srt, translate_srt, text_to_voice
-from .studio_ui import MaskCanvas
-from .studio_engine import MaskRegion, suggest_chinese_regions, extract_preview_frame
+from .workers import JobRunner
+from .controllers.subtitles import SubtitleController
+from .controllers.batch import BatchController
+from .controllers.affiliate import AffiliateController
+from .controllers.delivery import DeliveryController
+from .controllers.publish import PublishController
+from .controllers.download import DownloadController
+from .controllers.settings import SettingsController
+from .delivery import DESTINATIONS
+from .core import KEYWORDS, Store, opportunity_score, user_data_dir
+from .logging_support import redact, write_event
+from .media import find_binary
 from .ui_theme import theme_stylesheet
-from PySide6.QtWidgets import QListWidget, QStackedWidget, QSlider, QFrame
-from dataclasses import replace
-import hashlib
-import tempfile
-
-
-class WorkerSignals(QObject):
-    progress = Signal(str)
-    completed = Signal(object)
-    failed = Signal(str)
-
-
-class Work(QRunnable):
-    def __init__(self, fn):
-        super().__init__()
-        self.fn = fn
-        self.signals = WorkerSignals()
-
-    def run(self):
-        try:
-            result = self.fn(self.signals.progress.emit)
-            self.signals.completed.emit(result)
-        except Exception as exc:
-            self.signals.failed.emit(f"{type(exc).__name__}: {exc}")
+from PySide6.QtWidgets import QListWidget, QStackedWidget, QFrame
 
 
 def field(hint="", initial=""):
@@ -89,8 +54,14 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1080, 700)
         self.resize(1450, 900)
         self.store = Store()
-        self.pool = QThreadPool.globalInstance()
-        self._workers = set()
+        self.jobs = JobRunner(self)
+        self.subtitles_controller = SubtitleController(self)
+        self.batch_controller = BatchController(self)
+        self.affiliate_controller = AffiliateController(self)
+        self.delivery_controller = DeliveryController(self)
+        self.publish_controller = PublishController(self)
+        self.download_controller = DownloadController(self)
+        self.settings_controller = SettingsController(self)
         self._studio_frame = None
         self.settings = QSettings("Douyinhehe", "Studio")
         self.theme_mode = str(self.settings.value("appearance", "dark"))
@@ -264,28 +235,10 @@ class MainWindow(QMainWindow):
         except OSError:
             pass
 
-    def job(self, title, fn, on_done=None, on_error=None):
-        work = Work(fn)
-        self._workers.add(work)
-        work.signals.progress.connect(self.log)
-
-        def success(value):
-            self.log(f"✓ {title}: hoàn tất")
-            self._workers.discard(work)
-            if on_done:
-                on_done(value)
-
-        def failure(err):
-            self._workers.discard(work)
-            self.log(f"✗ {title}: {err}")
-            if on_error:
-                on_error(err)
-            QMessageBox.warning(self, title, redact(err)[:1400])
-
-        work.signals.completed.connect(success)
-        work.signals.failed.connect(failure)
-        self.log(f"▶ {title}")
-        self.pool.start(work)
+    def job(self, title, fn, on_done=None, on_error=None, *, resource="general",
+            on_progress=None, on_cancel=None):
+        self.jobs.submit(title, fn, on_done, on_error, resource=resource,
+                         on_progress=on_progress, on_cancel=on_cancel)
 
     def alert(self, error):
         self.log("Lỗi đầu vào: " + str(error))
@@ -295,8 +248,8 @@ class MainWindow(QMainWindow):
         if save:
             chosen, _ = QFileDialog.getSaveFileName(self, "Đường dẫn xuất", entry.text(), filter)
         elif multi:
-            chosen, _ = QFileDialog.getOpenFileNames(self, "Chọn các tệp", "", filter)
-            chosen = "\n".join(chosen)
+            paths, _ = QFileDialog.getOpenFileNames(self, "Chọn các tệp", "", filter)
+            chosen = "\n".join(paths)
         else:
             chosen, _ = QFileDialog.getOpenFileName(self, "Chọn tệp", "", filter)
         if chosen:
@@ -305,7 +258,7 @@ class MainWindow(QMainWindow):
     def build_research(self, layout):
         panel = group("Thư viện từ khóa Trung Quốc (không cần AI)")
         self.research_niche = QComboBox()
-        self.research_niche.addItems(KEYWORDS.keys())
+        self.research_niche.addItems(list(KEYWORDS))
         panel.layout().addRow("Ngách", self.research_niche)
         keyword_display = paragraph("Từ khóa sẽ xuất hiện tại đây", 105)
         keyword_display.setReadOnly(True)
@@ -428,7 +381,7 @@ class MainWindow(QMainWindow):
         form.addWidget(self.down_limit)
         form.addWidget(QLabel("Ngách sản phẩm"))
         self.down_niche = QComboBox()
-        self.down_niche.addItems(KEYWORDS.keys())
+        self.down_niche.addItems(list(KEYWORDS))
         form.addWidget(self.down_niche)
         self.down_engine = QLabel("")
         self.down_engine.setObjectName("hintText")
@@ -474,91 +427,22 @@ class MainWindow(QMainWindow):
         self.refresh_download_history()
 
     def refresh_download_history(self):
-        rows = [row for row in self.store.sources() if row.get("file_path")]
-        self.down_history.setPlainText("\n".join(
-            Path(v["file_path"]).name + "   ·   " + v["url"] for v in rows[:12]
-        ) or "Chưa có video nào được ghi nhận. Hãy tải nguồn được cấp phép.")
+        return self.download_controller.refresh_download_history()
 
     def on_down_urls_change(self, *_):
-        text = self.download_urls.toPlainText().strip()
-        if not text:
-            self.down_selected_btn.setEnabled(False)
-            self.down_detect.setText("Nhập URL Douyin để xác định chế độ tải.")
-            self.down_engine.setText("Video/link ngắn: F2 ưu tiên, yt-dlp dự phòng    •    Kênh: F2")
-            return
-        try:
-            urls = parse_douyin_urls(text)
-            profiles = sum(is_channel_url(link) for link in urls)
-            videos = len(urls) - profiles
-            self.down_selected_btn.setEnabled(
-                len(urls) == 1 and selected_video_from_profile(urls[0]) is not None)
-            mode = self.down_mode.currentData()
-            if mode == "auto":
-                self.down_detect.setText(
-                    f"Nhận diện: {profiles} kênh, {videos} liên kết video. "
-                    "Ứng dụng sẽ chọn đúng engine cho từng URL."
-                )
-            else:
-                self.down_detect.setText(f"Nhận diện: {profiles} kênh, {videos} liên kết video.")
-            ready = f2_worker_executable() is not None
-            self.down_engine.setText(
-                ("F2: đã cài trong bản portable" if ready else
-                 "F2: chưa tìm thấy engine trong thư mục bin") +
-                "   •   Video/link ngắn: F2 trước, yt-dlp dự phòng"
-            )
-        except ValueError as exc:
-            self.down_selected_btn.setEnabled(False)
-            self.down_detect.setText(str(exc))
-            self.down_engine.setText("Hãy nhập liên kết Douyin HTTPS hợp lệ.")
+        return self.download_controller.on_down_urls_change(*_)
 
     def on_check_download_engines(self):
-        def report(result):
-            lines = []
-            for name, health in result.items():
-                label = "Sẵn sàng" if health["ready"] else "Cần sửa"
-                lines.append(f"{name}: {label}\n{health['detail']}")
-            QMessageBox.information(
-                self, "Kiểm tra bộ tải ngoại tuyến",
-                "\n\n".join(lines) + "\n\nLưu ý: kết quả này không xác nhận link Douyin tải được.",
-            )
-        self.job("Kiểm tra F2 và yt-dlp", lambda progress: offline_downloader_health(), report)
+        return self.download_controller.on_check_download_engines()
 
     def _paste_download_links(self):
-        text = QApplication.clipboard().text().strip()
-        if not text:
-            self.session_status.setText("●  Clipboard trống")
-            return
-        # Clipboard data is user input; parser validates HTTPS and the Douyin host
-        # when the user starts a download. Never execute or open the pasted URL.
-        if self.download_urls.toPlainText().strip():
-            self.download_urls.insertPlainText("\n")
-        self.download_urls.insertPlainText(text)
+        return self.download_controller._paste_download_links()
 
     def open_download_folder(self):
-        raw = self.down_folder.text().strip()
-        if not raw:
-            return self.alert("Chưa chọn thư mục tải video.")
-        folder = Path(raw).expanduser().resolve()
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))):
-                raise OSError("Windows không mở được thư mục này.")
-        except (OSError, ValueError) as exc:
-            self.alert(exc)
+        return self.download_controller.open_download_folder()
 
     def on_download_selected_video(self):
-        try:
-            urls = parse_douyin_urls(self.download_urls.toPlainText())
-            if len(urls) != 1:
-                raise ValueError("Hãy nhập một URL hồ sơ có video được chọn.")
-            selected = selected_video_from_profile(urls[0])
-            if selected is None:
-                raise ValueError("Link không chứa ?vid= hợp lệ.")
-            self.download_urls.setPlainText(selected)
-            self.down_mode.setCurrentIndex(0)
-            self.log("Đã chọn video đang mở: " + selected)
-        except ValueError as exc:
-            self.alert(exc)
+        return self.download_controller.on_download_selected_video()
 
     def _folder(self, entry):
         folder = QFileDialog.getExistingDirectory(self, "Chọn thư mục", entry.text())
@@ -566,79 +450,7 @@ class MainWindow(QMainWindow):
             entry.setText(folder)
 
     def on_download(self):
-        try:
-            urls = parse_douyin_urls(self.download_urls.toPlainText())
-            grants = [LicenseGrant(url, "", "", self.check_commercial.isChecked(),
-                                   self.check_derivative.isChecked()) for url in urls]
-            for grant in grants:
-                grant.validate()
-            folder = Path(self.down_folder.text()).expanduser()
-            limit = self.down_limit.value()
-            mode = self.down_mode.currentData()
-            niche = self.down_niche.currentText()
-            if mode == "channel" and any(not is_channel_url(url) for url in urls):
-                raise ValueError("Chế độ Nguyên kênh chỉ nhận URL /user/....")
-            if mode == "batch" and any(is_channel_url(url) for url in urls):
-                raise ValueError("Bạn đã dán URL kênh. Chuyển sang Tự nhận diện để dùng F2.")
-            if limit == 0 and any(is_channel_url(url) for url in urls):
-                answer = QMessageBox.question(
-                    self, "Tải không giới hạn",
-                    "Tải toàn bộ nội dung kênh có thể tốn nhiều dung lượng. Tiếp tục?",
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-                if answer != QMessageBox.StandardButton.Yes:
-                    return
-            if mode == "batch" and limit == 0:
-                raise ValueError("Video đơn lẻ yêu cầu giới hạn tải lớn hơn 0.")
-        except Exception as exc:
-            return self.alert(exc)
-
-        self.down_button.setEnabled(False)
-        self.down_progress.setRange(0, 0)
-        self.down_progress.setFormat("Đang tải...")
-        def task(report):
-            completed = 0
-            downloaded_files = []
-            failed = []
-            for index, grant in enumerate(grants, 1):
-                report(f"Nguồn {index}/{len(grants)}: {grant.original_url}")
-                try:
-                    self.store.save_source(grant, niche)
-                    files = download_authorized(
-                        grant.original_url, folder, grant, self.store, limit, report, mode=mode)
-                    downloaded_files.extend(files)
-                    completed += len(files)
-                except Exception as exc:
-                    failed.append(f"{index}: {redact(str(exc))}")
-                    report(f"Không thành công nguồn {index}: {redact(str(exc))}")
-            if failed and completed == 0:
-                raise RuntimeError("Không tải được video. Chi tiết từ engine:\n" +
-                                   "\n".join(failed[:4]))
-            return completed, failed, downloaded_files
-
-        def done(result):
-            completed, failed, downloaded_files = result
-            self.down_button.setEnabled(True)
-            self.down_progress.setRange(0, 100)
-            self.down_progress.setValue(100 if not failed else 0)
-            self.down_progress.setFormat(f"{completed} video mới" if not failed else
-                                         f"{completed} video, {len(failed)} nguồn lỗi")
-            self.refresh_sources()
-            self.refresh_download_history()
-            if downloaded_files:
-                self.editor_workspace.import_files(downloaded_files)
-                self.down_open_studio.setEnabled(True)
-            if failed:
-                QMessageBox.warning(self, "Một số nguồn chưa tải được",
-                                    "\n".join(failed[:8]) + "\nBạn có thể thử từng URL video.")
-            else:
-                QMessageBox.information(self, "Đã hoàn tất", f"Đã ghi nhận {completed} video mới.")
-
-        def failed(_):
-            self.down_button.setEnabled(True)
-            self.down_progress.setRange(0, 100)
-            self.down_progress.setValue(0)
-            self.down_progress.setFormat("Lỗi tải")
-        self.job("Tải Douyin", task, done, on_error=failed)
+        return self.download_controller.on_download()
 
     def build_editor(self, layout):
         """Embed the real playable editor rather than a long FFmpeg settings form."""
@@ -706,66 +518,26 @@ class MainWindow(QMainWindow):
         layout.addWidget(voice)
 
     def on_load_glossary(self, *_):
-        try:
-            terms = load_glossary(self.translate_niche.currentText())
-            self.translate_glossary.setPlainText(json.dumps(terms, ensure_ascii=False, indent=2))
-        except Exception as exc:
-            self.alert(exc)
+        return self.subtitles_controller.on_load_glossary(*_)
 
     def on_save_glossary(self):
-        try:
-            terms = validate_glossary(json.loads(self.translate_glossary.toPlainText()))
-            self.log("Đã lưu: " + str(save_glossary(self.translate_niche.currentText(), terms)))
-        except Exception as exc:
-            self.alert(exc)
+        return self.subtitles_controller.on_save_glossary()
 
     def on_transcribe(self):
-        source = Path(self.stt_file.text())
-        target = source.with_suffix(".zh.srt")
-        model = self.stt_model.currentText()
-        self.job("Nhận dạng tiếng Trung", lambda report: transcribe_to_srt(source, target, model_name=model),
-                 lambda path: (self.log(f"SRT: {path}"), self.translate_src.setText(str(path)),
-                               self.translate_dest.setText(str(path.with_suffix(".vi.srt")))))
+        return self.subtitles_controller.on_transcribe()
 
     def on_translate(self):
-        source = Path(self.translate_src.text())
-        target = Path(self.translate_dest.text())
-        model = self.translate_model.text().strip()
-        confirmed = self.translate_confirm.isChecked()
-        try:
-            secret = get_secret("gemini")
-            if not secret:
-                raise ValueError("Chưa lưu Gemini API key ở tab Cài đặt.")
-            if source.resolve() == target.resolve():
-                raise ValueError("Phải dùng file SRT đích khác file nguồn.")
-            terms = validate_glossary(json.loads(self.translate_glossary.toPlainText()))
-            context = self.translate_context.toPlainText()
-            review = self.translate_review.isChecked()
-        except Exception as exc:
-            return self.alert(exc)
-        self.job("Dịch phụ đề Gemini", lambda report: translate_srt(source, target, self.store,
-                     api_key=secret, model_name=model, confirmed_free_tier=confirmed,
-                     glossary=terms, context=context, review=review),
-                 lambda path: (self.log(f"Đã dịch: {path}"), self.edit_srt.setText(str(path))))
+        return self.subtitles_controller.on_translate()
 
     def on_voice(self):
-        text = self.voice_text.toPlainText()
-        target = Path(self.voice_dest.text())
-        try:
-            engine = get_tts_engine(self.voice_engine.currentData(),
-                                   piper_exe=Path(self.piper_exe.text()),
-                                   piper_model=Path(self.piper_model.text()))
-        except Exception as exc:
-            return self.alert(exc)
-        self.job("Giọng đọc Việt", lambda report: engine.synthesize(text, target),
-                 lambda path: (self.log(f"WAV: {path}"), self.edit_narration.setText(str(path))))
+        return self.subtitles_controller.on_voice()
 
     def build_affiliate(self, layout):
         panel = group("Kho sản phẩm affiliate & chiến dịch theo ngách")
         self.product_name = field("Tên sản phẩm")
         self.product_link = field("https://... (link affiliate chính thức)")
         self.product_niche = QComboBox()
-        self.product_niche.addItems(KEYWORDS.keys())
+        self.product_niche.addItems(list(KEYWORDS))
         self.product_campaign = field("VD: thu hút người xem / bán sản phẩm / tăng follow")
         for name, widget in (("Sản phẩm", self.product_name), ("Link hoa hồng", self.product_link),
                              ("Ngách", self.product_niche), ("Chiến dịch", self.product_campaign)):
@@ -804,29 +576,16 @@ class MainWindow(QMainWindow):
         self.refresh_products()
 
     def on_affiliate_report(self):
-        self.job("Báo cáo affiliate", lambda report: import_report(Path(self.affiliate_report.text())),
-                 lambda rows: self.report_summary.setPlainText(json.dumps(rows, ensure_ascii=False, indent=2)))
+        return self.affiliate_controller.on_affiliate_report()
 
     def on_product(self):
-        try:
-            self.store.save_product(self.product_name.text(), self.product_niche.currentText(),
-                                    self.product_link.text(), self.product_campaign.text())
-            self.refresh_products()
-        except Exception as exc:
-            self.alert(exc)
+        return self.affiliate_controller.on_product()
 
     def refresh_products(self):
-        self.products_view.setPlainText("\n".join(
-            f"#{p['id']} [{p['niche']}] {p['name']} | {p['campaign']} | {p['affiliate_url']}"
-            for p in self.store.products()) or "Chưa có sản phẩm")
+        return self.affiliate_controller.refresh_products()
 
     def on_metrics(self):
-        try:
-            metrics = Metrics(*(x.value() for x in self.metric_fields)).as_dict()
-            self.log(f"CTR {metrics['ctr_percent']}% | CVR {metrics['conversion_percent']}% | "
-                     f"Hoa hồng / 1.000 view: {metrics['revenue_per_1000_views']}")
-        except Exception as exc:
-            self.alert(exc)
+        return self.affiliate_controller.on_metrics()
 
     def build_publish(self, layout):
         panel = group("Lên lịch qua Postiz · kết nối cloud độc lập (máy tắt vẫn có thể đăng)")
@@ -857,58 +616,13 @@ class MainWindow(QMainWindow):
         layout.addWidget(panel)
 
     def _postiz_credentials(self):
-        secret = get_secret("postiz")
-        if not secret:
-            raise ValueError("Chưa lưu Postiz API key ở Cài đặt.")
-        return secret, self.postiz_base.text().strip()
+        return self.publish_controller._postiz_credentials()
 
     def on_channels(self):
-        try:
-            secret, base = self._postiz_credentials()
-        except Exception as exc:
-            return self.alert(exc)
-
-        def task(report):
-            with PostizClient(secret, base) as client:
-                return client.integrations()
-        def done(integrations):
-            self.log(f"Đã tìm thấy {len(integrations)} kênh. Cần điều chỉnh provider settings trước khi lên lịch.")
-            selected = []
-            for item in integrations:
-                provider = item.get("identifier") or item.get("provider") or item.get("type") or ""
-                selected.append({"id": item.get("id"), "provider": provider,
-                                 "settings": {"__type": provider}})
-            self.postiz_integrations.setPlainText(json.dumps(selected, ensure_ascii=False, indent=2))
-        self.job("Tải các kênh Postiz", task, done)
+        return self.publish_controller.on_channels()
 
     def on_schedule(self):
-        try:
-            if not self.postiz_review.isChecked():
-                raise PermissionError("Cần đánh dấu duyệt quyền và kiểm tra trước khi đăng.")
-            secret, base = self._postiz_credentials()
-            video = Path(self.postiz_file.text())
-            caption = self.postiz_caption.toPlainText().strip()
-            configs = json.loads(self.postiz_integrations.toPlainText())
-            if not isinstance(configs, list):
-                raise ValueError("Danh sách kênh phải là JSON array.")
-            scheduled = self.postiz_date.dateTime().toPython().astimezone()
-            if not video.is_file():
-                raise FileNotFoundError(video)
-            if "nguồn" not in caption.lower() and "source" not in caption.lower():
-                raise ValueError("Mô tả phải ghi nguồn rõ ràng trước khi xuất bản.")
-        except Exception as exc:
-            return self.alert(exc)
-
-        def task(report):
-            with PostizClient(secret, base) as client:
-                return client.schedule(video, scheduled, configs, caption)
-        def done(value):
-            self.log(f"Đã gửi yêu cầu lịch đăng {value['scheduled_at']} tới {value['target_count']} kênh. "
-                     "Kiểm tra phản hồi Postiz và trạng thái bài trước khi xem là đã xuất bản.")
-            self.log("Postiz response: " + str(value["response"])[:900])
-            self.store.record_publication(None, "postiz", value["scheduled_at"],
-                                          str(value["response"])[:300], "accepted_by_api")
-        self.job("Đặt lịch đăng qua Postiz", task, done)
+        return self.publish_controller.on_schedule()
 
     def build_settings(self, layout):
         panel = group("API credentials · Windows Credential Manager / keyring")
@@ -958,55 +672,19 @@ class MainWindow(QMainWindow):
         layout.addWidget(status)
 
     def on_scrub_private(self):
-        confirm = QMessageBox.question(self, "Xóa dữ liệu riêng tư cũ",
-             "Xóa vĩnh viễn thông tin tác giả, hợp đồng và ngày hết hạn lưu trong SQLite?\n"
-             "Không xóa các video hay file JSON đã xuất ra từ các phiên bản cũ.",
-             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        if confirm == QMessageBox.StandardButton.Yes:
-            self.store.scrub_private_metadata()
-            self.log("Đã xóa metadata riêng tư cũ khỏi SQLite.")
-            self.refresh_sources()
+        return self.settings_controller.on_scrub_private()
 
     def on_downloader_check(self):
-        status = downloader_status()
-        message = f"Phiên bản: {status.version or 'chưa có'}\nNguồn: {status.origin}\n{status.diagnostic}"
-        QMessageBox.information(self, "Kiểm tra yt-dlp", message)
+        return self.settings_controller.on_downloader_check()
 
     def on_downloader_update(self):
-        answer = QMessageBox.question(self, "Cập nhật yt-dlp", "Tải yt-dlp.exe từ GitHub chính thức, "
-                                      "xác minh 2 nguồn SHA-256 và lưu vào thư mục người dùng?\n"
-                                      "Không thay đổi file .exe của Douyinhehe.",
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        if answer == QMessageBox.StandardButton.Yes:
-            self.job("Cập nhật yt-dlp", lambda report: update_ytdlp(confirmed=True),
-                     lambda status: self.log(status.diagnostic + " · " + status.version))
+        return self.settings_controller.on_downloader_update()
 
     def on_ocr_check(self):
-        """Inspect locally bundled OCR assets without network or model downloads."""
-        from .ocr_support import check_ocr_assets
-
-        def done(status):
-            message = status.message + (
-                "\n\nĐây là kiểm tra file model. Bản Windows còn chạy "
-                "OCR suy luận thật trong --ocr-self-test."
-            )
-            if status.ready:
-                QMessageBox.information(self, "RapidOCR ngoại tuyến", message)
-            else:
-                QMessageBox.warning(self, "RapidOCR chưa sẵn sàng", message)
-
-        self.job("Kiểm tra RapidOCR", lambda progress: check_ocr_assets(), done)
+        return self.settings_controller.on_ocr_check()
 
     def on_export_logs(self):
-        target, _ = QFileDialog.getSaveFileName(self, "Lưu nhật ký an toàn",
-                            str(user_data_dir() / "Douyinhehe-diagnostics.jsonl"), "JSON Lines (*.jsonl)")
-        if not target:
-            return
-        try:
-            file = export_redacted_logs(Path(target))
-            self.log(f"Đã xuất log đã che khóa: {file}")
-        except Exception as exc:
-            self.alert(exc)
+        return self.settings_controller.on_export_logs()
 
     def build_batch_queue(self, layout):
         panel = group("Hàng đợi hàng loạt · CSV/JSON hoặc video tự quay")
@@ -1025,11 +703,20 @@ class MainWindow(QMainWindow):
                          ("Video local", self.local_folder), ("", self.local_rights),
                          ("Xuất", self.batch_out), ("", folder_btn)):
             panel.layout().addRow(label, w)
-        local_btn = QPushButton("TẠO MANIFEST TỪ THƯ MỤC")
-        local_btn.clicked.connect(self.on_local_manifest)
-        panel.layout().addRow(local_btn)
+        self.local_manifest_button = QPushButton("TẠO MANIFEST TỪ THƯ MỤC")
+        self.local_manifest_button.clicked.connect(self.on_local_manifest)
+        panel.layout().addRow(self.local_manifest_button)
+        self.enqueue_manifest_button = QPushButton("THÊM HÀNG ĐỢI (CHỐNG TRÙNG)")
+        self.enqueue_manifest_button.clicked.connect(self.on_enqueue_manifest)
+        panel.layout().addRow(self.enqueue_manifest_button)
+        self.manifest_progress = QProgressBar()
+        self.manifest_progress.setVisible(False)
+        panel.layout().addRow(self.manifest_progress)
+        self.manifest_cancel = QPushButton("Hủy đọc manifest")
+        self.manifest_cancel.setEnabled(False)
+        self.manifest_cancel.clicked.connect(self.batch_controller.cancel_manifest)
+        panel.layout().addRow(self.manifest_cancel)
         for title, callback in (
-            ("THÊM HÀNG ĐỢI (CHỐNG TRÙNG)", self.on_enqueue_manifest),
             ("CHẠY HÀNG ĐỢI", self.on_batch_run),
             ("Thử lại các tác vụ lỗi", self.on_batch_retry),
             ("Khôi phục các tác vụ bị ngắt", self.on_batch_recover),
@@ -1045,46 +732,22 @@ class MainWindow(QMainWindow):
         self.refresh_batch()
 
     def on_local_manifest(self):
-        try:
-            target = user_data_dir() / "imports" / "local-videos.json"
-            file = create_local_manifest(Path(self.local_folder.text()), target,
-                                         rights_confirmed=self.local_rights.isChecked())
-            self.batch_manifest.setText(str(file))
-            self.log("Đã tạo manifest: " + str(file))
-        except Exception as exc:
-            self.alert(exc)
+        return self.batch_controller.on_local_manifest()
 
     def refresh_batch(self):
-        lines = [f"#{j['id']} · {j['status']} · thử {j['attempts']} · "
-                 f"{(j['result_path'] or j['error'] or j['job_key'][:10])[:110]}"
-                 for j in self.store.render_jobs()]
-        self.batch_view.setPlainText("\n".join(lines) or "Hàng đợi trống")
-        self.log("Hàng đợi: " + str(self.store.render_counts()))
+        return self.batch_controller.refresh_batch()
 
     def on_enqueue_manifest(self):
-        try:
-            added, existing = enqueue_manifest(self.store, Path(self.batch_manifest.text()))
-            self.log(f"Đã xếp hàng {added} file; {existing} tác vụ trùng được bỏ qua.")
-            self.refresh_batch()
-        except Exception as exc:
-            self.alert(exc)
+        return self.batch_controller.on_enqueue_manifest()
 
     def on_batch_run(self):
-        target = Path(self.batch_out.text())
-        self.job("Batch Render 2.0", lambda progress: run_queue(self.store, target, progress),
-                 lambda report: (self.log("Batch: " + str(report)), self.refresh_batch()))
+        return self.batch_controller.on_batch_run()
 
     def on_batch_retry(self):
-        self.log(f"Đã mở lại {self.store.retry_failed_renders()} tác vụ lỗi.")
-        self.refresh_batch()
+        return self.batch_controller.on_batch_retry()
 
     def on_batch_recover(self):
-        yes = QMessageBox.question(
-            self, "Khôi phục tác vụ", "Chỉ chọn khi không còn phiên Douyinhehe khác đang chạy.\n"
-            "Khôi phục các render bị ngắt?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        if yes == QMessageBox.StandardButton.Yes:
-            self.log(f"Đã khôi phục {self.store.recover_interrupted_renders()} tác vụ.")
-            self.refresh_batch()
+        return self.batch_controller.on_batch_recover()
 
     def build_delivery_check(self, layout):
         panel = group("Kiểm tra kỹ thuật video trước khi lên lịch")
@@ -1108,19 +771,10 @@ class MainWindow(QMainWindow):
         layout.addWidget(panel)
 
     def on_delivery_check(self):
-        path = Path(self.delivery_file.text())
-        credit = self.delivery_credit.toPlainText()
-        platform = self.delivery_platform.currentData()
-        self.job("Kiểm tra video", lambda progress: delivery_preflight(path, credit=credit, platform=platform),
-                 lambda data: self.delivery_result.setPlainText(json.dumps(data, ensure_ascii=False, indent=2)))
+        return self.delivery_controller.on_delivery_check()
 
     def on_secret(self, key, field):
-        try:
-            save_secret(key, field.text())
-            field.clear()
-            self.log("Đã lưu bí mật trong kho thông tin đăng nhập hệ điều hành: " + key)
-        except Exception as exc:
-            self.alert(exc)
+        return self.settings_controller.on_secret(key, field)
 
 
 def launch():

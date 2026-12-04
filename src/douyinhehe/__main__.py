@@ -71,7 +71,7 @@ def packaged_render_smoke_test() -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="DouyinhehePro")
     parser.add_argument("--self-test", action="store_true", help="Check packaged dependencies, then exit")
-    parser.add_argument("--ui-smoke-test", action="store_true", help="Construct UI without opening a window")
+    parser.add_argument("--ui-smoke-test", action="store_true", help="Construct UI and check navigation offscreen")
     parser.add_argument("--ocr-self-test", action="store_true", help="Run bundled OCR offline inference test")
     parser.add_argument("--render-self-test", action="store_true", help="Render one synthetic clip using bundled FFmpeg")
     parser.add_argument("--version", action="store_true", help="Print application version")
@@ -138,7 +138,11 @@ def main() -> None:
         editor._restore_edit_state(state)
         if abs(editor.brightness.value() - .2) > .01:
             raise RuntimeError("Per-clip edit state cannot be restored")
+        window.show()
+        window.activateWindow()
+        app.processEvents()
         window._focus_download_input()
+        app.processEvents()
         if window.nav.currentRow() != 1 or not window.download_urls.hasFocus():
             raise RuntimeError("Ctrl+L navigation target is not functional")
         window.close()

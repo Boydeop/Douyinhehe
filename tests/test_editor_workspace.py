@@ -102,7 +102,7 @@ def test_render_refuses_existing_target_even_when_created_during_processing(tmp_
     output = tmp_path / "existing.mp4"
     subprocess.run([
         "ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
-        "-f", "lavfi", "-i", "color=c=black:s=320x240:d=.5",
+        "-f", "lavfi", "-i", "color=c=black:s=320x240:d=0.5",
         "-c:v", "mpeg4", str(original),
     ], check=True, capture_output=True, timeout=45)
     output.write_bytes(b"existing export must survive")
