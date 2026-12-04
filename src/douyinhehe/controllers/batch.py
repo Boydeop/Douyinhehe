@@ -117,5 +117,3 @@ class BatchController:
         if yes == QMessageBox.StandardButton.Yes:
             view.log(f"Đã khôi phục {view.store.recover_interrupted_renders()} tác vụ.")
             view.refresh_batch()
-
-

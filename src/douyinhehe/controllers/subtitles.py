@@ -77,5 +77,3 @@ class SubtitleController:
         view.job("Giọng đọc Việt", lambda report: engine.synthesize(text, target),
                  lambda path: (view.log(f"WAV: {path}"),
                                view.editor_workspace.attach_generated_file(clip, path, "voice")))
-
-

@@ -188,5 +188,3 @@ class DownloadController:
             view.down_progress.setValue(0)
             view.down_progress.setFormat("Lỗi tải")
         view.job("Tải Douyin", task, done, on_error=failed)
-
-

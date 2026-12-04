@@ -82,5 +82,3 @@ class SettingsController:
             view.log("Đã lưu bí mật trong kho thông tin đăng nhập hệ điều hành: " + key)
         except Exception as exc:
             view.alert(exc)
-
-

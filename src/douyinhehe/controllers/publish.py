@@ -68,5 +68,3 @@ class PublishController:
             view.store.record_publication(None, "postiz", value["scheduled_at"],
                                           str(value["response"])[:300], "accepted_by_api")
         view.job("Đặt lịch đăng qua Postiz", task, done)
-
-

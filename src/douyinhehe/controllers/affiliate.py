@@ -41,5 +41,3 @@ class AffiliateController:
                      f"Hoa hồng / 1.000 view: {metrics['revenue_per_1000_views']}")
         except Exception as exc:
             view.alert(exc)
-
-

@@ -18,5 +18,3 @@ class DeliveryController:
         platform = view.delivery_platform.currentData()
         view.job("Kiểm tra video", lambda progress: delivery_preflight(path, credit=credit, platform=platform),
                  lambda data: view.delivery_result.setPlainText(json.dumps(data, ensure_ascii=False, indent=2)))
-
-
