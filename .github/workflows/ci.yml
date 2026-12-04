@@ -26,7 +26,21 @@ jobs:
       - name: Qt navigation smoke test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m douyinhehe --ui-smoke-test
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import subprocess
+          import sys
+          result = subprocess.run(
+              [sys.executable, "-m", "douyinhehe", "--ui-smoke-test"],
+              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+          )
+          print(result.stdout)
+          if result.returncode:
+              message = result.stdout[-5000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print("::error title=Qt smoke failure::" + message)
+          sys.exit(result.returncode)
+          PYTHON
       - name: Syntax check
         run: python -m compileall -q src
       - name: Ruff critical errors
