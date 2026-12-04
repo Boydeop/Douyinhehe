@@ -34,7 +34,7 @@ This change addresses the functional findings, performance proposals and refacto
 | Split MainWindow responsibilities | Download, subtitle/TTS, affiliate, publishing, batch, settings and delivery controllers own workflow coordination; MainWindow retains layout, navigation and compatible action entry points |
 | Typed clip state | Immutable ClipEditState stores domain values independently of Qt widget indices; legacy dictionary callers remain supported |
 | Avoid QWidget.size shadowing | Rename the output selector to output_size_combo |
-| Share hashing and safe file publication | Reuse file_sha256 and atomic_write_text; text publication uses unique temporary files on the destination filesystem, flush, fsync and atomic replacement |
+| Share hashing and safe file publication | Reuse file_sha256 and atomic_write_text; text publication uses unique temporary files on the destination filesystem, flush, fsync, serialized publication and bounded retries for transient Windows sharing failures |
 | Retain worker traceback | Write the full redacted traceback as bounded, correlated log records and show a short UI error; serialize in-process log writes |
 | Expand checks over the integrated flows | CI installs Qt, runs the UI smoke test, checks 23 application/workflow modules with MyPy and executes the new Qt, media, recovery and runtime tests |
 
@@ -55,4 +55,4 @@ The preview measurement is about 16% shorter for this synthetic workload. Median
 
 Local checks cover synthetic FFmpeg exports, offscreen Qt workflows, offline OCR inference, queue persistence, cancellation, atomic file writes and worker scheduling. Whisper lifecycle tests use a deterministic model substitute. Live Douyin, Gemini, Postiz, installed Vietnamese voices and interactive Windows use require their corresponding services, credentials or platform. Windows packaging and frozen-application checks remain in the existing GitHub Actions workflow.
 
-The local completion run passed 109 pytest tests, the 23-module MyPy command configured in CI, Ruff critical checks, compileall, application self-test, UI smoke test, render self-test and offline OCR self-test.
+The local completion run passed 110 pytest tests, the 23-module MyPy command configured in CI, Ruff critical checks, compileall, application self-test, UI smoke test, render self-test and offline OCR self-test.

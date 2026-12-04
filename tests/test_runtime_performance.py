@@ -147,3 +147,40 @@ def test_typed_state_keeps_legacy_callers_and_preview_encoder():
     preset = preset_from_editor_state(updated)
     assert preset.brightness == 0.2 and preset.encoder_preset == "medium"
     assert preview_preset(preset, source_duration=10).encoder_preset == "veryfast"
+
+
+def test_windows_sharing_violation_retry_is_bounded(tmp_path, monkeypatch):
+    import douyinhehe.file_ops as files
+
+    target = tmp_path / "config.json"
+    target.write_text("original")
+    real_replace = files.os.replace
+    attempts = []
+    monkeypatch.setattr(files, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(files.time, "sleep", lambda delay: None)
+
+    def briefly_locked(source, destination):
+        attempts.append(source)
+        if len(attempts) < 3:
+            error = PermissionError("temporary Windows sharing violation")
+            error.winerror = 32
+            raise error
+        return real_replace(source, destination)
+
+    monkeypatch.setattr(files.os, "replace", briefly_locked)
+    atomic_write_text(target, "updated")
+    assert target.read_text() == "updated" and len(attempts) == 3
+
+    def permanently_locked(*args):
+        error = PermissionError("persistent destination lock")
+        error.winerror = 32
+        attempts.append(None)
+        raise error
+
+    attempts.clear()
+    monkeypatch.setattr(files.os, "replace", permanently_locked)
+    with pytest.raises(PermissionError):
+        atomic_write_text(target, "unpublished")
+    assert len(attempts) == 6
+    assert target.read_text() == "updated"
+    assert not list(tmp_path.glob(".*.tmp"))

@@ -3,10 +3,15 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 import tempfile
+import threading
+import time
 from concurrent.futures import CancelledError
 from pathlib import Path
 from typing import Callable
+
+_TEXT_WRITE_LOCK = threading.Lock()
 
 
 def file_sha256(path: Path, *, cancelled: Callable[[], bool] | None = None,
@@ -41,7 +46,17 @@ def atomic_write_text(path: Path, content: str) -> Path:
             stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        with _TEXT_WRITE_LOCK:
+            for attempt in range(6):
+                try:
+                    os.replace(temporary, path)
+                    break
+                except PermissionError as exc:
+                    # NTFS can briefly deny replacement while another process or
+                    # antivirus scanner retains a destination handle.
+                    if sys.platform != "win32" or exc.winerror not in {5, 32, 33} or attempt == 5:
+                        raise
+                    time.sleep(0.02 * 2 ** attempt)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
