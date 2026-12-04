@@ -16,6 +16,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,21 +28,7 @@ jobs:
       - name: Qt navigation smoke test
         env:
           QT_QPA_PLATFORM: offscreen
-        shell: bash
-        run: |
-          python - <<'PYTHON'
-          import subprocess
-          import sys
-          result = subprocess.run(
-              [sys.executable, "-m", "douyinhehe", "--ui-smoke-test"],
-              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-          )
-          print(result.stdout)
-          if result.returncode:
-              message = result.stdout[-5000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-              print("::error title=Qt smoke failure::" + message)
-          sys.exit(result.returncode)
-          PYTHON
+        run: python scripts/ci_check.py -m douyinhehe --ui-smoke-test
       - name: Syntax check
         run: python -m compileall -q src
       - name: Ruff critical errors
@@ -55,7 +43,7 @@ jobs:
           src/douyinhehe/logging_support.py src/douyinhehe/glossary.py
           src/douyinhehe/cta_presets.py src/douyinhehe/subtitle_qc.py
       - name: Unit tests
-        run: python -m pytest -q -k "not real_ffmpeg_render"
+        run: python scripts/ci_check.py -m pytest -q -k "not real_ffmpeg_render"
       - name: Linux FFmpeg integration test
         if: runner.os == 'Linux'
-        run: python -m pytest -q tests/test_render_integration.py
+        run: python scripts/ci_check.py -m pytest -q tests/test_render_integration.py
