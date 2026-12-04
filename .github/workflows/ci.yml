@@ -28,6 +28,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libopengl0 ffmpeg
+      - name: Install Windows FFmpeg runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg is unavailable' }
+          ffprobe -version
+          if ($LASTEXITCODE -ne 0) { throw 'FFprobe is unavailable' }
       - name: Install dependencies
         run: python -m pip install -e ".[dev,gui]"
       - name: Qt navigation smoke test
