@@ -50,7 +50,7 @@ Synthetic benchmark on the four-CPU Cloud host (Python 3.12, FFmpeg 7.1.5): five
 
 ## Validation and review evidence
 
-Local verification: **152 tests passed**, MyPy passed all **45 modules**, Ruff critical-error checks and `git diff --check` passed. Application self-test, Qt navigation smoke, real FFmpeg render self-test and bundled offline OCR inference passed. Qt screenshots were captured for all nine pages × two themes × three window sizes (54 combinations). Representative populated Studio views at 1080×700:
+Local verification: **153 tests passed**, MyPy passed all **45 modules**, Ruff critical-error checks and `git diff --check` passed. Application self-test, Qt navigation smoke, real FFmpeg render self-test and bundled offline OCR inference passed. Qt screenshots were captured for all nine pages × two themes × three window sizes (54 combinations). Representative populated Studio views at 1080×700:
 
 ![Dark Studio at 1080×700](ui-audit-20261205/studio-dark-1080.png)
 

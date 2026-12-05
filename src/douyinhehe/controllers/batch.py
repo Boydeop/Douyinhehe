@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from ..batch import create_local_manifest, enqueue_manifest, run_queue
 from ..core import user_data_dir
+from ..tasks import TaskRecord
 
 
 class BatchController:
@@ -117,6 +118,7 @@ class BatchController:
         view.batch_run.setEnabled(False)
         target = Path(view.batch_out.text())
         totals = {"done": 0, "failed": 0}
+        active_record: TaskRecord | None = None
 
         def finish():
             self._batch_active = False
@@ -127,14 +129,16 @@ class BatchController:
             totals["done"] += report["done"]
             totals["failed"] += report["failed"]
             view.refresh_batch()
-            if report["pending"] and sum(totals.values()) < 500:
+            cancelled = active_record is not None and active_record.cancel_requested.is_set()
+            if report["pending"] and sum(totals.values()) < 500 and not cancelled:
                 submit_next()
             else:
                 finish()
                 view.log("Batch: " + str(totals))
 
         def submit_next():
-            view.job("Batch · clip tiếp theo", lambda report: run_queue(view.store, target, report, max_jobs=1),
+            nonlocal active_record
+            active_record = view.job("Batch · clip tiếp theo", lambda report: run_queue(view.store, target, report, max_jobs=1),
                      done, lambda error: finish(), resource="batch", priority=-10, on_cancel=finish)
 
         submit_next()

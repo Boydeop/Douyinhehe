@@ -478,3 +478,26 @@ def test_close_waits_for_active_work_to_cancel(editor_window, monkeypatch):
     assert not event.isAccepted()
     wait_for_qt(lambda: not window.jobs.workers)
     wait_for_qt(lambda: not window.isVisible())
+
+
+def test_batch_cancel_after_clip_finishes_does_not_start_another(editor_window, monkeypatch):
+    import threading
+    import douyinhehe.controllers.batch as batch
+
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window, "job", MainWindow.job.__get__(window, MainWindow))
+    started, release = threading.Event(), threading.Event()
+    calls = []
+    def run(*args, **kwargs):
+        calls.append(1)
+        started.set()
+        assert release.wait(3)
+        return {"done": 1, "failed": 0, "pending": 10}
+    monkeypatch.setattr(batch, "run_queue", run)
+    window.on_batch_run()
+    wait_for_qt(started.is_set)
+    window.jobs.cancel_resource("batch")
+    release.set()
+    wait_for_qt(lambda: not window.jobs.workers)
+    assert calls == [1]
+    assert window.batch_run.isEnabled()
