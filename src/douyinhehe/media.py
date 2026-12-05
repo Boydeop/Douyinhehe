@@ -21,6 +21,7 @@ from .processes import run_process
 from .assets import AssetRef
 from .tasks import check_cancelled
 from .overlay_layout import font as _font, layout_cta
+from .video_geometry import VideoGeometry, video_geometry, normalization_filter, orientation_input_options
 
 
 def find_binary(name: str) -> str:
@@ -190,7 +191,7 @@ def safe_source_metadata(url: str) -> str:
 
 
 def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPreset,
-                       ffmpeg: str = "ffmpeg") -> list[str]:
+                       ffmpeg: str = "ffmpeg", *, geometry: VideoGeometry | None = None) -> list[str]:
     preset.validate()
     w, h = preset.width, preset.height
     if preset.fit == "crop":
@@ -202,7 +203,7 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
                  f"crop={w}:{h},boxblur=18:1[blur];[fg]scale={w}:{h}:force_original_aspect_ratio=decrease[front];"
                  "[blur][front]overlay=(W-w)/2:(H-h)/2[v0]")
     # Work in display pixels before fitting anamorphic sources into the canvas.
-    video = "[0:v]scale=iw*sar:ih,setsar=1[square];" + video.replace("[0:v]", "[square]")
+    video = "[0:v]" + normalization_filter(geometry) + "[square];" + video.replace("[0:v]", "[square]")
     look = (f"[v0]eq=brightness={preset.brightness}:contrast={preset.contrast}:"
             f"saturation={preset.saturation}[v1]")
     chain = f"{video};{look}"
@@ -218,6 +219,8 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
     cmd = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats", "-filter_complex_threads", str(cpu_threads())]
     if preset.trim_start:
         cmd += ["-ss", str(preset.trim_start)]
+    if geometry:
+        cmd += orientation_input_options(geometry)
     cmd += ["-i", str(source), "-loop", "1", "-i", str(overlay)]
     if preset.narration:
         cmd += ["-i", str(preset.narration)]
@@ -258,7 +261,8 @@ def render_video(source: Path, target: Path, preset: EditPreset,
             has_captions = trim_srt(preset.subtitle, subtitle, preset.trim_start, preset.trim_end)
             preset = replace(preset, subtitle=subtitle if has_captions else None, subtitle_asset=None)
         make_overlay(preset, overlay)
-        command = build_edit_command(source, staged, overlay, preset, find_binary("ffmpeg"))
+        command = build_edit_command(source, staged, overlay, preset, find_binary("ffmpeg"),
+                                     geometry=video_geometry(source_info))
         if progress:
             progress(f"Render: {source.name}")
         last_percent = -1

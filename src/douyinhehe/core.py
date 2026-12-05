@@ -311,6 +311,10 @@ class Store:
             return {r['status']: r['n'] for r in conn.execute(
                 "SELECT status,COUNT(*) n FROM render_jobs GROUP BY status")}
 
+    def pending_render_count(self) -> int:
+        with self._connect() as conn:
+            return int(conn.execute("SELECT COUNT(*) FROM render_jobs WHERE status='pending'").fetchone()[0])
+
     def bind_render_assets(self, job_id: int, owner_token: str, payload: dict) -> None:
         import json
         with self._connect() as conn:

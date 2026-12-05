@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .assets import AssetRef
@@ -54,3 +54,37 @@ def load_project(path: Path) -> dict:
         seen.add(source)
         result.append((source, state_from_dict(clip["state"])))
     return {"clips": result, "output_folder": str(value.get("output_folder", ""))}
+
+
+@dataclass(frozen=True)
+class ProjectSnapshot:
+    revision: int
+    payload: dict
+
+
+class ProjectVersions:
+    """Detached current, in-flight and saved snapshots, revised when state is captured."""
+    def __init__(self, payload: dict):
+        from copy import deepcopy
+        self.current = ProjectSnapshot(0, deepcopy(payload))
+        self.saved = self.current
+        self.saving: ProjectSnapshot | None = None
+
+    def capture(self, payload: dict) -> ProjectSnapshot:
+        from copy import deepcopy
+        if payload != self.current.payload:
+            self.current = ProjectSnapshot(self.current.revision + 1, deepcopy(payload))
+        return self.current
+
+    def begin_save(self, payload: dict) -> ProjectSnapshot:
+        self.saving = self.capture(payload)
+        return self.saving
+
+    def finish_save(self, snapshot: ProjectSnapshot) -> None:
+        self.saved = snapshot
+        if self.saving is snapshot:
+            self.saving = None
+
+    def abort_save(self, snapshot: ProjectSnapshot) -> None:
+        if self.saving is snapshot:
+            self.saving = None

@@ -329,7 +329,7 @@ def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None
                 failed += 1
                 if progress:
                     progress(f"#{job['id']} lỗi: {type(exc).__name__}: {exc}")
-    return {"done": done, "failed": failed, "pending": store.render_counts().get("pending", 0)}
+    return {"done": done, "failed": failed, "pending": store.pending_render_count()}
 
 
 def create_local_manifest(folder: Path, manifest: Path, *, creator: str = "", evidence: str = "",

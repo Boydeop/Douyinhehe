@@ -1046,3 +1046,170 @@ def test_repeated_channel_load_does_not_multiply_the_request_window(editor_windo
     jobs[-1][1]([])
     window.on_channels()
     assert len(jobs)==2
+
+
+@pytest.mark.parametrize('second_decision',['save','cancel','discard'])
+def test_switch_project_rechecks_edits_made_during_background_save(editor_window,monkeypatch,tmp_path,second_decision):
+    import json
+    from PySide6.QtWidgets import QFileDialog,QMessageBox
+    from douyinhehe.projects import save_project,state_to_dict
+    window,editor,jobs,paths=editor_window
+    project_a=tmp_path/'A.json'
+    project_b=tmp_path/'B.json'
+    editor._project_path=project_a
+    editor.brightness.setValue(.2)
+    state=editor._capture_edit_state()
+    save_project(project_b,{'clips':[{'path':str(paths[1]),'state':state_to_dict(state)}]})
+    monkeypatch.setattr(QFileDialog,'getOpenFileName',lambda *args:(str(project_b),''))
+    answers=[QMessageBox.StandardButton.Save,{
+        'save':QMessageBox.StandardButton.Save,'cancel':QMessageBox.StandardButton.Cancel,
+        'discard':QMessageBox.StandardButton.Discard}[second_decision]]
+    asked=[]
+    def question(*args):
+        asked.append(args[1])
+        return answers.pop(0)
+    monkeypatch.setattr(QMessageBox,'question',question)
+    editor.open_project()
+    read,loaded=jobs[-1]
+    loaded(read(lambda _:None))
+    assert editor._saving_project and 'Đang lưu' in editor.project_state_label.text()
+    saving=editor.project_versions.saving
+    write,written=jobs[-1]
+    write(lambda _:None)
+    editor.brightness.setValue(.4)
+    written(None)
+    QApplication.processEvents()
+    assert len(asked)==2
+    if second_decision=='save':
+        assert editor._saving_project
+        write,written=jobs[-1]
+        written(write(lambda _:None))
+        QApplication.processEvents()
+        assert json.loads(project_a.read_text(encoding='utf-8'))['clips'][0]['state']['brightness']==.4
+        assert editor._project_path==project_b and not editor.is_dirty
+    elif second_decision=='cancel':
+        assert editor._project_path==project_a and editor.is_dirty
+        assert editor.brightness.value()==.4 and editor.sources==paths
+        assert editor.project_versions.saved.revision==saving.revision
+        assert editor.project_versions.capture(editor.project_payload()).revision>saving.revision
+        assert json.loads(project_a.read_text(encoding='utf-8'))['clips'][0]['state']['brightness']==.2
+    else:
+        assert editor._project_path==project_b and not editor.is_dirty
+        assert json.loads(project_a.read_text(encoding='utf-8'))['clips'][0]['state']['brightness']==.2
+
+
+def test_project_open_late_result_cannot_replace_newer_project(editor_window,monkeypatch,tmp_path):
+    from PySide6.QtWidgets import QFileDialog,QMessageBox
+    from douyinhehe.projects import save_project,state_to_dict
+    window,editor,jobs,paths=editor_window
+    files=[]
+    for index in (0,1):
+        project=tmp_path/f'project-{index}.json'
+        save_project(project,{'clips':[{'path':str(paths[index]),'state':state_to_dict(editor._capture_edit_state())}]})
+        files.append(project)
+    choices=iter(files)
+    monkeypatch.setattr(QFileDialog,'getOpenFileName',lambda *args:(str(next(choices)),''))
+    monkeypatch.setattr(QMessageBox,'question',lambda *args:QMessageBox.StandardButton.Discard)
+    editor.open_project()
+    task_a,done_a=jobs[-1]
+    data_a=task_a(lambda _:None)
+    editor.open_project()
+    task_b,done_b=jobs[-1]
+    done_b(task_b(lambda _:None))
+    done_a(data_a)
+    assert editor._project_path==files[1] and editor.sources==[paths[1]]
+
+
+@pytest.mark.parametrize('same_path',[False,True])
+def test_affiliate_report_only_accepts_latest_request_and_shows_provenance(editor_window,tmp_path,same_path):
+    window,editor,jobs,paths=editor_window
+    def write(path,campaign,views):
+        path.write_text('campaign,video_id,platform,views,clicks,orders,commission\n'
+            f'{campaign},video,youtube,{views},10,1,2\n',encoding='utf-8')
+    first=tmp_path/'A.csv'
+    second=first if same_path else tmp_path/'B.csv'
+    write(first,'campaign-A',100)
+    window.affiliate_report.setText(str(first))
+    window.on_affiliate_report()
+    task_a,done_a=jobs[-1]
+    result_a=task_a(lambda _:None)
+    write(second,'campaign-B',200)
+    window.affiliate_report.setText(str(second))
+    window.on_affiliate_report()
+    task_b,done_b=jobs[-1]
+    assert second.name in window.report_status.text()
+    done_b(task_b(lambda _:None))
+    done_a(result_a)
+    assert window.report_table.model.records[0]['campaign']=='campaign-B'
+    assert '200' in window.report_summary.text() and second.name in window.report_source.text()
+    assert 'tải lúc' in window.report_source.text()
+    assert 'Đã tổng hợp' in window.report_status.text()
+
+
+def test_changing_report_path_invalidates_pending_result_without_starting_another(editor_window,tmp_path):
+    window,editor,jobs,paths=editor_window
+    source=tmp_path/'A.csv'
+    source.write_text('campaign,video_id,platform,views,clicks,orders,commission\nA,v,youtube,10,1,1,1\n')
+    window.affiliate_report.setText(str(source))
+    window.on_affiliate_report()
+    task,done=jobs[-1]
+    result=task(lambda _:None)
+    window.affiliate_report.setText(str(tmp_path/'B.csv'))
+    done(result)
+    assert not window.report_table.model.records
+    assert 'B.csv' in window.report_status.text() and 'chưa tổng hợp' in window.report_status.text()
+
+
+def test_source_library_is_sql_paged_and_latest_read_applies(editor_window,monkeypatch):
+    window,editor,jobs,paths=editor_window
+    with window.store._connect() as conn:
+        conn.executemany('INSERT INTO sources(url,creator,evidence,commercial,derivative,platforms,created_at) VALUES(?,?,?,?,?,?,?)',
+            [(f'local://source-{i}','','',1,1,'youtube','2026') for i in range(121)])
+    window.refresh_sources()
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    table=window.research_saved
+    assert table.model.rowCount()==50 and len(table.model.records)==51
+    for page in (1,2):
+        table.next.click()
+        task,done=jobs[-1]
+        done(task(lambda _:None))
+        assert table.page==page
+    assert table.model.rowCount()==21
+
+
+def test_batch_query_decode_and_counts_run_in_workers(editor_window,monkeypatch):
+    import threading
+    window,editor,jobs,paths=editor_window
+    monkeypatch.setattr(window,'job',MainWindow.job.__get__(window,MainWindow))
+    calls=[]
+    def query(*args,**kwargs):
+        calls.append(('rows',threading.get_ident()))
+        return [{'id':1,'payload':'{"file":"video.mp4"}','status':'pending'}]
+    def counts():
+        calls.append(('counts',threading.get_ident()))
+        return {'pending':1}
+    monkeypatch.setattr(window.store,'render_jobs',query)
+    monkeypatch.setattr(window.store,'render_counts',counts)
+    window.refresh_batch()
+    wait_for_qt(lambda:not window.jobs.workers)
+    assert window.batch_view.model.records[0]['source_file']=='video.mp4'
+    assert all(identity!=threading.get_ident() for _,identity in calls)
+    assert sum(kind=='counts' for kind,_ in calls)==1
+    window.batch_controller.refresh_batch(counts=False)
+    wait_for_qt(lambda:not window.jobs.workers)
+    assert sum(kind=='counts' for kind,_ in calls)==1
+
+
+def test_export_dialogs_have_real_newlines(editor_window,monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from douyinhehe.editor_ops import ExportResult
+    window,editor,jobs,paths=editor_window
+    editor.rights.setChecked(True)
+    messages=[]
+    monkeypatch.setattr(QMessageBox,'question',lambda *args:(messages.append(args[2]) or QMessageBox.StandardButton.Yes))
+    monkeypatch.setattr(QMessageBox,'information',lambda *args:messages.append(args[2]))
+    editor.export(batch=True)
+    done=jobs[-1][1]
+    done(ExportResult((paths[0],)))
+    assert len(messages)==2 and all('\n' in message and '\\n' not in message for message in messages)

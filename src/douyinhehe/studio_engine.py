@@ -7,6 +7,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from .resources import RENDER_LOCK, cpu_threads
 from .processes import run_process
+from .video_geometry import video_geometry, normalization_filter, orientation_input_options
 
 @dataclass(frozen=True)
 class MaskRegion:
@@ -83,7 +84,7 @@ def extract_preview_frame(video: Path, image: Path, *, seconds: float = 1.0, fit
         raise ValueError("File/mốc thời gian không hợp lệ.")
     if fit not in {"crop", "pad", "blur"}:
         raise ValueError("Kiểu khung không hợp lệ.")
-    probe_video(video)
+    geometry = video_geometry(probe_video(video))
     image = Path(image).resolve()
     image.parent.mkdir(parents=True, exist_ok=True)
     if fit == "crop":
@@ -97,9 +98,9 @@ def extract_preview_frame(video: Path, image: Path, *, seconds: float = 1.0, fit
               f"crop={width}:{height},boxblur=18:1[blur];"
               f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease[front];"
               "[blur][front]overlay=(W-w)/2:(H-h)/2")
-    vf = "scale=iw*sar:ih,setsar=1," + vf + ",setsar=1"
+    vf = normalization_filter(geometry) + "," + vf + ",setsar=1"
     cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-filter_threads", str(cpu_threads()), "-ss", str(seconds),
-           "-i", str(video), "-frames:v", "1", "-vf", vf, "-an", str(image)]
+           *orientation_input_options(geometry), "-i", str(video), "-frames:v", "1", "-vf", vf, "-an", str(image)]
     with RENDER_LOCK:
         p = run_process(cmd, text=True, timeout=45)
     if p.returncode or not image.is_file():

@@ -34,8 +34,11 @@ def test_f2_no_false_success_for_corrupt_mp4(tmp_path, monkeypatch):
     worker = tmp_path / "DouyinF2Worker.exe"
     worker.touch()
     monkeypatch.setattr(downloader, "f2_worker_executable", lambda: worker)
-    def fake_run(*args, **kwargs):
-        (tmp_path / "corrupt.mp4").write_bytes(b"bad" * 600)
+    def fake_run(command, **kwargs):
+        session = Path(command[command.index("--path") + 1])
+        (session / "corrupt.mp4").write_bytes(b"bad" * 600)
+        from scripts.f2_worker import write_results
+        write_results(session, Path(command[command.index("--result-file") + 1]))
         return SimpleNamespace(returncode=0, stdout="complete", stderr="")
     monkeypatch.setattr(downloader, "run_process", fake_run)
     from douyinhehe import media

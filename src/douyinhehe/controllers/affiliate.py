@@ -4,26 +4,64 @@ from __future__ import annotations
 from ..view_contracts import DesktopView
 
 from pathlib import Path
+from datetime import datetime
 
 from ..affiliate import Metrics
 from ..affiliate_reports import prepare_report, ReportSummary
 from ..async_tables import SQLPageLoader
+from ..requests import LatestRequest
+from ..tasks import ErrorHandling, check_cancelled
 
 
 class AffiliateController:
     def __init__(self, view: DesktopView):
         self.view = view
         self._products: SQLPageLoader | None = None
+        self._report = LatestRequest()
+
+    def report_path_changed(self):
+        self._report.begin(self.view.jobs.cancel)
+        name = Path(self.view.affiliate_report.text()).name
+        self.view.report_status.setText(f"Đã chọn {name}; chưa tổng hợp." if name else "Chưa chọn CSV.")
 
     def on_affiliate_report(self):
         view = self.view
-        source = Path(view.affiliate_report.text())
+        source = Path(view.affiliate_report.text()).expanduser().resolve()
+        token = self._report.begin(view.jobs.cancel)
+        view.report_status.setText(f"Đang xử lý: {source.name}…")
+
+        def task(_progress) -> ReportSummary:
+            try:
+                result = prepare_report(source)
+            except Exception:
+                check_cancelled()
+                raise
+            check_cancelled()
+            return result
+
         def done(report: ReportSummary):
+            if not self._report.current(token):
+                return
             view.report_table.set_records(report.rows)
             view.report_summary.setText(
                 f"{len(report.rows)} nhóm · {report.views:,} lượt xem · {report.clicks:,} click · "
                 f"{report.orders:,} đơn · {report.commission:,.2f} hoa hồng")
-        view.job("Báo cáo affiliate", lambda report: prepare_report(source), done)
+            view.report_source.setText(f"Đang xem: {source.name} · tải lúc {datetime.now().astimezone():%Y-%m-%d %H:%M:%S}")
+            view.report_source.setToolTip(str(source))
+            view.report_status.setText("Đã tổng hợp xong.")
+
+        def error(message: str) -> ErrorHandling:
+            if self._report.current(token):
+                view.report_status.setText(f"Không tải được {source.name}; dữ liệu đang xem được giữ.")
+                view.alert(message)
+            return ErrorHandling.HANDLED
+
+        def cancelled():
+            if self._report.current(token):
+                view.report_status.setText(f"Đã hủy xử lý {source.name}.")
+
+        record = view.job("Báo cáo affiliate", task, done, error, on_cancel=cancelled)
+        self._report.attach(token, record)
 
     def on_product(self):
         view = self.view

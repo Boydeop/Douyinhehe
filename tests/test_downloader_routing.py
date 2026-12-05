@@ -55,9 +55,12 @@ def test_f2_worker_outputs_are_discovered(tmp_path, monkeypatch):
     calls = []
     def run(args, **kwargs):
         calls.append(args)
-        subfolder = root / "post" / "creator"
+        session = Path(args[args.index("--path") + 1])
+        subfolder = session / "post" / "creator"
         subfolder.mkdir(parents=True)
         (subfolder / "clip.mp4").write_bytes(b"new video fixture" * 80)
+        from scripts.f2_worker import write_results
+        write_results(session, Path(args[args.index("--result-file") + 1]))
         return SimpleNamespace(returncode=0, stdout="done", stderr="")
     monkeypatch.setattr(downloader, "run_process", run)
     monkeypatch.setattr(downloader, "_verify_downloaded_media", lambda files, folder: files)
