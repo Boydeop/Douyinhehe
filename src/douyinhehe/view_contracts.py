@@ -74,7 +74,7 @@ class DesktopView(WorkerView, Protocol):
     product_link: QLineEdit
     product_name: QLineEdit
     product_niche: QComboBox
-    products_view: QPlainTextEdit
+    products_view: RecordTable
     publication_receipts: RecordTable
     receipt_status: QComboBox
     receipt_search: QLineEdit

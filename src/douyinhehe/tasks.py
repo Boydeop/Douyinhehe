@@ -8,12 +8,17 @@ from concurrent.futures import CancelledError
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from enum import Enum, auto
 from typing import Callable, Generic, Iterator, Literal, TypeVar
 
 TaskState = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 T = TypeVar("T")
 Progress = Callable[[str], None]
 Task = Callable[[Progress], T]
+
+
+class ErrorHandling(Enum):
+    HANDLED = auto()
 
 
 class TaskCancelled(CancelledError, Generic[T]):

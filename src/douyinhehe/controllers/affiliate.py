@@ -7,11 +7,13 @@ from pathlib import Path
 
 from ..affiliate import Metrics
 from ..affiliate_reports import prepare_report, ReportSummary
+from ..async_tables import SQLPageLoader
 
 
 class AffiliateController:
     def __init__(self, view: DesktopView):
         self.view = view
+        self._products: SQLPageLoader | None = None
 
     def on_affiliate_report(self):
         view = self.view
@@ -34,9 +36,9 @@ class AffiliateController:
 
     def refresh_products(self):
         view = self.view
-        view.products_view.setPlainText("\n".join(
-            f"#{p['id']} [{p['niche']}] {p['name']} | {p['campaign']} | {p['affiliate_url']}"
-            for p in view.store.products()) or "Chưa có sản phẩm")
+        if self._products is None:
+            self._products = SQLPageLoader(view, view.products_view, "Đọc danh sách sản phẩm")
+        self._products.refresh(lambda offset: view.store.products(51, offset=offset))
 
     def on_metrics(self):
         view = self.view

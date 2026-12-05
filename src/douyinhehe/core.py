@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import math
 import sqlite3
 import time
 import uuid
@@ -216,12 +217,12 @@ class Store:
             return int(conn.execute("""INSERT INTO products(name,niche,affiliate_url,campaign,created_at)
                 VALUES(?,?,?,?,?)""", (name.strip(), niche.strip(), affiliate_url.strip(), campaign.strip(), now_utc())).lastrowid)
 
-    def products(self) -> list[dict]:
+    def products(self, limit: int = 100, *, offset: int = 0) -> list[dict]:
         with self._connect() as conn:
-            return [dict(r) for r in conn.execute("SELECT * FROM products ORDER BY id DESC")]
+            return [dict(r) for r in conn.execute("SELECT * FROM products ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset))]
 
     def record_results(self, product_id: int, clicks: int, orders: int, revenue: float) -> None:
-        if min(clicks, orders, revenue) < 0 or orders > clicks:
+        if not math.isfinite(revenue) or min(clicks, orders, revenue) < 0 or orders > clicks:
             raise ValueError("Thống kê không hợp lệ.")
         with self._connect() as conn:
             cur = conn.execute("UPDATE products SET clicks=?,orders=?,revenue=? WHERE id=?",

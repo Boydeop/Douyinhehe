@@ -70,6 +70,8 @@ class RecordTable(QWidget):
         self.model = RecordTableModel(columns, self)
         self.model.page_size = page_size
         self.fetch_page: Callable[[int], list[dict]] | None = None
+        self.fetch_async: Callable[[int], None] | None = None
+        self._pending_selection: dict | None = None
         self.page = 0
         self.view = QTableView()
         self.view.setModel(self.model)
@@ -97,6 +99,8 @@ class RecordTable(QWidget):
         selected = self.selected_record()
         selected_id = selected.get("id") if selected else None
         self.fetch_page = None
+        self.fetch_async = None
+        self.view.setEnabled(True)
         index = (next((index for index, row in enumerate(records) if row.get("id") == selected_id), None)
                  if selected_id is not None else None)
         self.page = index // self.model.page_size if index is not None else 0
@@ -106,13 +110,46 @@ class RecordTable(QWidget):
         self._buttons()
 
     def set_query(self, fetch_page: Callable[[int], list[dict]], *, reset: bool = False) -> None:
+        self.fetch_async = None
         self.fetch_page = fetch_page
         self.show_page(0 if reset else self.page)
+
+    def set_async_query(self, fetch_page: Callable[[int], None], *, reset: bool = False) -> None:
+        self.fetch_page = None
+        self.fetch_async = fetch_page
+        self.show_page(0 if reset else self.page)
+
+    def apply_page(self, records: list[dict], page: int) -> None:
+        selected = self._pending_selection
+        self._pending_selection = None
+        self.page = page
+        self.model.replace(records)
+        if selected:
+            for index, row in enumerate(records[:self.model.page_size]):
+                if row.get("id") == selected.get("id"):
+                    self.view.selectRow(index)
+                    break
+        self.view.setEnabled(True)
+        self._buttons()
+
+    def fail_page(self, message: str) -> None:
+        self.model.replace([])
+        self.view.setEnabled(True)
+        self._buttons()
+        self.label.setText(message)
 
     def show_page(self, page: int) -> None:
         selected = self.selected_record()
         selected_id = selected.get("id") if selected else None
         self.page = max(0, page)
+        if self.fetch_async:
+            self._pending_selection = selected
+            self.view.setEnabled(False)
+            self.previous.setEnabled(False)
+            self.next.setEnabled(False)
+            self.label.setText(f"Đang tải trang {self.page + 1}…")
+            self.fetch_async(self.page)
+            return
         if self.fetch_page:
             records = self.fetch_page(self.page * self.model.page_size)
             if not records and self.page:
@@ -129,7 +166,7 @@ class RecordTable(QWidget):
 
     def _buttons(self) -> None:
         self.previous.setEnabled(self.page > 0)
-        if self.fetch_page:
+        if self.fetch_page or self.fetch_async:
             has_next = len(self.model.records) > self.model.page_size
         else:
             has_next = (self.page + 1) * self.model.page_size < len(self.model.records)
@@ -137,6 +174,8 @@ class RecordTable(QWidget):
         self.label.setText(f"Trang {self.page + 1}" if self.model.records else "Chưa có dữ liệu")
 
     def selected_record(self) -> dict | None:
+        if self.fetch_async and not self.view.isEnabled():
+            return None
         index = self.view.currentIndex()
         if not index.isValid():
             return None

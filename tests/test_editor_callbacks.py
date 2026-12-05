@@ -612,6 +612,9 @@ def test_geometry_change_invalidates_frame_masks_and_late_ocr(editor_window, mon
 def test_old_receipt_can_be_paged_filtered_searched_and_selected(editor_window):
     import json
     window, editor, jobs, paths = editor_window
+    def finish_page():
+        task, done = jobs[-1]
+        done(task(lambda _: None))
     identifiers = []
     for index in range(121):
         row, created = window.store.begin_submission(f'request-{index}', {'scheduled_at': '2030-01-01T00:00:00Z'})
@@ -622,22 +625,28 @@ def test_old_receipt_can_be_paged_filtered_searched_and_selected(editor_window):
     with window.store._connect() as conn:
         conn.execute("UPDATE publishing_submissions SET updated_at='2000-01-01' WHERE id=?", (identifiers[0],))
     window.publish_controller.refresh_receipts(reset=True)
+    finish_page()
     table = window.publication_receipts
     assert table.model.rowCount() == 50 and len(table.model.records) == 51
     table.next.click()
+    finish_page()
     assert table.page == 1
     table.next.click()
+    finish_page()
     assert table.page == 2 and any(row['id'] == identifiers[0] for row in table.model.records)
     window.receipt_status.setCurrentIndex(window.receipt_status.findData('unresolved'))
+    finish_page()
     assert table.page == 0 and table.model.rowCount() == 1
     table.view.selectRow(0)
     assert table.selected_record()['id'] == identifiers[0]
     window.receipt_search.setText(identifiers[0][:12])
     window.publish_controller.refresh_receipts(reset=True)
+    finish_page()
     assert table.model.rowCount() == 1 and table.model.records[0]['id'] == identifiers[0]
     assert json.loads(table.model.records[0]['request_json'])['scheduled_at']
     window.receipt_search.setText('absent')
     window.publish_controller.refresh_receipts(reset=True)
+    finish_page()
     assert table.model.rowCount() == 0
 
 
@@ -812,3 +821,228 @@ def test_failed_save_does_not_close_or_forget_dirty_state(editor_window, monkeyp
     assert window.isVisible() and editor.is_dirty
     assert window._close_phase == ClosePhase.IDLE
     assert not editor._saving_project and editor.save_project_button.isEnabled()
+
+
+def test_rapidocr_button_executes_worker_and_displays_local_result(editor_window, monkeypatch):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QPushButton, QMessageBox
+    import douyinhehe.ocr_support as ocr
+    window, editor, jobs, paths = editor_window
+    calls, messages = [], []
+    def inspect():
+        calls.append(True)
+        return SimpleNamespace(ready=True,message='Bundled OCR models verified')
+    monkeypatch.setattr(ocr,'check_ocr_assets',inspect)
+    monkeypatch.setattr(QMessageBox,'information',lambda *args:messages.append(args))
+    button=next(button for button in window.findChildren(QPushButton) if 'KIỂM TRA RAPIDOCR OFFLINE' in button.text())
+    button.click()
+    assert len(jobs)==1 and not calls
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    assert calls==[True] and messages and 'Bundled OCR models verified' in str(messages)
+
+
+def test_ui_action_reports_pre_worker_error_once_and_redacts_secret(editor_window, monkeypatch):
+    window, editor, jobs, paths = editor_window
+    errors=[]
+    monkeypatch.setattr(window,'alert',errors.append)
+    def broken():
+        raise ModuleNotFoundError('api_key=SECRET_FIXTURE')
+    monkeypatch.setattr(window.settings_controller,'on_ocr_check',broken)
+    window.on_ocr_check()
+    assert len(errors)==1 and 'ModuleNotFoundError' in errors[0]
+    assert 'SECRET_FIXTURE' not in errors[0]
+    assert not jobs
+
+
+def test_nullable_integer_schema_returns_int_not_float(editor_window):
+    from douyinhehe.channel_settings import SettingsForm
+    form=SettingsForm({'required':['count'], 'properties':{
+        'count':{'type':['integer','null'],'minimum':0,'maximum':10},
+        'optional':{'type':['integer','null']}}})
+    form.controls['count'].control.setValue(1)
+    values=form.values()
+    assert type(values['count']) is int and values['count']==1
+    assert 'optional' not in values
+
+
+def test_cta_counter_preview_and_invalid_export_feedback(editor_window):
+    window, editor, jobs, paths = editor_window
+    editor.cta.setText('Mua sản phẩm trong trang kênh, đọc mô tả trước khi đặt hàng. '*2)
+    editor._update_cta_preview()
+    assert '/140 ký tự' in editor.cta_feedback.text()
+    assert editor.cta_preview.pixmap() and not editor.cta_preview.pixmap().isNull()
+    assert editor._cta_valid
+    editor.cta.setText('W'*141)
+    editor._update_cta_preview()
+    assert '141/140' in editor.cta_feedback.text()
+    assert editor.cta_feedback.property('severity')=='error'
+    assert not editor.export_one_button.isEnabled()
+    editor.cta.setText('Mua ngay')
+    editor._update_cta_preview()
+    assert editor.export_one_button.isEnabled()
+
+
+def test_header_keeps_ready_status_on_one_line_at_1080(editor_window):
+    window, editor, jobs, paths = editor_window
+    window.resize(1080,700)
+    window.show()
+    QApplication.processEvents()
+    label=window.session_status
+    assert not label.wordWrap()
+    assert label.width() >= label.fontMetrics().horizontalAdvance(label.text())
+    assert window.find_page.width() >= 80
+    assert window.width()==1080
+
+
+def test_clip_library_grows_for_multiple_clips_and_can_be_resized(editor_window, tmp_path):
+    window, editor, jobs, paths = editor_window
+    window.resize(1080,700)
+    window.nav.setCurrentRow(2)
+    window.show()
+    QApplication.processEvents()
+    before=editor.clip_list.height()
+    more=[]
+    for i in range(10):
+        path=tmp_path/f'clip-{i}.mp4'
+        path.write_bytes(b'fixture')
+        more.append(path)
+    editor.import_files(more)
+    QApplication.processEvents()
+    assert editor.clip_list.height()>72 and editor.clip_list.height()>before
+    total=sum(editor.library_splitter.sizes())
+    editor.library_splitter.setSizes([total//2,total-total//2])
+    QApplication.processEvents()
+    assert editor.clip_list.height()>72
+    editor.clip_list.setCurrentRow(11)
+    assert editor.source==more[-1]
+
+
+def test_receipt_worker_discards_stale_filter_results_and_disables_old_selection(editor_window, monkeypatch):
+    window, editor, jobs, paths = editor_window
+    def rows(limit, *, offset=0, status='', submission_id=''):
+        return [{'id':status or 'all','receipt_json':'{}','request_json':'{}','status':status}]
+    monkeypatch.setattr(window.store,'submissions',rows)
+    window.publish_controller.refresh_receipts(reset=True)
+    first_task,first_done=jobs[-1]
+    first_result=first_task(lambda _:None)
+    window.receipt_status.setCurrentIndex(window.receipt_status.findData('unknown'))
+    new_task,new_done=jobs[-1]
+    new_done(new_task(lambda _:None))
+    table=window.publication_receipts
+    table.view.selectRow(0)
+    assert table.selected_record()['id']=='unknown'
+    first_done(first_result)
+    assert table.model.records[0]['id']=='unknown'
+    window.publish_controller.refresh_receipts()
+    assert table.selected_record() is None and not table.view.isEnabled()
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    assert table.selected_record()['id']=='unknown'
+
+
+def test_receipt_query_and_decode_run_off_ui_thread(editor_window, monkeypatch):
+    import threading
+    import time
+    from PySide6.QtCore import QTimer
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window,'job',MainWindow.job.__get__(window,MainWindow))
+    started,release=threading.Event(),threading.Event()
+    threads=[]
+    def query(*args,**kwargs):
+        threads.append(threading.get_ident())
+        started.set()
+        assert release.wait(3)
+        return [{'id':'fixture','receipt_json':'{}','request_json':'{}'}]
+    monkeypatch.setattr(window.store,'submissions',query)
+    ticks=[]
+    timer=QTimer()
+    timer.setInterval(10)
+    timer.timeout.connect(lambda:ticks.append(time.monotonic()))
+    timer.start()
+    window.publish_controller.refresh_receipts(reset=True)
+    try:
+        wait_for_qt(started.is_set)
+        wait_for_qt(lambda:len(ticks)>=3)
+        assert not window.publication_receipts.view.isEnabled()
+    finally:
+        release.set()
+    wait_for_qt(lambda:not window.jobs.workers)
+    timer.stop()
+    assert threads and threads[0]!=threading.get_ident()
+    assert window.publication_receipts.model.records[0]['id']=='fixture'
+
+
+def test_products_use_bounded_sql_pages_in_table(editor_window):
+    window, editor, jobs, paths = editor_window
+    with window.store._connect() as connection:
+        connection.executemany("INSERT INTO products(name,niche,affiliate_url,campaign,created_at) VALUES(?,?,?,?,?)",
+            [(f'Product {i}','Nhà bếp','https://shop.test/item','campaign','2026') for i in range(121)])
+    window.refresh_products()
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    table=window.products_view
+    assert table.model.rowCount()==50 and len(table.model.records)==51
+    table.next.click()
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    assert table.page==1 and table.model.rowCount()==50
+    table.next.click()
+    task,done=jobs[-1]
+    done(task(lambda _:None))
+    assert table.page==2 and table.model.rowCount()==21
+
+
+def test_current_receipt_error_is_reported_once_and_unblocks_table(editor_window,monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    window,editor,jobs,paths=editor_window
+    monkeypatch.setattr(window,'job',MainWindow.job.__get__(window,MainWindow))
+    errors=[]
+    monkeypatch.setattr(window,'alert',errors.append)
+    monkeypatch.setattr(QMessageBox,'warning',lambda *args:pytest.fail('duplicate error dialog'))
+    def broken(*args,**kwargs):
+        raise ValueError('receipt fixture error')
+    monkeypatch.setattr(window.store,'submissions',broken)
+    window.publish_controller.refresh_receipts(reset=True)
+    wait_for_qt(lambda:not window.jobs.workers)
+    assert len(errors)==1
+    assert window.publication_receipts.view.isEnabled()
+    assert 'Không tải được' in window.publication_receipts.label.text()
+
+
+def test_stale_receipt_error_after_filter_change_is_cancelled(editor_window,monkeypatch):
+    import threading
+    from PySide6.QtWidgets import QMessageBox
+    window,editor,jobs,paths=editor_window
+    monkeypatch.setattr(window,'job',MainWindow.job.__get__(window,MainWindow))
+    started,release=threading.Event(),threading.Event()
+    monkeypatch.setattr(QMessageBox,'warning',lambda *args:pytest.fail('stale error dialog'))
+    monkeypatch.setattr(window,'alert',lambda *args:pytest.fail('stale error alert'))
+    def read(*args,**kwargs):
+        if not kwargs['status']:
+            started.set()
+            assert release.wait(3)
+            raise ValueError('old query failed')
+        return [{'id':'current','receipt_json':'{}','request_json':'{}'}]
+    monkeypatch.setattr(window.store,'submissions',read)
+    window.publish_controller.refresh_receipts(reset=True)
+    wait_for_qt(started.is_set)
+    try:
+        window.receipt_status.setCurrentIndex(window.receipt_status.findData('unknown'))
+        wait_for_qt(lambda: bool(window.publication_receipts.model.records))
+    finally:
+        release.set()
+    wait_for_qt(lambda:not window.jobs.workers)
+    assert window.publication_receipts.model.records[0]['id']=='current'
+    assert any(record.state=='cancelled' for record in window.jobs.records.values())
+
+
+def test_repeated_channel_load_does_not_multiply_the_request_window(editor_window,monkeypatch):
+    window,editor,jobs,paths=editor_window
+    monkeypatch.setattr(window.publish_controller,'_postiz_credentials',lambda:('fixture','https://api.postiz.com'))
+    window.on_channels()
+    window.on_channels()
+    assert len(jobs)==1
+    jobs[-1][1]([])
+    window.on_channels()
+    assert len(jobs)==2

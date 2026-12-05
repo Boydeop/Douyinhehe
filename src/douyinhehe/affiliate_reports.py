@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from .tasks import check_cancelled
 
@@ -15,14 +16,15 @@ class CampaignResult:
     views: int
     clicks: int
     orders: int
-    commission: float
+    commission: Decimal
 
     def stats(self) -> dict:
         return {"campaign": self.campaign, "video_id": self.video_id, "platform": self.platform,
                 "views": self.views, "clicks": self.clicks, "orders": self.orders,
-                "commission": round(self.commission, 2),
+                "commission": self.commission.quantize(Decimal(".01"), rounding=ROUND_HALF_UP),
                 "cvr_percent": round(self.orders / self.clicks * 100, 2) if self.clicks else 0,
-                "rpm_commission": round(self.commission / self.views * 1000, 2) if self.views else 0}
+                "rpm_commission": (self.commission / self.views * 1000).quantize(
+                    Decimal(".01"), rounding=ROUND_HALF_UP) if self.views else Decimal("0.00")}
 
 
 def import_report(path: Path, *, limit: int = 100_000) -> list[dict]:
@@ -44,8 +46,10 @@ def import_report(path: Path, *, limit: int = 100_000) -> list[dict]:
                 if not c or not v or not p:
                     raise ValueError("thiếu mã chiến dịch, video hoặc nền tảng")
                 views, clicks, orders = (int(record[k]) for k in ("views", "clicks", "orders"))
-                commission = float(record["commission"])
-                if min(views, clicks, orders, commission) < 0 or orders > clicks:
+                commission = Decimal(record["commission"].strip())
+                if not commission.is_finite() or abs(commission) > Decimal("1e18"):
+                    raise ValueError("hoa hồng cần hữu hạn và không vượt 10^18 đơn vị")
+                if min(views, clicks, orders) < 0 or commission < 0 or orders > clicks:
                     raise ValueError("giá trị âm hoặc số đơn vượt số click")
                 key = (c, v, p)
                 old = aggregated.get(key)
@@ -55,7 +59,7 @@ def import_report(path: Path, *, limit: int = 100_000) -> list[dict]:
                     orders += old.orders
                     commission += old.commission
                 aggregated[key] = CampaignResult(c, v, p, views, clicks, orders, commission)
-            except (TypeError, ValueError, KeyError) as exc:
+            except (TypeError, ValueError, KeyError, InvalidOperation) as exc:
                 raise ValueError(f"Dòng {i} không hợp lệ: {exc}") from exc
     return [item.stats() for item in sorted(aggregated.values(), key=lambda x: -x.commission)]
 
@@ -66,11 +70,11 @@ class ReportSummary:
     views: int
     clicks: int
     orders: int
-    commission: float
+    commission: Decimal
 
 
 def prepare_report(path: Path) -> ReportSummary:
     rows = import_report(path)
     return ReportSummary(rows, sum(row["views"] for row in rows),
                          sum(row["clicks"] for row in rows), sum(row["orders"] for row in rows),
-                         sum(row["commission"] for row in rows))
+                         sum((row["commission"] for row in rows), Decimal("0.00")))

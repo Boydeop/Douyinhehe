@@ -49,8 +49,10 @@ class SettingsController:
 
     def on_ocr_check(self):
         view = self.view
-        """Inspect locally bundled OCR assets without network or model downloads."""
-        from .ocr_support import check_ocr_assets
+
+        def inspect_assets(_progress):
+            from ..ocr_support import check_ocr_assets
+            return check_ocr_assets()
 
         def done(status):
             message = status.message + (
@@ -62,7 +64,7 @@ class SettingsController:
             else:
                 QMessageBox.warning(view.dialog_parent, "RapidOCR chưa sẵn sàng", message)
 
-        view.job("Kiểm tra RapidOCR", lambda progress: check_ocr_assets(), done)
+        view.job("Kiểm tra RapidOCR", inspect_assets, done)
 
     def on_export_logs(self):
         view = self.view

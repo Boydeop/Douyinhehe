@@ -15,13 +15,14 @@ from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDoubleSpinBox, QFileDialog,
     QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
     QDialog, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
-    QScrollArea, QSpinBox, QVBoxLayout, QWidget,
+    QScrollArea, QSpinBox, QVBoxLayout, QWidget, QSizePolicy,
 )
 
 from . import __version__
 from .channel_settings import ChannelSettings
 from .table_models import RecordTable
 from .workers import JobRunner
+from .ui_actions import ui_action
 from .controllers.subtitles import SubtitleController
 from .controllers.batch import BatchController
 from .controllers.affiliate import AffiliateController
@@ -121,18 +122,18 @@ class MainWindow(QMainWindow):
         body = QVBoxLayout(workspace)
         body.setContentsMargins(20, 16, 20, 10)
         headline = QHBoxLayout()
-        headline.addStretch(1)
         self.session_status = QLabel("●  Sẵn sàng")
         self.session_status.setObjectName("statusPill")
-        self.session_status.setWordWrap(True)
-        self.session_status.setMaximumWidth(240)
+        self.session_status.setWordWrap(False)
+        self.session_status.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
         headline.addWidget(self.session_status)
         self.find_page = QLineEdit()
         self.find_page.setPlaceholderText("Tìm chức năng · Ctrl+K")
         self.find_page.setToolTip("Nhấn Enter để chuyển tới trang tìm được")
-        self.find_page.setMaximumWidth(218)
+        self.find_page.setMinimumWidth(80)
+        self.find_page.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.find_page.returnPressed.connect(self._navigate_from_search)
-        headline.addWidget(self.find_page)
+        headline.addWidget(self.find_page, 1)
         self.theme_button = QPushButton()
         self.theme_button.setObjectName("quietAction")
         self.theme_button.setToolTip("Chuyển giao diện sáng / tối")
@@ -199,6 +200,7 @@ class MainWindow(QMainWindow):
                 self.pages.addWidget(scroll)
             self.nav.addItem(title)
         self.nav.currentRowChanged.connect(self.pages.setCurrentIndex)
+        self.nav.currentRowChanged.connect(self._load_visible_page)
         self.nav.setCurrentRow(1)
         self._install_shortcuts()
         self._apply_theme()
@@ -207,6 +209,12 @@ class MainWindow(QMainWindow):
             self.restoreGeometry(saved)
         self._refresh_task_status()
         self.log("Khởi động thành công. Chưa có API hay quyền đăng nào được kích hoạt mặc định.")
+
+    def _load_visible_page(self, index: int):
+        if index == 4:
+            self.refresh_products()
+        elif index == 5:
+            self.publish_controller.refresh_receipts()
 
     def _apply_theme(self):
         self.setStyleSheet(theme_stylesheet(self.theme_mode))
@@ -309,6 +317,8 @@ class MainWindow(QMainWindow):
             self._close_phase = ClosePhase.READY
         if self._close_phase == ClosePhase.READY:
             if self.editor_workspace.project_payload() == self._close_snapshot:
+                self.publish_controller.search_timer.stop()
+                self.editor_workspace._cta_timer.stop()
                 self.settings.setValue("window_geometry", self.saveGeometry())
                 super().closeEvent(event)
                 return
@@ -567,9 +577,11 @@ class MainWindow(QMainWindow):
     def refresh_download_history(self):
         return self.download_controller.refresh_download_history()
 
+    @ui_action
     def on_down_urls_change(self, *_):
         return self.download_controller.on_down_urls_change(*_)
 
+    @ui_action
     def on_check_download_engines(self):
         return self.download_controller.on_check_download_engines()
 
@@ -579,6 +591,7 @@ class MainWindow(QMainWindow):
     def open_download_folder(self):
         return self.download_controller.open_download_folder()
 
+    @ui_action
     def on_download_selected_video(self):
         return self.download_controller.on_download_selected_video()
 
@@ -587,6 +600,7 @@ class MainWindow(QMainWindow):
         if folder:
             entry.setText(folder)
 
+    @ui_action
     def on_download(self):
         return self.download_controller.on_download()
 
@@ -658,18 +672,23 @@ class MainWindow(QMainWindow):
         voice.layout().addRow(voice_btn)
         layout.addWidget(voice)
 
+    @ui_action
     def on_load_glossary(self, *_):
         return self.subtitles_controller.on_load_glossary(*_)
 
+    @ui_action
     def on_save_glossary(self):
         return self.subtitles_controller.on_save_glossary()
 
+    @ui_action
     def on_transcribe(self):
         return self.subtitles_controller.on_transcribe()
 
+    @ui_action
     def on_translate(self):
         return self.subtitles_controller.on_translate()
 
+    @ui_action
     def on_voice(self):
         return self.subtitles_controller.on_voice()
 
@@ -686,8 +705,10 @@ class MainWindow(QMainWindow):
         save = QPushButton("LƯU SẢN PHẨM")
         save.clicked.connect(self.on_product)
         panel.layout().addRow(save)
-        self.products_view = paragraph("Kho sản phẩm sẽ hiển thị tại đây", 190)
-        self.products_view.setReadOnly(True)
+        self.products_view = RecordTable((("id", "Mã"), ("niche", "Ngách"), ("name", "Sản phẩm"),
+                                         ("campaign", "Chiến dịch"), ("affiliate_url", "Liên kết")))
+        for index, width in enumerate((50, 90, 220, 120, 180)):
+            self.products_view.view.setColumnWidth(index, width)
         panel.layout().addRow(self.products_view)
         layout.addWidget(panel)
         metrics = group("Hiệu quả chiến dịch · tính từ số liệu thực nhập")
@@ -718,17 +739,19 @@ class MainWindow(QMainWindow):
             ("orders", "Đơn"), ("commission", "Hoa hồng")))
         report.layout().addRow(self.report_table)
         layout.addWidget(report)
-        self.refresh_products()
 
+    @ui_action
     def on_affiliate_report(self):
         return self.affiliate_controller.on_affiliate_report()
 
+    @ui_action
     def on_product(self):
         return self.affiliate_controller.on_product()
 
     def refresh_products(self):
         return self.affiliate_controller.refresh_products()
 
+    @ui_action
     def on_metrics(self):
         return self.affiliate_controller.on_metrics()
 
@@ -792,15 +815,16 @@ class MainWindow(QMainWindow):
             button = QPushButton(label)
             button.clicked.connect(callback)
             panel.layout().addRow(button)
-        self.publish_controller.refresh_receipts()
         layout.addWidget(panel)
 
     def _postiz_credentials(self):
         return self.publish_controller._postiz_credentials()
 
+    @ui_action
     def on_channels(self):
         return self.publish_controller.on_channels()
 
+    @ui_action
     def on_schedule(self):
         return self.publish_controller.on_schedule()
 
@@ -863,18 +887,23 @@ class MainWindow(QMainWindow):
         configure_threads(value)
         self.settings.setValue("cpu_threads", value)
 
+    @ui_action
     def on_scrub_private(self):
         return self.settings_controller.on_scrub_private()
 
+    @ui_action
     def on_downloader_check(self):
         return self.settings_controller.on_downloader_check()
 
+    @ui_action
     def on_downloader_update(self):
         return self.settings_controller.on_downloader_update()
 
+    @ui_action
     def on_ocr_check(self):
         return self.settings_controller.on_ocr_check()
 
+    @ui_action
     def on_export_logs(self):
         return self.settings_controller.on_export_logs()
 
@@ -937,21 +966,26 @@ class MainWindow(QMainWindow):
         layout.addWidget(panel)
         self.refresh_batch()
 
+    @ui_action
     def on_local_manifest(self):
         return self.batch_controller.on_local_manifest()
 
     def refresh_batch(self):
         return self.batch_controller.refresh_batch()
 
+    @ui_action
     def on_enqueue_manifest(self):
         return self.batch_controller.on_enqueue_manifest()
 
+    @ui_action
     def on_batch_run(self):
         return self.batch_controller.on_batch_run()
 
+    @ui_action
     def on_batch_retry(self):
         return self.batch_controller.on_batch_retry()
 
+    @ui_action
     def on_batch_recover(self):
         return self.batch_controller.on_batch_recover()
 
@@ -976,9 +1010,11 @@ class MainWindow(QMainWindow):
         panel.layout().addRow(run)
         layout.addWidget(panel)
 
+    @ui_action
     def on_delivery_check(self):
         return self.delivery_controller.on_delivery_check()
 
+    @ui_action
     def on_secret(self, key, field):
         return self.settings_controller.on_secret(key, field)
 

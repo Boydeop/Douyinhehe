@@ -20,6 +20,7 @@ from .resources import RENDER_LOCK, cpu_threads
 from .processes import run_process
 from .assets import AssetRef
 from .tasks import check_cancelled
+from .overlay_layout import font as _font, layout_cta
 
 
 def find_binary(name: str) -> str:
@@ -117,19 +118,8 @@ class EditPreset:
             raise FileNotFoundError(self.narration)
         from .cta_presets import CTAStyle
         CTAStyle(self.cta_position, self.cta_background, self.cta_foreground, self.cta_font_size).validate()
-
-
-def _font(size: int):
-    from PIL import ImageFont
-
-    options = ["C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/msyh.ttc",
-               "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"]
-    for option in options:
-        try:
-            return ImageFont.truetype(option, size=size)
-        except OSError:
-            pass
-    return ImageFont.load_default()
+        width, height = self.overlay_size or (self.width, self.height)
+        layout_cta(self.cta, width, height, self.cta_font_size, self.cta_position)
 
 
 def _overlay_image(preset: EditPreset):
@@ -139,30 +129,15 @@ def _overlay_image(preset: EditPreset):
     image = Image.new("RGBA", (preset.width, preset.height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     pad = int(preset.width * 0.05)
-    headline = preset.cta.strip()
-    if headline:
-        max_chars = max(20, preset.width // 28)
-        lines = []
-        words = headline.split()
-        current = ""
-        for word in words:
-            if current and len(current + " " + word) > max_chars:
-                lines.append(current)
-                current = word
-            else:
-                current = (current + " " + word).strip()
-        if current:
-            lines.append(current)
-        lines = lines[:3]
-        top = int(preset.height * (.40 if preset.cta_position == "center" else .74))
-        step = int(preset.cta_font_size * 1.75)
-        bottom = min(preset.height - pad, top + step * len(lines) + 95)
+    layout = layout_cta(preset.cta, preset.width, preset.height, preset.cta_font_size, preset.cta_position)
+    if layout.background:
         rgb_bg = tuple(bytes.fromhex(preset.cta_background[1:]))
         rgb_fg = tuple(bytes.fromhex(preset.cta_foreground[1:]))
-        draw.rounded_rectangle((pad, top, preset.width - pad, bottom), radius=24, fill=(*rgb_bg, 180))
-        for index, line in enumerate(lines):
-            draw.text((pad + 20, top + 12 + index * step), line, fill=(*rgb_fg, 255),
-                      font=_font(preset.cta_font_size))
+        draw.rounded_rectangle(layout.background, radius=min(24, (layout.background[3] - layout.background[1]) // 4),
+                               fill=(*rgb_bg, 180))
+        face = _font(layout.font_size)
+        for line in layout.lines:
+            draw.text((line.x, line.y), line.text, fill=(*rgb_fg, 255), font=face)
     # Never fabricate a Douyin credit on personal/local clips.
     if preset.original_url:
         source = ("Video tự quay" if preset.original_url.startswith("local://")

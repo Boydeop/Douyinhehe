@@ -73,6 +73,9 @@ def theme_stylesheet(mode: str = "dark") -> str:
         QLabel#statusPill[severity="error"] { color: %(error)s; }
         QLabel#statusPill[severity="warning"] { color: %(warning)s; }
         QLabel#statusPill[severity="busy"] { color: %(accent)s; }
+        QLabel#ctaFeedback { color: %(muted)s; }
+        QLabel#ctaFeedback[severity="error"] { color: %(error)s; }
+        QLabel#ctaFeedback[severity="warning"] { color: %(warning)s; }
         QListWidget#navigation {
             border: none; background: transparent; outline: none;
         }
