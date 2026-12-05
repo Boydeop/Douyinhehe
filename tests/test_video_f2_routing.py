@@ -46,7 +46,7 @@ def test_f2_single_video_mode_does_not_hide_no_file(tmp_path, monkeypatch):
     worker.touch()
     monkeypatch.setattr(downloader, "f2_worker_executable", lambda: worker)
     monkeypatch.setattr(
-        downloader.subprocess, "run",
+        downloader, "run_process",
         lambda cmd, **kwargs: SimpleNamespace(returncode=0, stderr="", stdout="finish"),
     )
     with pytest.raises(RuntimeError, match="không ghi video MP4 mới"):
@@ -82,7 +82,7 @@ def test_f2_unsupported_url_tries_ytdlp(tmp_path, monkeypatch):
     def run(cmd, **kwargs):
         calls.append(cmd)
         return SimpleNamespace(returncode=0, stdout=str(media) + "\n", stderr="")
-    monkeypatch.setattr(downloader.subprocess, "run", run)
+    monkeypatch.setattr(downloader, "run_process", run)
     downloaded = downloader.download_authorized(
         VIDEO, tmp_path / "media", LicenseGrant(VIDEO, "", "", True, True),
         Store(tmp_path / "data.sqlite"), mode="auto")
@@ -95,7 +95,7 @@ def test_ytdlp_exit_zero_without_video_is_not_success(tmp_path, monkeypatch):
     monkeypatch.setattr(downloader, "downloader_status",
                         lambda: SimpleNamespace(ready=True, executable="yt-dlp.exe"))
     monkeypatch.setattr(
-        downloader.subprocess, "run",
+        downloader, "run_process",
         lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout="", stderr=""),
     )
     with pytest.raises(RuntimeError, match="không tạo video mới"):
@@ -114,7 +114,7 @@ def test_f2_zero_byte_mp4_is_not_success(tmp_path, monkeypatch):
         (tmp_path / "broken.mp4").write_bytes(b"")
         return SimpleNamespace(returncode=0, stdout="done", stderr="")
 
-    monkeypatch.setattr(downloader.subprocess, "run", fake_run)
+    monkeypatch.setattr(downloader, "run_process", fake_run)
     with pytest.raises(RuntimeError, match="không ghi video MP4 mới"):
         downloader._download_video_f2(VIDEO, tmp_path, None)
 

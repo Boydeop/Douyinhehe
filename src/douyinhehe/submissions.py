@@ -14,6 +14,7 @@ import httpx
 from .assets import AssetRef, file_identity
 from .core import Store
 from .publisher import PostizClient, schedule_timestamp, validate_postiz_url
+from .postiz_contracts import ReceiptUncertain
 from concurrent.futures import CancelledError
 from .logging_support import redact
 
@@ -81,7 +82,7 @@ def submit_request(store: Store, client: PostizClient, request: PublishRequest) 
             return json.loads(submission["receipt_json"])
         raise ReconciliationRequired("Lượt gửi trước chưa xác định kết quả. Đối soát trong Postiz trước khi gửi lại.")
     receipt = {"submission_id": submission["id"], "scheduled_at": request.scheduled_at,
-               "target_count": len(request.integrations), "provider_ids": [], "media": None}
+               "target_count": len(request.integrations), "provider_ids": [], "provider_posts": [], "media": None}
 
     def uploaded(media: dict) -> None:
         receipt["media"] = media
@@ -100,7 +101,7 @@ def submit_request(store: Store, client: PostizClient, request: PublishRequest) 
                 request.integrations, request.caption, on_uploaded=uploaded,
                 verify_asset=verify,
             )
-        receipt.update(provider_ids=value["provider_ids"], status="accepted")
+        receipt.update(provider_ids=value["provider_ids"], provider_posts=value["provider_posts"], status="accepted")
         store.update_submission(submission["id"], "accepted", receipt, owner_token=submission["owner_token"])
         return receipt
     except CancelledError:
@@ -108,6 +109,8 @@ def submit_request(store: Store, client: PostizClient, request: PublishRequest) 
         store.update_submission(submission["id"], "not_sent", receipt, owner_token=submission["owner_token"])
         raise
     except Exception as exc:
+        if isinstance(exc, ReceiptUncertain):
+            receipt.update(provider_posts=exc.posts, provider_ids=[post["post_id"] for post in exc.posts])
         definitive = isinstance(exc, ValueError) or (
             isinstance(exc, httpx.HTTPStatusError) and 400 <= exc.response.status_code < 500)
         status = "rejected" if definitive else "unknown"

@@ -8,9 +8,18 @@ from concurrent.futures import CancelledError
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator, Literal
+from typing import Callable, Generic, Iterator, Literal, TypeVar
 
 TaskState = Literal["queued", "running", "succeeded", "failed", "cancelled"]
+T = TypeVar("T")
+Progress = Callable[[str], None]
+Task = Callable[[Progress], T]
+
+
+class TaskCancelled(CancelledError, Generic[T]):
+    def __init__(self, partial_result: T):
+        super().__init__("Đã hủy tác vụ.")
+        self.partial_result = partial_result
 
 
 @dataclass
@@ -21,6 +30,7 @@ class TaskRecord:
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
     state: TaskState = "queued"
     progress: str = ""
+    partial_result: object | None = None
     cancel_requested: threading.Event = field(default_factory=threading.Event, repr=False)
 
     @property

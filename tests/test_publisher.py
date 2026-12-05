@@ -22,7 +22,7 @@ def test_postiz_schedule_and_upload(tmp_path):
         payload = json.loads(request.content)
         assert payload["type"] == "schedule"
         assert payload["posts"][0]["value"][0]["image"][0]["id"] == "file123"
-        return httpx.Response(200, json={"id": "scheduled123"})
+        return httpx.Response(200, json=[{"postId": "scheduled123", "integration": "ig123"}])
 
     media = tmp_path / "video.mp4"
     media.write_bytes(b"fake-video")

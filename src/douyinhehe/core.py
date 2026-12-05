@@ -130,6 +130,8 @@ class Store:
                 receipt_json TEXT NOT NULL DEFAULT '{}', error TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL, updated_at TEXT NOT NULL
             );
+            CREATE INDEX IF NOT EXISTS submissions_status_updated ON publishing_submissions(status,updated_at DESC,id DESC);
+            CREATE INDEX IF NOT EXISTS submissions_updated ON publishing_submissions(updated_at DESC,id DESC);
             """)
             conn.execute("BEGIN IMMEDIATE")
             existing = {row[1] for row in conn.execute("PRAGMA table_info(sources)")}
@@ -370,7 +372,20 @@ class Store:
                 WHERE id=? AND owner_token=? AND status='sending' AND lease_expires>?""",
                 (time.time() + 180, now_utc(), identifier, owner_token, time.time())).rowcount == 1
 
-    def submissions(self, limit: int = 100) -> list[dict]:
+    def submissions(self, limit: int = 100, *, offset: int = 0, status: str = "",
+                    submission_id: str = "") -> list[dict]:
+        clauses: list[str] = []
+        params: list = []
+        if status == "unresolved":
+            clauses.append("status IN ('unknown','sending')")
+        elif status:
+            clauses.append("status=?")
+            params.append(status)
+        if submission_id:
+            clauses.append("id LIKE ? ESCAPE '\\'")
+            params.append(submission_id.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         with self._connect() as conn:
             return [dict(row) for row in conn.execute(
-                "SELECT * FROM publishing_submissions ORDER BY updated_at DESC LIMIT ?", (limit,))]
+                "SELECT * FROM publishing_submissions" + where + " ORDER BY updated_at DESC,id DESC LIMIT ? OFFSET ?",
+                [*params, limit, offset])]

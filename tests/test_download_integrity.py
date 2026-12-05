@@ -37,7 +37,7 @@ def test_f2_no_false_success_for_corrupt_mp4(tmp_path, monkeypatch):
     def fake_run(*args, **kwargs):
         (tmp_path / "corrupt.mp4").write_bytes(b"bad" * 600)
         return SimpleNamespace(returncode=0, stdout="complete", stderr="")
-    monkeypatch.setattr(downloader.subprocess, "run", fake_run)
+    monkeypatch.setattr(downloader, "run_process", fake_run)
     from douyinhehe import media
     monkeypatch.setattr(media, "probe_video", lambda path:
                         (_ for _ in ()).throw(ValueError("invalid MP4")))
@@ -51,7 +51,7 @@ def test_ytdlp_does_not_accept_arbitrary_external_filepath(tmp_path, monkeypatch
     monkeypatch.setattr(downloader, "f2_worker_executable", lambda: None)
     monkeypatch.setattr(downloader, "downloader_status",
                         lambda: SimpleNamespace(ready=True, executable="yt-dlp.exe"))
-    monkeypatch.setattr(downloader.subprocess, "run", lambda *a, **kw:
+    monkeypatch.setattr(downloader, "run_process", lambda *a, **kw:
                         SimpleNamespace(returncode=0, stdout=str(outside) + "\n", stderr=""))
     dest = tmp_path / "downloads"
     with pytest.raises(RuntimeError, match="không tạo video mới"):

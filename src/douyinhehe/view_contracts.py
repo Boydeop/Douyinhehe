@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable, Protocol, TYPE_CHECKING
+from typing import Callable, Protocol, TYPE_CHECKING, TypeVar
 from PySide6.QtWidgets import (
     QWidget, QLineEdit, QPlainTextEdit, QCheckBox, QComboBox, QSpinBox,
     QDoubleSpinBox, QPushButton, QProgressBar, QLabel, QGroupBox, QDateTimeEdit,
 )
 from .core import Store
-from .tasks import TaskRecord
+from .tasks import Task, TaskRecord
+
+T = TypeVar("T")
 
 if TYPE_CHECKING:
     from .editor_workspace import EditorWorkspace
@@ -74,6 +76,8 @@ class DesktopView(WorkerView, Protocol):
     product_niche: QComboBox
     products_view: QPlainTextEdit
     publication_receipts: RecordTable
+    receipt_status: QComboBox
+    receipt_search: QLineEdit
     report_summary: QLabel
     report_table: RecordTable
     schedule_button: QPushButton
@@ -98,9 +102,10 @@ class DesktopView(WorkerView, Protocol):
     def refresh_download_history(self) -> None: ...
     def refresh_products(self) -> None: ...
 
-    def job(self, title: str, fn: Callable[[Callable[[str], None]], Any],
-            on_done: Callable[[Any], object] | None = None,
+    def job(self, title: str, fn: Task[T],
+            on_done: Callable[[T], object] | None = None,
             on_error: Callable[[str], object] | None = None, *,
             resource: str = "general", on_progress: Callable[[str], object] | None = None,
             on_cancel: Callable[[], object] | None = None,
+            on_partial: Callable[[T], object] | None = None,
             priority: int = 0, clip: Path | None = None) -> TaskRecord: ...

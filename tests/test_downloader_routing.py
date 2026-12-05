@@ -59,7 +59,7 @@ def test_f2_worker_outputs_are_discovered(tmp_path, monkeypatch):
         subfolder.mkdir(parents=True)
         (subfolder / "clip.mp4").write_bytes(b"new video fixture" * 80)
         return SimpleNamespace(returncode=0, stdout="done", stderr="")
-    monkeypatch.setattr(downloader.subprocess, "run", run)
+    monkeypatch.setattr(downloader, "run_process", run)
     monkeypatch.setattr(downloader, "_verify_downloaded_media", lambda files, folder: files)
     output = downloader._download_channel_f2(PROFILE, root, 17, None)
     assert len(output) == 1
@@ -72,7 +72,7 @@ def test_f2_failures_are_not_silent(tmp_path, monkeypatch):
     f = tmp_path / "worker"
     f.touch()
     monkeypatch.setattr(downloader, "f2_worker_executable", lambda: f)
-    monkeypatch.setattr(downloader.subprocess, "run", lambda *a, **k:
+    monkeypatch.setattr(downloader, "run_process", lambda *a, **k:
                         SimpleNamespace(returncode=1, stderr="403 Forbidden", stdout=""))
     with pytest.raises(RuntimeError, match="403"):
         downloader._download_channel_f2(PROFILE, tmp_path, 20, None)

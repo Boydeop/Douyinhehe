@@ -287,13 +287,16 @@ def render_video(source: Path, target: Path, preset: EditPreset,
         if progress:
             progress(f"Render: {source.name}")
         last_percent = -1
+        progress_tail = ""
         duration = float(source_info.get("format", {}).get("duration") or 0)
         end = min(duration, preset.trim_end) if preset.trim_end is not None else duration
         expected = max(0, end - preset.trim_start)
 
         def report_output(output: str):
-            nonlocal last_percent
-            values = re.findall(r"out_time_us=(\d+)", output)
+            nonlocal last_percent, progress_tail
+            lines = (progress_tail + output).split("\n")
+            progress_tail = lines.pop()[-4096:]
+            values = re.findall(r"out_time_us=(\d+)", "\n".join(lines))
             if progress and expected > 0 and values:
                 percent = min(100, int(int(values[-1]) / 10000 / expected))
                 if percent != last_percent:

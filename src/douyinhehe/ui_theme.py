@@ -21,6 +21,8 @@ PALETTES = {
         "accent_text": "#071B22",
         "selected": "#174C4C",
         "success": "#83E0B4",
+        "error": "#FF8A8A",
+        "warning": "#FFD27A",
     },
     "light": {
         "canvas": "#F2F5FA",
@@ -37,6 +39,8 @@ PALETTES = {
         "accent_text": "#FFFFFF",
         "selected": "#F8E6DF",
         "success": "#156E53",
+        "error": "#A82020",
+        "warning": "#8C5700",
     },
 }
 
@@ -66,6 +70,9 @@ def theme_stylesheet(mode: str = "dark") -> str:
             border: 1px solid %(border)s; border-radius: 11px;
             padding: 7px 10px; font-size: 12px; font-weight: 650;
         }
+        QLabel#statusPill[severity="error"] { color: %(error)s; }
+        QLabel#statusPill[severity="warning"] { color: %(warning)s; }
+        QLabel#statusPill[severity="busy"] { color: %(accent)s; }
         QListWidget#navigation {
             border: none; background: transparent; outline: none;
         }
