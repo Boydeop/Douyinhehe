@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Mapping, Any
 
+from .assets import AssetRef
 from .media import EditPreset
 from .studio_engine import MaskRegion, parse_regions
 
@@ -25,6 +26,8 @@ class ClipEditState:
     source_url: str = ""
     subtitle: str = ""
     voice: str = ""
+    subtitle_asset: AssetRef | None = None
+    voice_asset: AssetRef | None = None
 
     @classmethod
     def from_mapping(cls, state: Mapping[str, Any]) -> "ClipEditState":
@@ -48,6 +51,7 @@ class ClipEditState:
             cta=self.cta.strip(), original_url=self.source_url.strip(),
             subtitle=Path(self.subtitle).expanduser() if self.subtitle.strip() else None,
             narration=Path(self.voice).expanduser() if self.voice.strip() else None,
+            subtitle_asset=self.subtitle_asset, narration_asset=self.voice_asset,
             masks=tuple(replace(region, mode=self.mask_mode) for region in self.masks),
             trim_start=self.trim_start, trim_end=self.trim_end or None,
         )
@@ -107,7 +111,8 @@ def preview_preset(preset: EditPreset, *, source_duration: float = 0.0) -> EditP
         size = (480, 480)
     else:
         size = (360, 640)
-    return replace(preset, width=size[0], height=size[1], trim_end=end, encoder_preset="veryfast")
+    return replace(preset, width=size[0], height=size[1], trim_end=end, encoder_preset="veryfast",
+                   overlay_size=preset.overlay_size or (preset.width, preset.height))
 
 
 def seconds_label(milliseconds: int) -> str:

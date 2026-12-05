@@ -47,7 +47,7 @@ def theme_stylesheet(mode: str = "dark") -> str:
         raise ValueError("Giao diện chỉ hỗ trợ dark hoặc light.")
     c = PALETTES[mode]
     return """
-        QMainWindow, QWidget#workspaceRoot { background: %(canvas)s; }
+        QMainWindow, QWidget#workspaceRoot, QWidget#pageContent, QWidget#pageViewport { background: %(canvas)s; }
         QWidget { color: %(text)s; font-family: "Segoe UI"; font-size: 14px; }
         QFrame#sidebar { background: %(sidebar)s; border-right: 1px solid %(border)s; }
         QLabel#brand { color: %(accent)s; font-size: 21px; font-weight: 800; padding: 4px 0 2px 0; }
@@ -113,10 +113,30 @@ def theme_stylesheet(mode: str = "dark") -> str:
         QPushButton#primaryAction:hover {
             background: %(accent_hover)s; border-color: %(accent_hover)s;
         }
+        QPushButton#primaryAction:disabled {
+            color: %(muted)s; background: %(surface2)s; border-color: %(border)s; font-weight: 650;
+        }
+        QWidget#editorWorkspace QPushButton {
+            min-height: 18px; padding: 5px 8px; font-size: 13px;
+        }
+        QTableView {
+            color: %(text)s; background: %(surface)s; alternate-background-color: %(surface2)s;
+            border: 1px solid %(border)s; gridline-color: %(border)s;
+            selection-background-color: %(selected)s; selection-color: %(text)s;
+        }
+        QHeaderView::section {
+            color: %(text)s; background: %(surface2)s; border: 1px solid %(border)s; padding: 5px;
+        }
         QPushButton#quietAction { background: transparent; border: 1px solid %(border)s; }
         QPushButton:disabled { color: %(muted)s; background: %(canvas)s; border-color: %(border)s; }
         QCheckBox { padding: 8px 3px; spacing: 10px; }
         QScrollArea { border: none; background: transparent; }
+        QToolButton { color: %(text)s; background: %(surface2)s; border: 1px solid %(border)s; }
+        QScrollBar:horizontal { background: %(canvas)s; height: 12px; margin: 0; }
+        QScrollBar::handle:horizontal { background: %(border)s; border-radius: 6px; min-width: 32px; }
+        QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; border: none; }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; border: none; }
+        QScrollBar::add-page, QScrollBar::sub-page { background: %(canvas)s; }
         QScrollBar:vertical { background: %(canvas)s; width: 12px; margin: 0; }
         QScrollBar::handle:vertical {
             background: %(border)s; border-radius: 6px; min-height: 32px;

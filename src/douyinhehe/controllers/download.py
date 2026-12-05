@@ -1,6 +1,8 @@
 """Desktop download workflow coordination."""
 from __future__ import annotations
 
+from ..view_contracts import DesktopView
+
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
@@ -9,6 +11,7 @@ from PySide6.QtWidgets import (
     QApplication, QMessageBox,
 )
 
+from ..tasks import check_cancelled
 from ..core import LicenseGrant
 from ..downloader import (download_authorized, parse_douyin_urls, is_channel_url,
                          f2_worker_executable, selected_video_from_profile,
@@ -17,15 +20,13 @@ from ..logging_support import redact
 
 
 class DownloadController:
-    def __init__(self, view):
+    def __init__(self, view: DesktopView):
         self.view = view
 
     def refresh_download_history(self):
         view = self.view
-        rows = [row for row in view.store.sources() if row.get("file_path")]
-        view.down_history.setPlainText("\n".join(
-            Path(v["file_path"]).name + "   ·   " + v["url"] for v in rows[:12]
-        ) or "Chưa có video nào được ghi nhận. Hãy tải nguồn được cấp phép.")
+        view.down_history.set_query(
+            lambda offset: view.store.sources(downloaded_only=True, limit=13, offset=offset))
 
     def on_down_urls_change(self, *_):
         view = self.view
@@ -68,7 +69,7 @@ class DownloadController:
                 label = "Sẵn sàng" if health["ready"] else "Cần sửa"
                 lines.append(f"{name}: {label}\n{health['detail']}")
             QMessageBox.information(
-                view, "Kiểm tra bộ tải ngoại tuyến",
+                view.dialog_parent, "Kiểm tra bộ tải ngoại tuyến",
                 "\n\n".join(lines) + "\n\nLưu ý: kết quả này không xác nhận link Douyin tải được.",
             )
         view.job("Kiểm tra F2 và yt-dlp", lambda progress: offline_downloader_health(), report)
@@ -77,7 +78,7 @@ class DownloadController:
         view = self.view
         text = QApplication.clipboard().text().strip()
         if not text:
-            view.session_status.setText("●  Clipboard trống")
+            view.log("Clipboard trống")
             return
         # Clipboard data is user input; parser validates HTTPS and the Douyin host
         # when the user starts a download. Never execute or open the pasted URL.
@@ -131,7 +132,7 @@ class DownloadController:
                 raise ValueError("Bạn đã dán URL kênh. Chuyển sang Tự nhận diện để dùng F2.")
             if limit == 0 and any(is_channel_url(url) for url in urls):
                 answer = QMessageBox.question(
-                    view, "Tải không giới hạn",
+                    view.dialog_parent, "Tải không giới hạn",
                     "Tải toàn bộ nội dung kênh có thể tốn nhiều dung lượng. Tiếp tục?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
                 if answer != QMessageBox.StandardButton.Yes:
@@ -149,14 +150,16 @@ class DownloadController:
             downloaded_files = []
             failed = []
             for index, grant in enumerate(grants, 1):
+                check_cancelled()
                 report(f"Nguồn {index}/{len(grants)}: {grant.original_url}")
                 try:
-                    view.store.save_source(grant, niche)
+                    view.store.register_download_source(grant, niche)
                     files = download_authorized(
                         grant.original_url, folder, grant, view.store, limit, report, mode=mode)
                     downloaded_files.extend(files)
                     completed += len(files)
                 except Exception as exc:
+                    check_cancelled()
                     failed.append(f"{index}: {redact(str(exc))}")
                     report(f"Không thành công nguồn {index}: {redact(str(exc))}")
             if failed and completed == 0:
@@ -177,14 +180,15 @@ class DownloadController:
                 view.editor_workspace.import_files(downloaded_files)
                 view.down_open_studio.setEnabled(True)
             if failed:
-                QMessageBox.warning(view, "Một số nguồn chưa tải được",
+                QMessageBox.warning(view.dialog_parent, "Một số nguồn chưa tải được",
                                     "\n".join(failed[:8]) + "\nBạn có thể thử từng URL video.")
             else:
-                QMessageBox.information(view, "Đã hoàn tất", f"Đã ghi nhận {completed} video mới.")
+                QMessageBox.information(view.dialog_parent, "Đã hoàn tất", f"Đã ghi nhận {completed} video mới.")
 
         def failed(_):
             view.down_button.setEnabled(True)
             view.down_progress.setRange(0, 100)
             view.down_progress.setValue(0)
             view.down_progress.setFormat("Lỗi tải")
-        view.job("Tải Douyin", task, done, on_error=failed)
+        view.job("Tải Douyin", task, done, on_error=failed, resource="download",
+                 on_cancel=lambda: failed("Đã hủy"))

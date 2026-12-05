@@ -5,6 +5,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
+from .processes import run_process
 
 
 class TTSEngine(Protocol):
@@ -32,7 +33,7 @@ class PiperVoice:
             raise ValueError("Piper chỉ xuất giọng đọc WAV.")
         target.parent.mkdir(parents=True, exist_ok=True)
         command = [str(self.executable), "--model", str(self.model), "--output_file", str(target)]
-        proc = subprocess.run(command, input=text, text=True, capture_output=True, timeout=180, check=False)
+        proc = run_process(command, input=text, text=True, timeout=180)
         if proc.returncode or not target.is_file() or target.stat().st_size == 0:
             target.unlink(missing_ok=True)
             raise RuntimeError("Piper không tạo được giọng đọc: " + proc.stderr[-600:])

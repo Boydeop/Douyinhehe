@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "douyinhehe"
-version = "3.8.1rc1"
+dynamic = ["version"]
 description = "Vietnamese desktop studio for licensed Douyin video affiliate workflows"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,6 +24,9 @@ dev = ["pytest>=8,<10", "ruff>=0.8,<1", "mypy>=1.15,<2"]
 
 [project.scripts]
 douyinhehe = "douyinhehe.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "douyinhehe.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

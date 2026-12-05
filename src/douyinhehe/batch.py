@@ -12,6 +12,8 @@ import hashlib
 import json
 import re
 import threading
+import tempfile
+import os
 from contextlib import contextmanager
 from concurrent.futures import CancelledError
 from dataclasses import asdict, dataclass
@@ -23,6 +25,8 @@ from .downloader import parse_douyin_urls
 from .media import EditPreset, probe_video, render_video, safe_source_metadata
 from .editor_ops import safe_output_path
 from .file_ops import atomic_write_text
+from .assets import AssetRef
+from .tasks import check_cancelled
 
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm"}
 REQUIRED_COLUMNS = ("file", "original_url")
@@ -82,6 +86,7 @@ class BatchItem:
     @classmethod
     def from_payload(cls, row: dict) -> "BatchItem":
         row = dict(row)
+        row.pop("assets", None)
         row.setdefault("creator", "")
         row.setdefault("evidence", "")
         row["file"] = Path(row["file"])
@@ -173,19 +178,34 @@ def _hash_input(path: Path, progress: Callable[[str], None] | None,
     return file_sha256(path, cancelled=cancelled, progress=report)
 
 
-def job_key(item: BatchItem, *, progress: Callable[[str], None] | None = None,
-            cancelled: Callable[[], bool] | None = None) -> str:
+def _job_key(item: BatchItem, *, progress: Callable[[str], None] | None = None,
+             cancelled: Callable[[], bool] | None = None, version: int = 4) -> str:
     payload = item.payload()
     payload["input_sha256"] = {"file": _hash_input(item.file, progress, cancelled),
                                "subtitle": _hash_input(item.subtitle, progress, cancelled) if item.subtitle else None}
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(b"douyinhehe-v3-render\x00" + encoded).hexdigest()
+    return hashlib.sha256(f"douyinhehe-v{version}-render\x00".encode() + encoded).hexdigest()
+
+
+def job_key(item: BatchItem, *, progress: Callable[[str], None] | None = None,
+            cancelled: Callable[[], bool] | None = None) -> str:
+    return _job_key(item, progress=progress, cancelled=cancelled)
 
 
 def enqueue_manifest(store: Store, path: Path, *, progress: Callable[[str], None] | None = None,
                      cancelled: Callable[[], bool] | None = None) -> tuple[int, int]:
     items = read_manifest(path)
-    jobs = [(job_key(item, progress=progress, cancelled=cancelled), item.payload()) for item in items]
+    jobs = []
+    for item in items:
+        key = job_key(item, progress=progress, cancelled=cancelled)
+        assets = {"file": AssetRef.inspect(item.file, cancelled=cancelled).to_dict()}
+        if item.subtitle:
+            assets["subtitle"] = AssetRef.inspect(item.subtitle, cancelled=cancelled).to_dict()
+        payload = item.payload() | {"assets": assets}
+        # Recheck the identity after building references so a concurrent edit is rejected.
+        if key != job_key(item, cancelled=cancelled):
+            raise ValueError("Đầu vào thay đổi trong khi xếp hàng. Nhập lại manifest.")
+        jobs.append((key, payload))
     if cancelled and cancelled():
         raise CancelledError("Đã hủy nhập manifest.")
     return store.enqueue_renders(jobs)
@@ -221,14 +241,36 @@ def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None
     outdir.mkdir(parents=True, exist_ok=True)
     done = failed = 0
     for _ in range(max_jobs):
+        check_cancelled()
         job = store.claim_next_render()
         if job is None:
             break
         with _render_lease(store, job):
             try:
-                item = BatchItem.from_payload(json.loads(job["payload"]))
+                payload = json.loads(job["payload"])
+                item = BatchItem.from_payload(payload)
                 item.validate()  # permissions and source can change since enqueue
-                source_hash = file_sha256(item.file)
+                expected = payload.get("assets")
+                if not expected:
+                    if _job_key(item, version=3) != job["job_key"]:
+                        raise ValueError("Job cũ có đầu vào không khớp. Nhập lại manifest để xác nhận.")
+                    expected = {"file": AssetRef.inspect(item.file).to_dict()}
+                    if item.subtitle:
+                        expected["subtitle"] = AssetRef.inspect(item.subtitle).to_dict()
+                    if _job_key(item, version=3) != job["job_key"]:
+                        raise ValueError("Đầu vào thay đổi khi nâng cấp job.")
+                    payload["assets"] = expected
+                    store.bind_render_assets(job["id"], job["owner_token"], payload)
+                required = {"file"} | ({"subtitle"} if item.subtitle else set())
+                if set(expected) != required:
+                    raise ValueError("Job thiếu tham chiếu asset kỳ vọng.")
+                for name in required:
+                    if AssetRef.from_dict(expected[name]).path != Path(getattr(item, name)).resolve():
+                        raise ValueError("Đường dẫn asset không khớp job.")
+                assets = [AssetRef.from_dict(value) for value in expected.values()]
+                for asset in assets:
+                    asset.verify()
+                source_hash = expected["file"]["sha256"]
                 filename = re.sub(r"[^\w.-]", "_", item.file.stem, flags=re.UNICODE)[:64]
                 dest = outdir / f"{filename}_{job['job_key'][:10]}.mp4"
                 # A previous attempt may have written MP4 before the DB state was
@@ -238,7 +280,15 @@ def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None
                     dest = safe_output_path(outdir, dest)
                 if progress:
                     progress(f"#{job['id']} Render {item.file.name}")
-                render_video(item.file, dest, item.preset(), progress)
+                with tempfile.TemporaryDirectory(prefix=".batch-", dir=outdir) as folder:
+                    staged = Path(folder) / dest.name
+                    render_video(item.file, staged, item.preset(), progress)
+                    for asset in assets:
+                        asset.verify()
+                    check_cancelled()
+                    if not store.heartbeat_render(job["id"], job["owner_token"]):
+                        raise RuntimeError("Render job lease was lost")
+                    os.link(staged, dest)
                 meta = probe_video(dest)
                 sidecar = {
                     "schema": "douyinhehe.provenance.v2", "created_at": now_utc(),
@@ -254,6 +304,9 @@ def run_queue(store: Store, outdir: Path, progress: Callable[[str], None] | None
                 atomic_write_text(sidecar_path, json.dumps(sidecar, ensure_ascii=False, indent=2))
                 store.finish_render(job["id"], str(dest), "", owner_token=job["owner_token"])
                 done += 1
+            except CancelledError:
+                store.release_render(job["id"], job["owner_token"])
+                raise
             except Exception as exc:
                 if store.heartbeat_render(job["id"], job["owner_token"]):
                     store.finish_render(job["id"], "", f"{type(exc).__name__}: {exc}"[:800],

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import copy
 from functools import lru_cache
 import os
@@ -15,7 +16,10 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit, urlunsplit
 from .studio_engine import MaskRegion, parse_regions, mask_filter_chain
-from .resources import RENDER_LOCK
+from .resources import RENDER_LOCK, cpu_threads
+from .processes import run_process
+from .assets import AssetRef
+from .tasks import check_cancelled
 
 
 def find_binary(name: str) -> str:
@@ -49,7 +53,7 @@ def probe_video(path: Path, ffprobe: str | None = None) -> dict:
 def _cached_probe(source: str, ffprobe: str, signature: tuple[int, ...]) -> dict:
     cmd = [ffprobe, "-v", "error", "-show_format", "-show_streams",
            "-of", "json", source]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    proc = run_process(cmd, text=True, timeout=45)
     if proc.returncode:
         raise RuntimeError((proc.stderr or "ffprobe thất bại")[:1000])
     data = json.loads(proc.stdout)
@@ -79,6 +83,9 @@ class EditPreset:
     trim_start: float = 0.0
     trim_end: float | None = None
     encoder_preset: str = "medium"
+    overlay_size: tuple[int, int] | None = None
+    subtitle_asset: AssetRef | None = None
+    narration_asset: AssetRef | None = None
 
     def validate(self) -> None:
         if (self.width < 256 or self.height < 256 or self.width % 2 or self.height % 2
@@ -92,6 +99,8 @@ class EditPreset:
             raise ValueError("Độ bão hòa màu vượt giới hạn.")
         if len(self.cta) > 140 or len(self.creator) > 140:
             raise ValueError("CTA/tên tác giả quá dài.")
+        if self.overlay_size and (min(self.overlay_size) < 256 or self.overlay_size[0] * self.overlay_size[1] > 3840 * 2160):
+            raise ValueError("Canvas overlay không hợp lệ.")
         if self.encoder_preset not in {"medium", "veryfast"}:
             raise ValueError("Encoder preset không hợp lệ.")
         parse_regions(self.masks)
@@ -99,6 +108,9 @@ class EditPreset:
             raise ValueError("Mốc bắt đầu phải trong 0 đến 36000 giây.")
         if self.trim_end is not None and not self.trim_start < self.trim_end <= 36000:
             raise ValueError("Mốc kết thúc cần lớn hơn mốc bắt đầu.")
+        for path, asset in ((self.subtitle, self.subtitle_asset), (self.narration, self.narration_asset)):
+            if asset and (path is None or path.resolve() != asset.path):
+                raise ValueError("Tham chiếu asset không khớp đường dẫn.")
         if self.subtitle and not self.subtitle.is_file():
             raise FileNotFoundError(self.subtitle)
         if self.narration and not self.narration.is_file():
@@ -120,7 +132,7 @@ def _font(size: int):
     return ImageFont.load_default()
 
 
-def make_overlay(preset: EditPreset, target: Path) -> None:
+def _overlay_image(preset: EditPreset):
     """Transparent overlay with CTA, visible author attribution, and safe text wrapping."""
     from PIL import Image, ImageDraw
 
@@ -158,6 +170,15 @@ def make_overlay(preset: EditPreset, target: Path) -> None:
         draw.rounded_rectangle((pad, pad, preset.width - pad, pad + 64),
                                radius=12, fill=(0, 0, 0, 160))
         draw.text((pad + 12, pad + 9), source, fill=(255, 255, 255, 255), font=_font(29))
+    return image
+
+
+def make_overlay(preset: EditPreset, target: Path) -> None:
+    from PIL import Image
+    width, height = preset.overlay_size or (preset.width, preset.height)
+    image = _overlay_image(replace(preset, width=width, height=height, overlay_size=None))
+    if image.size != (preset.width, preset.height):
+        image = image.resize((preset.width, preset.height), Image.Resampling.LANCZOS)
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target)
 
@@ -219,7 +240,7 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
         chain += f";[{subtitle_node}]{_subtitle_filter(preset.subtitle)}[vs]"
         subtitle_node = "vs"
     chain += f";[{subtitle_node}][1:v]overlay=0:0:format=auto:shortest=1,setsar=1,format=yuv420p[vout]"
-    cmd = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-filter_complex_threads", "2"]
+    cmd = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats", "-filter_complex_threads", str(cpu_threads())]
     if preset.trim_start:
         cmd += ["-ss", str(preset.trim_start)]
     cmd += ["-i", str(source), "-loop", "1", "-i", str(overlay)]
@@ -229,7 +250,7 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
     cmd += ["-map", "2:a:0"] if preset.narration else ["-map", "0:a?"]
     if preset.trim_end is not None:
         cmd += ["-t", str(preset.trim_end - preset.trim_start)]
-    cmd += ["-c:v", "libx264", "-preset", preset.encoder_preset, "-threads", "2", "-crf", "22", "-pix_fmt", "yuv420p",
+    cmd += ["-c:v", "libx264", "-preset", preset.encoder_preset, "-threads", str(cpu_threads()), "-crf", "22", "-pix_fmt", "yuv420p",
             "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart",
             # Pad short audio (narration or source track) so -shortest follows video duration.
              "-af", "apad", "-shortest", "-map_metadata", "-1", "-map_metadata:s", "-1",
@@ -241,11 +262,15 @@ def build_edit_command(source: Path, output: Path, overlay: Path, preset: EditPr
 def render_video(source: Path, target: Path, preset: EditPreset,
                  progress: Callable[[str], None] | None = None) -> Path:
     preset.validate()
+    check_cancelled()
+    managed_assets = [asset for asset in (preset.subtitle_asset, preset.narration_asset) if asset]
+    for asset in managed_assets:
+        asset.verify()
     source = Path(source).resolve()
     target = Path(target).resolve()
     if source == target:
         raise ValueError("Không được ghi đè video nguồn.")
-    probe_video(source)
+    source_info = probe_video(source)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Atomic output: FFmpeg failures must NEVER destroy an earlier valid render.
     # Temp output stays on the same filesystem so os.replace is atomic.
@@ -256,13 +281,27 @@ def render_video(source: Path, target: Path, preset: EditPreset,
             from .subtitles import trim_srt
             subtitle = Path(temp) / "subtitles.srt"
             has_captions = trim_srt(preset.subtitle, subtitle, preset.trim_start, preset.trim_end)
-            preset = replace(preset, subtitle=subtitle if has_captions else None)
+            preset = replace(preset, subtitle=subtitle if has_captions else None, subtitle_asset=None)
         make_overlay(preset, overlay)
         command = build_edit_command(source, staged, overlay, preset, find_binary("ffmpeg"))
         if progress:
             progress(f"Render: {source.name}")
+        last_percent = -1
+        duration = float(source_info.get("format", {}).get("duration") or 0)
+        end = min(duration, preset.trim_end) if preset.trim_end is not None else duration
+        expected = max(0, end - preset.trim_start)
+
+        def report_output(output: str):
+            nonlocal last_percent
+            values = re.findall(r"out_time_us=(\d+)", output)
+            if progress and expected > 0 and values:
+                percent = min(100, int(int(values[-1]) / 10000 / expected))
+                if percent != last_percent:
+                    progress(f"{percent}% · render {source.name}")
+                    last_percent = percent
+
         with RENDER_LOCK:
-            proc = subprocess.run(command, capture_output=True, text=True, timeout=7200, check=False)
+            proc = run_process(command, text=True, timeout=7200, on_output=report_output)
         if proc.returncode:
             raise RuntimeError(f"FFmpeg thất bại: {proc.stderr[-2000:]}")
         probe_video(staged)
@@ -271,6 +310,9 @@ def render_video(source: Path, target: Path, preset: EditPreset,
         # Publish atomically without clobbering a concurrently created export.
         # The staging directory is on the destination filesystem, so a hard link
         # is an atomic, no-replace operation on supported local filesystems.
+        check_cancelled()
+        for asset in managed_assets:
+            asset.verify()
         try:
             os.link(staged, target)
         except FileExistsError as exc:

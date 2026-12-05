@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from pathlib import Path
+from .tasks import check_cancelled
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ def import_report(path: Path, *, limit: int = 100_000) -> list[dict]:
         if not reader.fieldnames or not names.issubset(reader.fieldnames):
             raise ValueError("CSV thiếu một trong các cột: " + ", ".join(sorted(names)))
         for i, record in enumerate(reader, 1):
+            check_cancelled()
             if i > limit:
                 raise ValueError("CSV có quá nhiều dòng.")
             try:
@@ -56,3 +58,19 @@ def import_report(path: Path, *, limit: int = 100_000) -> list[dict]:
             except (TypeError, ValueError, KeyError) as exc:
                 raise ValueError(f"Dòng {i} không hợp lệ: {exc}") from exc
     return [item.stats() for item in sorted(aggregated.values(), key=lambda x: -x.commission)]
+
+
+@dataclass(frozen=True)
+class ReportSummary:
+    rows: list[dict]
+    views: int
+    clicks: int
+    orders: int
+    commission: float
+
+
+def prepare_report(path: Path) -> ReportSummary:
+    rows = import_report(path)
+    return ReportSummary(rows, sum(row["views"] for row in rows),
+                         sum(row["clicks"] for row in rows), sum(row["orders"] for row in rows),
+                         sum(row["commission"] for row in rows))
