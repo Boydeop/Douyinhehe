@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections import OrderedDict
 import os
 import sys
 import tempfile
@@ -12,15 +13,33 @@ from pathlib import Path
 from typing import Callable
 
 _TEXT_WRITE_LOCK = threading.Lock()
+_HASH_LOCK = threading.Lock()
+_HASH_CACHE: OrderedDict[tuple, str] = OrderedDict()
 
 
 def file_sha256(path: Path, *, cancelled: Callable[[], bool] | None = None,
                 progress: Callable[[int, int], None] | None = None) -> str:
+    from .tasks import check_cancelled
+    check_cancelled()
+    if cancelled and cancelled():
+        raise CancelledError("Đã hủy đọc file.")
+    path = Path(path).resolve()
+    before = path.stat()
+    signature = (str(path), before.st_dev, before.st_ino, before.st_size,
+                 before.st_mtime_ns, before.st_ctime_ns)
+    with _HASH_LOCK:
+        cached = _HASH_CACHE.get(signature)
+        if cached is not None:
+            _HASH_CACHE.move_to_end(signature)
+    if cached is not None:
+        if progress:
+            progress(before.st_size, before.st_size)
+        return cached
     digest = hashlib.sha256()
-    total = Path(path).stat().st_size
     completed = 0
-    with Path(path).open("rb") as stream:
+    with path.open("rb") as stream:
         while True:
+            check_cancelled()
             if cancelled and cancelled():
                 raise CancelledError("Đã hủy đọc file.")
             chunk = stream.read(1024 * 1024)
@@ -29,8 +48,18 @@ def file_sha256(path: Path, *, cancelled: Callable[[], bool] | None = None,
             digest.update(chunk)
             completed += len(chunk)
             if progress:
-                progress(completed, total)
-    return digest.hexdigest()
+                progress(completed, before.st_size)
+    after = path.stat()
+    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+        raise ValueError(f"File thay đổi trong khi đọc: {path.name}")
+    result = digest.hexdigest()
+    with _HASH_LOCK:
+        _HASH_CACHE[signature] = result
+        _HASH_CACHE.move_to_end(signature)
+        while len(_HASH_CACHE) > 2048:
+            _HASH_CACHE.popitem(last=False)
+    return result
 
 
 def atomic_write_text(path: Path, content: str) -> Path:

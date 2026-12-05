@@ -9,22 +9,25 @@ import threading
 from functools import lru_cache
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from .core import Store
 from .glossary import validate_glossary
 from .file_ops import atomic_write_text
+from .resources import cpu_threads
+from .tasks import check_cancelled
 
 _ASR_LOCK = threading.Lock()
 
 
 @lru_cache(maxsize=1)
-def _whisper_model(model_name: str, device: str):
+def _whisper_model(model_name: str, device: str, threads: int):
     try:
         from faster_whisper import WhisperModel
     except ImportError as exc:
         raise RuntimeError("Thiếu faster-whisper; cài extra [asr].") from exc
     return WhisperModel(model_name, device=device, compute_type="int8" if device == "cpu" else "float16",
-                        cpu_threads=2, num_workers=1)
+                        cpu_threads=threads, num_workers=1)
 
 _SRT_TIME = re.compile(r"\d\d:\d\d:\d\d,\d{3}\s*-->\s*\d\d:\d\d:\d\d,\d{3}")
 
@@ -79,7 +82,7 @@ def trim_srt(source: Path, target: Path, start: float, end: float | None) -> boo
 
 
 def transcribe_to_srt(source: Path, target: Path, *, model_name: str = "small",
-                      device: str = "cpu") -> Path:
+                      device: str = "cpu", progress: Callable[[str], None] | None = None) -> Path:
     def tc(sec: float) -> str:
         milliseconds = round(sec * 1000)
         hh, remain = divmod(milliseconds, 3600_000)
@@ -89,12 +92,24 @@ def transcribe_to_srt(source: Path, target: Path, *, model_name: str = "small",
 
     # Whisper yields segments lazily. Hold the lock until inference is fully consumed.
     with _ASR_LOCK:
-        model = _whisper_model(model_name, device)
-        segments, _ = model.transcribe(str(source), language="zh", vad_filter=True, beam_size=5)
-        captions = [Caption(f"{tc(s.start)} --> {tc(s.end)}", s.text.strip()) for s in segments if s.text.strip()]
+        check_cancelled()
+        model = _whisper_model(model_name, device, cpu_threads())
+        segments, info = model.transcribe(str(source), language="zh", vad_filter=True, beam_size=5)
+        captions = []
+        duration = float(getattr(info, "duration", 0) or 0)
+        for segment in segments:
+            check_cancelled()
+            if progress:
+                progress(f"{min(100, int(segment.end * 100 / duration))}% · nhận dạng" if duration else
+                         f"Đã nhận dạng đến {segment.end:.1f}s")
+            if segment.text.strip():
+                captions.append(Caption(f"{tc(segment.start)} --> {tc(segment.end)}", segment.text.strip()))
+    check_cancelled()
     if not captions:
         raise ValueError("Không nhận dạng được lời nói tiếng Trung.")
     write_srt(captions, Path(target))
+    if progress:
+        progress("100% · đã ghi phụ đề")
     return Path(target)
 
 

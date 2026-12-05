@@ -40,3 +40,22 @@ def test_mask_and_trim_render(tmp_path):
     assert any(stream.get("width") == 360 and stream.get("height") == 640
                for stream in info["streams"])
     assert .4 <= float(info["format"]["duration"]) <= 1.5
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg unavailable")
+def test_real_ffmpeg_render_cancel_does_not_publish_partial_file(tmp_path):
+    from concurrent.futures import CancelledError
+    from douyinhehe.tasks import TaskRecord, task_context
+    source = tmp_path / "source.mp4"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                    "-f", "lavfi", "-i", "color=c=blue:s=320x240:d=1:r=12",
+                    "-c:v", "mpeg4", str(source)], check=True, timeout=30)
+    target = tmp_path / "cancelled.mp4"
+    record = TaskRecord("render")
+    def progress(message):
+        if "%" in message:
+            record.cancel_requested.set()
+    with task_context(record), pytest.raises(CancelledError):
+        render_video(source, target, EditPreset(width=360, height=640), progress)
+    assert not target.exists()
+    assert not list(tmp_path.glob(".douyinhehe-*"))

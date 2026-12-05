@@ -1,22 +1,27 @@
 """Desktop affiliate workflow coordination."""
 from __future__ import annotations
 
-import json
+from ..view_contracts import DesktopView
+
 from pathlib import Path
 
 from ..affiliate import Metrics
-from ..affiliate_reports import import_report
+from ..affiliate_reports import prepare_report, ReportSummary
 
 
 class AffiliateController:
-    def __init__(self, view):
+    def __init__(self, view: DesktopView):
         self.view = view
 
     def on_affiliate_report(self):
         view = self.view
         source = Path(view.affiliate_report.text())
-        view.job("Báo cáo affiliate", lambda report: import_report(source),
-                 lambda rows: view.report_summary.setPlainText(json.dumps(rows, ensure_ascii=False, indent=2)))
+        def done(report: ReportSummary):
+            view.report_table.set_records(report.rows)
+            view.report_summary.setText(
+                f"{len(report.rows)} nhóm · {report.views:,} lượt xem · {report.clicks:,} click · "
+                f"{report.orders:,} đơn · {report.commission:,.2f} hoa hồng")
+        view.job("Báo cáo affiliate", lambda report: prepare_report(source), done)
 
     def on_product(self):
         view = self.view
@@ -36,7 +41,8 @@ class AffiliateController:
     def on_metrics(self):
         view = self.view
         try:
-            metrics = Metrics(*(x.value() for x in view.metric_fields)).as_dict()
+            values = [widget.value() for widget in view.metric_fields]
+            metrics = Metrics(int(values[0]), int(values[1]), int(values[2]), float(values[3])).as_dict()
             view.log(f"CTR {metrics['ctr_percent']}% | CVR {metrics['conversion_percent']}% | "
                      f"Hoa hồng / 1.000 view: {metrics['revenue_per_1000_views']}")
         except Exception as exc:

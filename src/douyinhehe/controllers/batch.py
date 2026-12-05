@@ -1,7 +1,10 @@
 """Desktop batch workflow coordination."""
 from __future__ import annotations
 
+from ..view_contracts import DesktopView
+
 from pathlib import Path
+import json
 from threading import Event
 
 from PySide6.QtWidgets import (
@@ -13,13 +16,16 @@ from ..core import user_data_dir
 
 
 class BatchController:
-    def __init__(self, view):
+    def __init__(self, view: DesktopView):
         self.view = view
         self._cancel: Event | None = None
+        self._batch_active = False
+        self._manifest_task_id: str | None = None
 
     def _finish_manifest(self):
         view = self.view
         self._cancel = None
+        self._manifest_task_id = None
         view.local_manifest_button.setEnabled(True)
         view.enqueue_manifest_button.setEnabled(True)
         view.manifest_cancel.setEnabled(False)
@@ -35,6 +41,8 @@ class BatchController:
     def cancel_manifest(self):
         if self._cancel is not None:
             self._cancel.set()
+            if self._manifest_task_id:
+                self.view.jobs.cancel(self._manifest_task_id)
 
     def _start_manifest(self, title, task, done):
         if self._cancel is not None:
@@ -52,9 +60,10 @@ class BatchController:
             self._finish_manifest()
             done(result)
 
-        view.job(title, lambda report: task(report, cancel.is_set), complete,
+        record = view.job(title, lambda report: task(report, cancel.is_set), complete,
                  lambda error: self._finish_manifest(), on_progress=self._manifest_progress,
                  on_cancel=self._finish_manifest)
+        self._manifest_task_id = record.id if record else None
 
     def on_local_manifest(self):
         view = self.view
@@ -73,12 +82,15 @@ class BatchController:
             done,
         )
 
-    def refresh_batch(self):
+    def refresh_batch(self, *, reset: bool = False):
         view = self.view
-        lines = [f"#{j['id']} · {j['status']} · thử {j['attempts']} · "
-                 f"{(j['result_path'] or j['error'] or j['job_key'][:10])[:110]}"
-                 for j in view.store.render_jobs()]
-        view.batch_view.setPlainText("\n".join(lines) or "Hàng đợi trống")
+        status = view.batch_status.currentData()
+        def fetch(offset):
+            rows = view.store.render_jobs(51, offset=offset, status=status)
+            for row in rows:
+                row["source_file"] = Path(json.loads(row["payload"]).get("file", "")).name
+            return rows
+        view.batch_view.set_query(fetch, reset=reset)
         view.log("Hàng đợi: " + str(view.store.render_counts()))
 
     def on_enqueue_manifest(self):
@@ -99,19 +111,51 @@ class BatchController:
 
     def on_batch_run(self):
         view = self.view
+        if self._batch_active:
+            return
+        self._batch_active = True
+        view.batch_run.setEnabled(False)
         target = Path(view.batch_out.text())
-        view.job("Batch Render 2.0", lambda progress: run_queue(view.store, target, progress),
-                 lambda report: (view.log("Batch: " + str(report)), view.refresh_batch()), resource="render")
+        totals = {"done": 0, "failed": 0}
+
+        def finish():
+            self._batch_active = False
+            view.batch_run.setEnabled(True)
+            view.refresh_batch()
+
+        def done(report):
+            totals["done"] += report["done"]
+            totals["failed"] += report["failed"]
+            view.refresh_batch()
+            if report["pending"] and sum(totals.values()) < 500:
+                submit_next()
+            else:
+                finish()
+                view.log("Batch: " + str(totals))
+
+        def submit_next():
+            view.job("Batch · clip tiếp theo", lambda report: run_queue(view.store, target, report, max_jobs=1),
+                     done, lambda error: finish(), resource="batch", priority=-10, on_cancel=finish)
+
+        submit_next()
 
     def on_batch_retry(self):
         view = self.view
         view.log(f"Đã mở lại {view.store.retry_failed_renders()} tác vụ lỗi.")
         view.refresh_batch()
 
+    def retry_selected(self):
+        row = self.view.batch_view.selected_record()
+        if row and self.view.store.retry_render(row["id"]):
+            self.view.log(f"Đã mở lại tác vụ {row['id']}.")
+            self.view.refresh_batch()
+        else:
+            self.view.log("Chọn một tác vụ lỗi để thử lại.")
+
     def on_batch_recover(self):
         view = self.view
         yes = QMessageBox.question(
-            view, "Khôi phục tác vụ", "Khôi phục các render đã hết thời hạn sở hữu?\n"
+            view.dialog_parent, "Khôi phục tác vụ", "Khôi phục các render đã hết thời hạn sở hữu?\n"
             "Worker ngừng gửi tín hiệu trong 2 phút sẽ hết thời hạn.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if yes == QMessageBox.StandardButton.Yes:

@@ -8,7 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .media import _subtitle_filter, find_binary, probe_video
-from .resources import RENDER_LOCK
+from .resources import RENDER_LOCK, cpu_threads
+from .processes import run_process
 from .subtitles import Caption, parse_srt, trim_srt
 
 _STAMP = re.compile(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})")
@@ -79,14 +80,14 @@ def preview_five_seconds(video: Path, subtitle: Path, dest: Path, *, start: floa
     with tempfile.TemporaryDirectory(prefix="douyinhehe-subtitle-") as folder:
         staged = Path(folder) / "captions.srt"
         has_captions = trim_srt(subtitle, staged, start, start + 5)
-        cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-filter_threads", "2", "-ss", str(start),
+        cmd = [find_binary("ffmpeg"), "-hide_banner", "-nostdin", "-y", "-filter_threads", str(cpu_threads()), "-ss", str(start),
                "-i", str(video), "-t", "5"]
         if has_captions:
             cmd += ["-vf", _subtitle_filter(staged)]
         cmd += ["-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
-                "-c:v", "libx264", "-threads", "2", "-preset", "ultrafast", "-crf", "25", "-c:a", "aac", str(target)]
+                "-c:v", "libx264", "-threads", str(cpu_threads()), "-preset", "ultrafast", "-crf", "25", "-c:a", "aac", str(target)]
         with RENDER_LOCK:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+            result = run_process(cmd, text=True, timeout=120)
     if result.returncode:
         target.unlink(missing_ok=True)
         raise RuntimeError("Không thể render xem trước: " + (result.stderr or "")[-700:])

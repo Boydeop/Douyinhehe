@@ -122,6 +122,14 @@ class Store:
             CREATE TABLE IF NOT EXISTS translation_cache (
                 cache_key TEXT PRIMARY KEY, text TEXT NOT NULL, created_at TEXT NOT NULL
             );
+            CREATE INDEX IF NOT EXISTS render_jobs_status_id ON render_jobs(status,id);
+            CREATE INDEX IF NOT EXISTS sources_downloaded_id ON sources(id DESC) WHERE file_path<>'';
+            CREATE TABLE IF NOT EXISTS publishing_submissions (
+                id TEXT PRIMARY KEY, request_key TEXT NOT NULL UNIQUE,
+                status TEXT NOT NULL, request_json TEXT NOT NULL,
+                receipt_json TEXT NOT NULL DEFAULT '{}', error TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            );
             """)
             conn.execute("BEGIN IMMEDIATE")
             existing = {row[1] for row in conn.execute("PRAGMA table_info(sources)")}
@@ -133,6 +141,11 @@ class Store:
                                      ("lease_expires", "REAL NOT NULL DEFAULT 0")):
                 if name not in job_columns:
                     conn.execute(f"ALTER TABLE render_jobs ADD COLUMN {name} {definition}")
+            submission_columns = {row[1] for row in conn.execute("PRAGMA table_info(publishing_submissions)")}
+            for name, definition in (("owner_token", "TEXT NOT NULL DEFAULT ''"),
+                                     ("lease_expires", "REAL NOT NULL DEFAULT 0")):
+                if name not in submission_columns:
+                    conn.execute(f"ALTER TABLE publishing_submissions ADD COLUMN {name} {definition}")
 
     @contextmanager
     def _connect(self):
@@ -145,7 +158,8 @@ class Store:
         finally:
             conn.close()
 
-    def save_source(self, grant: LicenseGrant, niche: str = "", score: float = 0) -> int:
+    def save_source(self, grant: LicenseGrant, niche: str | None = None, score: float | None = None,
+                    *, preserve_research: bool = False) -> int:
         """Persist only URL and rights flags, never personal permission materials."""
         grant.validate()
         with self._connect() as conn:
@@ -154,18 +168,24 @@ class Store:
                                     expires_on,evidence_file,evidence_sha256)
                 VALUES(?,'','',?,?,?,?,?,?,'','','')
                 ON CONFLICT(url) DO UPDATE SET creator='', evidence='', commercial=excluded.commercial,
-                    derivative=excluded.derivative, platforms=excluded.platforms, niche=excluded.niche,
-                    score=excluded.score, expires_on='', evidence_file='', evidence_sha256=''
+                    derivative=excluded.derivative, platforms=excluded.platforms, niche=COALESCE(?,sources.niche),
+                    score=COALESCE(?,sources.score), expires_on='', evidence_file='', evidence_sha256=''
             """, (grant.original_url.strip(), int(grant.commercial), int(grant.derivative),
-                  grant.platforms, niche, score, now_utc()))
+                  grant.platforms, niche or "", score if score is not None else 0, now_utc(),
+                  None if preserve_research else niche, None if preserve_research else score))
             row = conn.execute("SELECT id FROM sources WHERE url=?", (grant.original_url.strip(),)).fetchone()
             return int(row[0])
 
-    def sources(self) -> list[dict]:
+    def register_download_source(self, grant: LicenseGrant, suggested_niche: str = "") -> int:
+        return self.save_source(grant, suggested_niche, preserve_research=True)
+
+    def sources(self, *, downloaded_only: bool = False, limit: int | None = None, offset: int = 0) -> list[dict]:
         with self._connect() as conn:
-            return [dict(r) for r in conn.execute(
-                "SELECT id,url,commercial,derivative,platforms,niche,score,file_path,created_at "
-                "FROM sources ORDER BY id DESC")]
+            sql = "SELECT id,url,commercial,derivative,platforms,niche,score,file_path,created_at FROM sources"
+            if downloaded_only:
+                sql += " WHERE file_path<>''"
+            sql += " ORDER BY id DESC LIMIT ? OFFSET ?"
+            return [dict(r) for r in conn.execute(sql, (limit if limit is not None else -1, offset))]
 
     def scrub_private_metadata(self) -> None:
         """An explicit, irreversible action for migrating sensitive legacy local records."""
@@ -271,6 +291,11 @@ class Store:
             return conn.execute("""UPDATE render_jobs SET status='pending',error='',updated_at=?
                 WHERE status='failed'""", (now_utc(),)).rowcount
 
+    def retry_render(self, job_id: int) -> bool:
+        with self._connect() as conn:
+            return conn.execute("""UPDATE render_jobs SET status='pending',error='',updated_at=?
+                WHERE id=? AND status='failed'""", (now_utc(), job_id)).rowcount == 1
+
     def recover_interrupted_renders(self) -> int:
         """Recover only expired claims, including interrupted jobs from older databases."""
         with self._connect() as conn:
@@ -283,7 +308,69 @@ class Store:
             return {r['status']: r['n'] for r in conn.execute(
                 "SELECT status,COUNT(*) n FROM render_jobs GROUP BY status")}
 
-    def render_jobs(self, limit: int = 100) -> list[dict]:
+    def bind_render_assets(self, job_id: int, owner_token: str, payload: dict) -> None:
+        import json
         with self._connect() as conn:
-            return [dict(r) for r in conn.execute(
-                "SELECT * FROM render_jobs ORDER BY id DESC LIMIT ?", (limit,))]
+            changed = conn.execute(
+                "UPDATE render_jobs SET payload=? WHERE id=? AND owner_token=? AND status='running'",
+                (json.dumps(payload, ensure_ascii=False), job_id, owner_token)).rowcount
+            if changed != 1:
+                raise RuntimeError("Render job lease was lost")
+
+    def release_render(self, job_id: int, owner_token: str) -> None:
+        with self._connect() as conn:
+            conn.execute("""UPDATE render_jobs SET status='pending',owner_token='',lease_expires=0,updated_at=?
+                WHERE id=? AND owner_token=? AND status='running'""", (now_utc(), job_id, owner_token))
+
+    def render_jobs(self, limit: int = 100, *, offset: int = 0, status: str = "") -> list[dict]:
+        with self._connect() as conn:
+            sql = "SELECT * FROM render_jobs"
+            params: list = []
+            if status:
+                sql += " WHERE status=?"
+                params.append(status)
+            sql += " ORDER BY id DESC LIMIT ? OFFSET ?"
+            return [dict(row) for row in conn.execute(sql, [*params, limit, offset])]
+
+    def begin_submission(self, request_key: str, payload: dict) -> tuple[dict, bool]:
+        import json
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM publishing_submissions WHERE request_key=?", (request_key,)).fetchone()
+            if row is not None and row["status"] not in {"rejected", "not_sent"}:
+                return dict(row), False
+            identifier = row["id"] if row else uuid.uuid4().hex
+            conn.execute("""INSERT INTO publishing_submissions(id,request_key,status,request_json,created_at,updated_at)
+                VALUES(?,?,'sending',?,?,?) ON CONFLICT(request_key) DO UPDATE SET
+                status='sending',error='',updated_at=excluded.updated_at""",
+                (identifier, request_key, json.dumps(payload, ensure_ascii=False), now_utc(), now_utc()))
+            conn.execute("UPDATE publishing_submissions SET owner_token=?,lease_expires=? WHERE id=?",
+                         (uuid.uuid4().hex, time.time() + 180, identifier))
+            return dict(conn.execute("SELECT * FROM publishing_submissions WHERE id=?", (identifier,)).fetchone()), True
+
+    def update_submission(self, identifier: str, status: str, receipt: dict, error: str = "",
+                          *, owner_token: str | None = None) -> None:
+        import json
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM publishing_submissions WHERE id=?", (identifier,)).fetchone()
+            if row is None or (owner_token is not None and row["owner_token"] != owner_token):
+                raise RuntimeError("Lượt gửi đã đổi quyền sở hữu. Cần đối soát receipt.")
+            if owner_token is None and row["status"] == "sending" and row["lease_expires"] > time.time():
+                raise RuntimeError("Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.")
+            conn.execute("""UPDATE publishing_submissions SET status=?,receipt_json=?,error=?,updated_at=?,
+                lease_expires=?,owner_token=? WHERE id=?""",
+                (status, json.dumps(receipt, ensure_ascii=False), error, now_utc(),
+                 row["lease_expires"] if status == "sending" else 0,
+                 row["owner_token"] if owner_token is not None else "", identifier))
+
+    def heartbeat_submission(self, identifier: str, owner_token: str) -> bool:
+        with self._connect() as conn:
+            return conn.execute("""UPDATE publishing_submissions SET lease_expires=?,updated_at=?
+                WHERE id=? AND owner_token=? AND status='sending' AND lease_expires>?""",
+                (time.time() + 180, now_utc(), identifier, owner_token, time.time())).rowcount == 1
+
+    def submissions(self, limit: int = 100) -> list[dict]:
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(
+                "SELECT * FROM publishing_submissions ORDER BY updated_at DESC LIMIT ?", (limit,))]

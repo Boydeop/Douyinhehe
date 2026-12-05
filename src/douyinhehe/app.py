@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import re
+from typing import cast
 
-from PySide6.QtCore import QDateTime, QSettings
-from PySide6.QtGui import QKeySequence, QShortcut
+
+from PySide6.QtCore import QDateTime, QSettings, QTimer
+from PySide6.QtGui import QColor, QPalette, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDoubleSpinBox, QFileDialog,
     QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-    QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+    QDialog, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
     QScrollArea, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from . import __version__
+from .channel_settings import ChannelSettings
+from .table_models import RecordTable
 from .workers import JobRunner
 from .controllers.subtitles import SubtitleController
 from .controllers.batch import BatchController
@@ -23,8 +29,9 @@ from .controllers.settings import SettingsController
 from .delivery import DESTINATIONS
 from .core import KEYWORDS, Store, opportunity_score, user_data_dir
 from .logging_support import redact, write_event
+from .resources import available_cpus, cpu_threads, configure_threads
 from .media import find_binary
-from .ui_theme import theme_stylesheet
+from .ui_theme import PALETTES, theme_stylesheet
 from PySide6.QtWidgets import QListWidget, QStackedWidget, QFrame
 
 
@@ -50,9 +57,11 @@ def group(name):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Douyinhehe Studio 3.7 RC1 · Creator Workspace")
+        self.setWindowTitle(f"Douyinhehe Studio {__version__} · Creator Workspace")
         self.setMinimumSize(1080, 700)
         self.resize(1450, 900)
+        self.dialog_parent = self
+        self._close_pending = False
         self.store = Store()
         self.jobs = JobRunner(self)
         self.subtitles_controller = SubtitleController(self)
@@ -64,10 +73,12 @@ class MainWindow(QMainWindow):
         self.settings_controller = SettingsController(self)
         self._studio_frame = None
         self.settings = QSettings("Douyinhehe", "Studio")
+        configure_threads(min(available_cpus(), max(1, cast(int, self.settings.value("cpu_threads", cpu_threads(), type=int)))))
         self.theme_mode = str(self.settings.value("appearance", "dark"))
         if self.theme_mode not in ("light", "dark"):
             self.theme_mode = "dark"
         root = QWidget()
+        root.setObjectName("workspaceRoot")
         outer = QHBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -92,15 +103,15 @@ class MainWindow(QMainWindow):
         navbox.addWidget(footer)
         outer.addWidget(sidebar)
         workspace = QWidget()
+        workspace.setObjectName("workspaceRoot")
         body = QVBoxLayout(workspace)
         body.setContentsMargins(20, 16, 20, 10)
-        heading = QLabel("Không gian sáng tạo")
-        heading.setObjectName("heading")
         headline = QHBoxLayout()
-        headline.addWidget(heading)
         headline.addStretch(1)
         self.session_status = QLabel("●  Sẵn sàng")
         self.session_status.setObjectName("statusPill")
+        self.session_status.setWordWrap(True)
+        self.session_status.setMaximumWidth(240)
         headline.addWidget(self.session_status)
         self.find_page = QLineEdit()
         self.find_page.setPlaceholderText("Tìm chức năng · Ctrl+K")
@@ -117,9 +128,6 @@ class MainWindow(QMainWindow):
         log_toggle.setToolTip("Hiện hoặc ẩn nhật ký kỹ thuật")
         headline.addWidget(log_toggle)
         body.addLayout(headline)
-        intro = QLabel("THƯ VIỆN   /   TẢI VIDEO   /   BIÊN TẬP   /   XUẤT BẢN")
-        intro.setObjectName("subheading")
-        body.addWidget(intro)
         self.pages = QStackedWidget()
         body.addWidget(self.pages, 1)
         self.logs = QPlainTextEdit()
@@ -130,6 +138,22 @@ class MainWindow(QMainWindow):
         self.logs.setVisible(False)
         log_toggle.clicked.connect(lambda: self.logs.setVisible(not self.logs.isVisible()))
         body.addWidget(self.logs)
+        self.task_table = RecordTable((("title", "Tác vụ"), ("status", "Trạng thái"),
+                                       ("progress", "Tiến độ"), ("clip", "Clip")))
+        self.task_dialog = QDialog(self)
+        self.task_dialog.setWindowTitle("Tác vụ")
+        self.task_dialog.resize(760, 400)
+        task_dialog_layout = QVBoxLayout(self.task_dialog)
+        task_dialog_layout.addWidget(self.task_table)
+        task_toggle = QPushButton("Tác vụ")
+        task_toggle.clicked.connect(lambda: self.task_dialog.setVisible(not self.task_dialog.isVisible()))
+        headline.addWidget(task_toggle)
+        cancel_task = QPushButton("Hủy tác vụ đã chọn")
+        cancel_task.clicked.connect(self._cancel_selected_task)
+        task_layout = self.task_table.layout()
+        assert task_layout is not None
+        task_layout.addWidget(cancel_task)
+        self.jobs.changed.connect(self._refresh_task_status)
         outer.addWidget(workspace, 1)
         self.setCentralWidget(root)
         for title, builder in [
@@ -144,6 +168,7 @@ class MainWindow(QMainWindow):
             ("Kiểm tra video", self.build_delivery_check),
         ]:
             widget = QWidget()
+            widget.setObjectName("pageContent")
             layout = QVBoxLayout(widget)
             layout.setContentsMargins(8, 10, 10, 10)
             builder(layout)
@@ -154,6 +179,7 @@ class MainWindow(QMainWindow):
                 layout.addStretch()
                 scroll = QScrollArea()
                 scroll.setWidgetResizable(True)
+                scroll.viewport().setObjectName("pageViewport")
                 scroll.setWidget(widget)
                 self.pages.addWidget(scroll)
             self.nav.addItem(title)
@@ -164,10 +190,20 @@ class MainWindow(QMainWindow):
         saved = self.settings.value("window_geometry")
         if saved:
             self.restoreGeometry(saved)
+        self._refresh_task_status()
         self.log("Khởi động thành công. Chưa có API hay quyền đăng nào được kích hoạt mặc định.")
 
     def _apply_theme(self):
         self.setStyleSheet(theme_stylesheet(self.theme_mode))
+        colors = PALETTES[self.theme_mode]
+        for area in self.findChildren(QScrollArea):
+            viewport = area.viewport()
+            palette = viewport.palette()
+            palette.setColor(QPalette.ColorRole.Window, QColor(colors["canvas"]))
+            palette.setColor(QPalette.ColorRole.Base, QColor(colors["canvas"]))
+            palette.setColor(QPalette.ColorRole.WindowText, QColor(colors["text"]))
+            viewport.setPalette(palette)
+            viewport.setAutoFillBackground(True)
         self.theme_button.setText("☀ Sáng" if self.theme_mode == "dark" else "◐ Tối")
         self.theme_button.setAccessibleName("Đổi giao diện sáng/tối")
 
@@ -177,28 +213,81 @@ class MainWindow(QMainWindow):
         self._apply_theme()
 
     def _navigate_from_search(self):
-        query = self.find_page.text().strip().casefold()
+        query = re.sub(r"[^\w]+", " ", self.find_page.text().casefold()).strip()
         if not query:
             return
         aliases = {
             0: ("khám phá", "từ khóa", "ngách", "nghiên cứu"),
-            1: ("douyin", "tải", "link", "download", "cookie"),
-            2: ("studio", "biên tập", "chỉnh sửa", "editor", "cắt", "video"),
-            3: ("phụ đề", "dịch", "srt", "subtitle", "gemini"),
+            1: ("tải douyin", "douyin", "tải", "download", "cookie"),
+            2: ("studio chỉnh sửa", "studio", "biên tập", "chỉnh sửa", "editor", "cắt", "video"),
+            3: ("phụ đề dịch", "phụ đề", "dịch", "srt", "subtitle", "gemini", "giọng đọc", "tts", "voice"),
             4: ("affiliate", "hoa hồng", "sản phẩm"),
             5: ("lên lịch", "đăng bài", "postiz", "publish"),
             6: ("cài đặt", "api", "khóa", "settings"),
-            7: ("batch", "hàng đợi", "hàng loạt"),
-            8: ("kiểm tra", "qc", "chất lượng"),
+            7: ("hàng đợi batch", "batch video", "batch", "hàng đợi", "hàng loạt"),
+            8: ("kiểm tra video", "kiểm tra", "qc", "chất lượng"),
         }
+        matches = []
         for index, terms in aliases.items():
-            if any(query in term or term in query for term in terms):
-                self.nav.setCurrentRow(index)
-                self.session_status.setText("●  " + self.nav.item(index).text())
-                return
-        self.session_status.setText("●  Không tìm thấy trang")
+            for term in terms:
+                exact = query == term
+                contained = bool(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", query))
+                prefix = len(query) >= 2 and term.startswith(query)
+                if exact or contained or prefix:
+                    score = (10000 if exact else 1000 if contained else 0) + len(term)
+                    matches.append((score, index))
+        if matches:
+            self.nav.setCurrentRow(max(matches)[1])
+        else:
+            self.log("Không tìm thấy chức năng: " + query)
+
+    def _refresh_task_status(self):
+        records = list(self.jobs.records.values())
+        for widget, resource in ((self.cancel_download, "download"), (self.cancel_asr, "asr"),
+                                 (self.cancel_batch, "batch"), (self.editor_workspace.cancel_render, "render")):
+            widget.setEnabled(any(record.active and record.resource == resource for record in records))
+        running = sum(record.state == "running" for record in records)
+        queued = sum(record.state == "queued" for record in records)
+        cancelling = sum(record.active and record.cancel_requested.is_set() for record in records)
+        if running or queued:
+            self.session_status.setText(f"●  {running} đang xử lý · {queued} đang chờ" +
+                                        (f" · {cancelling} đang hủy" if cancelling else ""))
+        elif records:
+            succeeded = sum(record.state == "succeeded" for record in records)
+            failed = sum(record.state == "failed" for record in records)
+            cancelled = sum(record.state == "cancelled" for record in records)
+            self.session_status.setText(f"●  {failed} tác vụ lỗi" if failed else
+                                        f"●  {cancelled} tác vụ đã hủy" if cancelled else "●  Sẵn sàng")
+        else:
+            self.session_status.setText("●  Sẵn sàng")
+        rows = [{"id": record.id, "title": record.title, "status": record.state,
+                 "progress": record.progress, "clip": str(record.clip or "")} for record in records]
+        self.task_table.set_records(list(reversed(rows)))
+        if self._close_pending and self.jobs.active_count == 0:
+            QTimer.singleShot(0, self.close)
+
+    def _cancel_selected_task(self):
+        row = self.task_table.selected_record()
+        if row:
+            self.jobs.cancel(row["id"])
 
     def closeEvent(self, event):
+        if self._close_pending and self.jobs.active_count:
+            event.ignore()
+            return
+        if not self.editor_workspace.confirm_unsaved():
+            self._close_pending = False
+            event.ignore()
+            return
+        if self.jobs.active_count:
+            answer = QMessageBox.question(self, "Tác vụ đang hoạt động",
+                "Hủy các tác vụ và đóng sau khi xử lý dừng an toàn?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+            if answer == QMessageBox.StandardButton.Yes:
+                self._close_pending = True
+                self.jobs.cancel_all()
+            event.ignore()
+            return
         self.settings.setValue("window_geometry", self.saveGeometry())
         super().closeEvent(event)
 
@@ -224,21 +313,15 @@ class MainWindow(QMainWindow):
     def log(self, msg):
         line = redact(str(msg))[:1500]
         self.logs.appendPlainText(line)
-        if "✗" in line or "lỗi" in line.lower():
-            self.session_status.setText("●  Cần kiểm tra")
-        elif line.startswith("✓"):
-            self.session_status.setText("●  Hoàn tất")
-        elif line.startswith("▶"):
-            self.session_status.setText("●  Đang xử lý")
         try:
             write_event("desktop", line)
         except OSError:
             pass
 
     def job(self, title, fn, on_done=None, on_error=None, *, resource="general",
-            on_progress=None, on_cancel=None):
-        self.jobs.submit(title, fn, on_done, on_error, resource=resource,
-                         on_progress=on_progress, on_cancel=on_cancel)
+            on_progress=None, on_cancel=None, priority=0, clip=None):
+        return self.jobs.submit(title, fn, on_done, on_error, resource=resource,
+                                on_progress=on_progress, on_cancel=on_cancel, priority=priority, clip=clip)
 
     def alert(self, error):
         self.log("Lỗi đầu vào: " + str(error))
@@ -415,12 +498,13 @@ class MainWindow(QMainWindow):
 
         history = QGroupBox("03   Thư viện tải gần đây")
         history_layout = QVBoxLayout(history)
-        self.down_history = QPlainTextEdit()
-        self.down_history.setReadOnly(True)
-        self.down_history.setMaximumHeight(125)
-        self.down_history.setPlaceholderText("Video tải xong sẽ xuất hiện trong thư mục đã chọn.")
+        self.down_history = RecordTable((("file_path", "Video"), ("url", "Nguồn"),
+                                          ("niche", "Ngách"), ("score", "Điểm")), page_size=12)
         history_layout.addWidget(self.down_history)
         layout.addWidget(history)
+        self.cancel_download = QPushButton("Hủy tải")
+        self.cancel_download.clicked.connect(lambda: self.jobs.cancel_resource("download"))
+        layout.addWidget(self.cancel_download)
         self.download_urls.textChanged.connect(self.on_down_urls_change)
         self.down_mode.currentIndexChanged.connect(self.on_down_urls_change)
         self.on_down_urls_change()
@@ -472,6 +556,9 @@ class MainWindow(QMainWindow):
         go = QPushButton("TẠO PHỤ ĐỀ TRUNG (.srt)")
         go.clicked.connect(self.on_transcribe)
         panel.layout().addRow(go)
+        self.cancel_asr = QPushButton("Hủy nhận dạng")
+        self.cancel_asr.clicked.connect(lambda: self.jobs.cancel_resource("asr"))
+        panel.layout().addRow(self.cancel_asr)
         layout.addWidget(panel)
         trans = group("Gemini Free API · Dịch phụ đề Trung → Việt")
         self.translate_src = field("File SRT tiếng Trung")
@@ -569,9 +656,13 @@ class MainWindow(QMainWindow):
         run = QPushButton("TỔNG HỢP VIDEO → CLICK → ĐƠN → HOA HỒNG")
         run.clicked.connect(self.on_affiliate_report)
         report.layout().addRow(run)
-        self.report_summary = paragraph("Chưa nhập báo cáo", 200)
-        self.report_summary.setReadOnly(True)
+        self.report_summary = QLabel("Chưa nhập báo cáo")
+        self.report_summary.setWordWrap(True)
         report.layout().addRow(self.report_summary)
+        self.report_table = RecordTable((("campaign", "Chiến dịch"), ("video_id", "Video"),
+            ("platform", "Nền tảng"), ("views", "Lượt xem"), ("clicks", "Click"),
+            ("orders", "Đơn"), ("commission", "Hoa hồng")))
+        report.layout().addRow(self.report_table)
         layout.addWidget(report)
         self.refresh_products()
 
@@ -605,14 +696,36 @@ class MainWindow(QMainWindow):
         get_channels = QPushButton("XEM CÁC KÊNH ĐÃ KẾT NỐI POSTIZ")
         get_channels.clicked.connect(self.on_channels)
         for label, widget in (("Video", self.postiz_file), ("", browse), ("Ngày/giờ máy", self.postiz_date),
-                              ("Nội dung/nguồn", self.postiz_caption), ("Kênh + settings JSON", self.postiz_integrations),
+                              ("Nội dung/nguồn", self.postiz_caption),
                               ("", get_channels)):
             panel.layout().addRow(label, widget)
+        self.channel_settings = ChannelSettings()
+        panel.layout().addRow("Kênh và cấu hình", self.channel_settings)
+        self.postiz_advanced = QGroupBox("Cấu hình JSON nâng cao")
+        self.postiz_advanced.setCheckable(True)
+        self.postiz_advanced.setChecked(False)
+        advanced_layout = QVBoxLayout(self.postiz_advanced)
+        advanced_layout.addWidget(self.postiz_integrations)
+        self.postiz_integrations.hide()
+        self.postiz_advanced.toggled.connect(self.postiz_integrations.setVisible)
+        panel.layout().addRow(self.postiz_advanced)
         self.postiz_review = QCheckBox("Tôi đã rà soát quyền đăng, nguồn, link affiliate và thông số từng kênh")
         panel.layout().addRow(self.postiz_review)
-        schedule = QPushButton("UPLOAD & LÊN LỊCH BÀI ĐĂNG THẬT")
-        schedule.clicked.connect(self.on_schedule)
-        panel.layout().addRow(schedule)
+        self.schedule_button = QPushButton("Xem lại và lên lịch")
+        self.schedule_button.setObjectName("primaryAction")
+        self.schedule_button.clicked.connect(self.on_schedule)
+        panel.layout().addRow(self.schedule_button)
+        self.publication_receipts = RecordTable((("id", "Submission"), ("status", "Trạng thái"),
+                                                ("provider_ids", "Post ID"), ("scheduled_at", "Lịch"),
+                                                ("updated_at", "Cập nhật"), ("error", "Chi tiết")))
+        panel.layout().addRow(self.publication_receipts)
+        for label, callback in (("Làm mới receipt", self.publish_controller.refresh_receipts),
+                                ("Đối soát lượt gửi", self.publish_controller.on_reconcile),
+                                ("Xác nhận chưa tạo bài", self.publish_controller.confirm_not_sent)):
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            panel.layout().addRow(button)
+        self.publish_controller.refresh_receipts()
         layout.addWidget(panel)
 
     def _postiz_credentials(self):
@@ -625,6 +738,14 @@ class MainWindow(QMainWindow):
         return self.publish_controller.on_schedule()
 
     def build_settings(self, layout):
+        resources = group("Tài nguyên xử lý")
+        self.cpu_thread_count = QSpinBox()
+        self.cpu_thread_count.setRange(1, available_cpus())
+        self.cpu_thread_count.setValue(cpu_threads())
+        self.cpu_thread_count.setToolTip("Áp dụng cho tác vụ mới. Render và ASR có hàng đợi riêng.")
+        self.cpu_thread_count.valueChanged.connect(self._configure_cpu_threads)
+        resources.layout().addRow("CPU thread / tác vụ", self.cpu_thread_count)
+        layout.addWidget(resources)
         panel = group("API credentials · Windows Credential Manager / keyring")
         self.gemini_secret = QLineEdit()
         self.gemini_secret.setEchoMode(QLineEdit.EchoMode.Password)
@@ -670,6 +791,10 @@ class MainWindow(QMainWindow):
         status.layout().addRow(private)
         status.layout().addRow(QLabel("Thư mục dữ liệu: " + str(user_data_dir())))
         layout.addWidget(status)
+
+    def _configure_cpu_threads(self, value: int):
+        configure_threads(value)
+        self.settings.setValue("cpu_threads", value)
 
     def on_scrub_private(self):
         return self.settings_controller.on_scrub_private()
@@ -724,10 +849,24 @@ class MainWindow(QMainWindow):
         ):
             button = QPushButton(title)
             button.clicked.connect(callback)
+            if callback == self.on_batch_run:
+                self.batch_run = button
             panel.layout().addRow(button)
-        self.batch_view = paragraph("Hàng đợi trống", 210)
-        self.batch_view.setReadOnly(True)
+        self.cancel_batch = QPushButton("Hủy batch")
+        self.cancel_batch.clicked.connect(lambda: self.jobs.cancel_resource("batch"))
+        panel.layout().addRow(self.cancel_batch)
+        self.batch_status = QComboBox()
+        for label, value in (("Tất cả", ""), ("Đang chờ", "pending"), ("Đang xử lý", "running"),
+                             ("Thành công", "done"), ("Lỗi", "failed")):
+            self.batch_status.addItem(label, value)
+        self.batch_status.currentIndexChanged.connect(lambda: self.batch_controller.refresh_batch(reset=True))
+        panel.layout().addRow("Lọc trạng thái", self.batch_status)
+        self.batch_view = RecordTable((("id", "Job"), ("source_file", "Clip"), ("status", "Trạng thái"),
+            ("attempts", "Lượt thử"), ("result_path", "Kết quả"), ("error", "Chi tiết")))
         panel.layout().addRow(self.batch_view)
+        retry_selected = QPushButton("Thử lại tác vụ đã chọn")
+        retry_selected.clicked.connect(self.batch_controller.retry_selected)
+        panel.layout().addRow(retry_selected)
         layout.addWidget(panel)
         self.refresh_batch()
 

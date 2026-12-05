@@ -1,6 +1,8 @@
 """Desktop delivery workflow coordination."""
 from __future__ import annotations
 
+from ..view_contracts import DesktopView
+
 import json
 from pathlib import Path
 
@@ -8,7 +10,7 @@ from ..delivery import delivery_preflight
 
 
 class DeliveryController:
-    def __init__(self, view):
+    def __init__(self, view: DesktopView):
         self.view = view
 
     def on_delivery_check(self):

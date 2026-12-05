@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+from .processes import run_process
+from .tasks import check_cancelled
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -158,7 +160,7 @@ def _download_f2(url: str, folder: Path, max_items: int,
     if progress:
         progress("F2: đang xử lý " + ("bài đăng kênh" if mode == "post" else "video đơn lẻ/link ngắn"))
     try:
-        proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
+        proc = run_process(command, cwd=str(root), text=True,
                               encoding="utf-8", errors="replace", timeout=3600, check=False,
                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     except subprocess.TimeoutExpired as exc:
@@ -223,6 +225,7 @@ def download_authorized(url: str, folder: Path, grant: LicenseGrant, store: Stor
         raise ValueError("Giới hạn tải phải từ 1 đến 5000, hoặc 0 cho toàn kênh.")
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
+    check_cancelled()
     store.save_source(grant)
     if mode == "channel":
         result = _download_channel_f2(url, folder, max_items, progress)
@@ -256,7 +259,16 @@ def download_authorized(url: str, folder: Path, grant: LicenseGrant, store: Stor
         raise RuntimeError("F2 không khả dụng và " + downloader.diagnostic)
     outputs: list[Path] = []
 
+    last_percent = -1
     def hook(info: dict) -> None:
+        nonlocal last_percent
+        check_cancelled()
+        total = info.get("total_bytes") or info.get("total_bytes_estimate")
+        if progress and total:
+            percent = min(100, int(info.get("downloaded_bytes", 0) * 100 / total))
+            if percent != last_percent:
+                progress(f"{percent}% · tải video")
+                last_percent = percent
         if info.get("status") == "finished":
             file = Path(info.get("filename", ""))
             if file.is_file() and file not in outputs:
@@ -290,16 +302,17 @@ def download_authorized(url: str, folder: Path, grant: LicenseGrant, store: Stor
             if max_items:
                 args += ["--playlist-end", str(max_items)]
             args.append(url)
-            result = subprocess.run(args, capture_output=True, text=True, timeout=3600, check=False)
-            if result.returncode:
-                raise RuntimeError(result.stderr[-1500:] or result.stdout[-1500:])
-            outputs = [Path(x.strip()) for x in result.stdout.splitlines()
+            process_result = run_process(args, text=True, timeout=3600)
+            if process_result.returncode:
+                raise RuntimeError(process_result.stderr[-1500:] or process_result.stdout[-1500:])
+            outputs = [Path(x.strip()) for x in process_result.stdout.splitlines()
                        if Path(x.strip()).is_file() and Path(x.strip()) not in outputs]
         else:
             import yt_dlp
             with yt_dlp.YoutubeDL(options) as ydl:
                 ydl.download([url])
     except Exception as exc:
+        check_cancelled()
         from .logging_support import redact
         detail = redact(str(exc))[-700:]
         raise RuntimeError(f"yt-dlp: {diagnose_failure(detail)}. "
