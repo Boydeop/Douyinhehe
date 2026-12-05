@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from typing import NamedTuple
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -16,11 +17,21 @@ LABELS = {"title": "Tiêu đề", "type": "Chế độ", "privacy_level": "Quy�
           "video_made_with_ai": "Video AI", "selfDeclaredMadeForKids": "Dành cho trẻ em"}
 
 
+Control = QComboBox | QCheckBox | QDoubleSpinBox | QPlainTextEdit | QLineEdit
+
+
+class SettingControl(NamedTuple):
+    control: Control
+    enabled: QCheckBox
+    definition: dict
+    kind: str
+
+
 class SettingsForm(QWidget):
     def __init__(self, schema: dict, error: str = ""):
         super().__init__()
         self.error = error
-        self.controls: dict = {}
+        self.controls: dict[str, SettingControl] = {}
         form = QFormLayout(self)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
@@ -31,6 +42,7 @@ class SettingsForm(QWidget):
         if not error and not schema.get("properties"):
             form.addRow(QLabel("Kênh này không yêu cầu cấu hình bổ sung."))
         required = set(schema.get("required", []))
+        control: Control
         for name, definition in schema.get("properties", {}).items():
             if name == "__type":
                 continue
@@ -63,13 +75,15 @@ class SettingsForm(QWidget):
             control.setEnabled(enabled.isChecked())
             enabled.toggled.connect(control.setEnabled)
             form.addRow(enabled, control)
-            self.controls[name] = (control, enabled, definition)
+            self.controls[name] = SettingControl(control, enabled, definition, kind)
 
     def values(self) -> dict:
         if self.error:
             raise ValueError(self.error + " Có thể nhập cấu hình đã xác minh trong phần nâng cao.")
-        result = {}
-        for name, (control, enabled, definition) in self.controls.items():
+        result: dict[str, object] = {}
+        value: object
+        for name, field in self.controls.items():
+            control, enabled, definition, kind = field
             if not enabled.isChecked():
                 continue
             if isinstance(control, QComboBox):
@@ -80,7 +94,7 @@ class SettingsForm(QWidget):
                 value = control.isChecked()
             elif isinstance(control, QDoubleSpinBox):
                 value = control.value()
-                if definition.get("type") == "integer":
+                if kind == "integer":
                     value = int(value)
             elif isinstance(control, QPlainTextEdit):
                 value = json.loads(control.toPlainText())
@@ -116,8 +130,8 @@ class ChannelSettings(QWidget):
         self.forms.clear()
         while self.stack.count():
             widget = self.stack.widget(0)
-            self.stack.removeWidget(widget)
             if widget is not None:
+                self.stack.removeWidget(widget)
                 widget.deleteLater()
         for channel in channels:
             provider = channel.get("identifier") or channel.get("provider") or channel.get("type", "")

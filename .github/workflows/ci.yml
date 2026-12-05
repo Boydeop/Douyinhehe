@@ -60,6 +60,8 @@ jobs:
         run: python -m ruff check src tests --select E4,E7,E9,F821
       - name: MyPy application and workflow contracts
         run: python scripts/ci_check.py -m mypy --check-untyped-defs --ignore-missing-imports --follow-imports=skip src/douyinhehe
+      - name: MyPy channel controls with followed imports
+        run: python scripts/ci_check.py -m mypy --check-untyped-defs --ignore-missing-imports src/douyinhehe/channel_settings.py
       - name: Unit tests
         run: python scripts/ci_check.py -m pytest -q -k "not real_ffmpeg_render"
       - name: Linux FFmpeg integration test

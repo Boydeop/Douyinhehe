@@ -14,14 +14,18 @@ from PySide6.QtCore import QTimer
 from ..channel_settings import PublishReviewDialog
 from ..assets import file_identity
 from ..credentials import get_secret
-from ..publisher import PostizClient
+from ..publisher import PostizClient, load_channel_schemas
 from ..submissions import PublishRequest, reconciliation_candidates, submit_request
+from ..async_tables import SQLPageLoader
+from ..tasks import check_cancelled
 
 
 class PublishController:
     def __init__(self, view: DesktopView):
         self.view = view
         self._pending = False
+        self._channels_pending = False
+        self._receipts: SQLPageLoader | None = None
         self.search_timer = QTimer(view.dialog_parent)
         self.search_timer.setSingleShot(True)
         self.search_timer.setInterval(200)
@@ -44,36 +48,42 @@ class PublishController:
         def fetch(offset):
             rows = self.view.store.submissions(51, offset=offset, status=status, submission_id=identifier)
             for row in rows:
+                check_cancelled()
                 receipt = json.loads(row["receipt_json"])
                 row["provider_ids"] = ", ".join(receipt.get("provider_ids", []))
                 row["scheduled_at"] = receipt.get("scheduled_at") or json.loads(row["request_json"]).get("scheduled_at", "")
             return rows
-        self.view.publication_receipts.set_query(fetch, reset=reset)
+        if self._receipts is None:
+            self._receipts = SQLPageLoader(self.view, self.view.publication_receipts, "Đọc lịch sử lên lịch")
+        self._receipts.refresh(fetch, reset=reset)
 
     def on_channels(self, *, refresh_schema: bool = False):
         view = self.view
+        if self._channels_pending:
+            return
         try:
             secret, base = self._postiz_credentials()
         except Exception as exc:
             return view.alert(exc)
+        self._channels_pending = True
 
         def task(report):
             with PostizClient(secret, base) as client:
-                channels = client.integrations()
-                for channel in channels:
-                    try:
-                        channel["schema"] = client.integration_settings(str(channel["id"]), refresh=refresh_schema)
-                    except CancelledError:
-                        raise
-                    except Exception as exc:
-                        channel["schema_error"] = f"Chưa lấy được cấu hình kênh · {type(exc).__name__}"
-                return channels
+                return load_channel_schemas(client, refresh=refresh_schema)
 
         def done(channels):
+            self._channels_pending = False
             view.channel_settings.set_channels(channels)
             view.log(f"Đã tải {len(channels)} kênh. Chọn kênh và điền cấu hình trước khi gửi.")
 
-        view.job("Tải các kênh Postiz", task, done)
+        def finish():
+            self._channels_pending = False
+
+        try:
+            view.job("Tải các kênh Postiz", task, done, lambda error: finish(), on_cancel=finish)
+        except Exception:
+            finish()
+            raise
 
     def on_schedule(self):
         view = self.view

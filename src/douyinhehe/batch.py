@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 import threading
 import tempfile
@@ -107,6 +108,47 @@ def _bool(value: object, key: str) -> bool:
     raise ValueError(f"{key} phải là true/false")
 
 
+def _number(value: object, key: str, default: float) -> float:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return float(default)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        raise ValueError(f"{key} cần là số.")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{key} cần là số hữu hạn.")
+    return result
+
+
+def parse_manifest_row(row: dict, base: Path) -> BatchItem:
+    """Normalize either CSV strings or JSON scalars; business validation is separate."""
+    if not all(row.get(key) for key in REQUIRED_COLUMNS):
+        raise ValueError("Thiếu file hoặc URL nguồn.")
+    file = Path(row["file"])
+    if not file.is_absolute():
+        file = base / file
+    subtitle = Path(row["subtitle"]) if row.get("subtitle") else None
+    if subtitle is not None and not subtitle.is_absolute():
+        subtitle = base / subtitle
+    item = BatchItem(
+        file=file.resolve(), original_url=str(row["original_url"]).strip(),
+        creator="", evidence="",
+        commercial=_bool(row.get("commercial", False), "commercial"),
+        derivative=_bool(row.get("derivative", False), "derivative"),
+        platforms=str(row.get("platforms") or "facebook,tiktok,youtube,instagram,threads"),
+        niche=str(row.get("niche") or ""), fit=str(row.get("fit") or "crop"),
+        cta=str(row.get("cta") or ""), subtitle=subtitle,
+        brightness=_number(row.get("brightness"), "brightness", 0),
+        contrast=_number(row.get("contrast"), "contrast", 1),
+        saturation=_number(row.get("saturation"), "saturation", 1),
+        expires_on=str(row.get("expires_on") or "").strip(), evidence_file=None, evidence_sha256="",
+        masks=(json.dumps(row["masks"]) if isinstance(row.get("masks"), list)
+               else str(row.get("masks") or "")),
+        trim_start=_number(row.get("trim_start"), "trim_start", 0),
+        trim_end=(_number(row.get("trim_end"), "trim_end", 0) or None),
+    )
+    return item
+
+
 def read_manifest(path: Path, *, limit: int = 500) -> list[BatchItem]:
     """Read explicit CSV/JSON manifest; all relative media paths use its directory."""
     manifest = Path(path).resolve()
@@ -128,35 +170,8 @@ def read_manifest(path: Path, *, limit: int = 500) -> list[BatchItem]:
     for i, row in enumerate(rows, 1):
         if not isinstance(row, dict):
             raise ValueError(f"Dòng {i} phải là một object.")
-        if not all(row.get(key) for key in REQUIRED_COLUMNS):
-            raise ValueError(f"Dòng {i} thiếu file hoặc URL nguồn.")
         try:
-            file = Path(row["file"])
-            if not file.is_absolute():
-                file = manifest.parent / file
-            subtitle = Path(row["subtitle"]) if row.get("subtitle") else None
-            if subtitle is not None and not subtitle.is_absolute():
-                subtitle = manifest.parent / subtitle
-            evidence_file = Path(row["evidence_file"]) if row.get("evidence_file") else None
-            if evidence_file is not None and not evidence_file.is_absolute():
-                evidence_file = manifest.parent / evidence_file
-            item = BatchItem(
-                file=file.resolve(), original_url=str(row["original_url"]).strip(),
-                creator="", evidence="",
-                commercial=_bool(row.get("commercial", False), "commercial"),
-                derivative=_bool(row.get("derivative", False), "derivative"),
-                platforms=str(row.get("platforms") or "facebook,tiktok,youtube,instagram,threads"),
-                niche=str(row.get("niche") or ""), fit=str(row.get("fit") or "crop"),
-                cta=str(row.get("cta") or ""), subtitle=subtitle,
-                brightness=float(row.get("brightness") or 0),
-                contrast=float(row.get("contrast") or 1),
-                saturation=float(row.get("saturation") or 1),
-                expires_on=str(row.get("expires_on") or "").strip(), evidence_file=None, evidence_sha256="",
-                masks=(json.dumps(row["masks"]) if isinstance(row.get("masks"), list)
-                       else str(row.get("masks") or "")),
-                trim_start=float(row.get("trim_start") or 0),
-                trim_end=(float(row["trim_end"]) if row.get("trim_end") not in (None, "", "0") else None),
-            )
+            item = parse_manifest_row(row, manifest.parent)
             item.validate()
             result.append(item)
         except (ValueError, TypeError, KeyError) as exc:

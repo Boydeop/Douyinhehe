@@ -11,6 +11,8 @@ import copy
 import hashlib
 import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, CancelledError, ThreadPoolExecutor, wait
+from contextvars import copy_context
 
 from .tasks import check_cancelled
 from .postiz_contracts import ScheduleResult, ReceiptUncertain, parse_created_posts
@@ -25,6 +27,51 @@ SCHEMA_TTL_SECONDS = 300
 def clear_schema_cache() -> None:
     with _SCHEMA_LOCK:
         _SCHEMA_CACHE.clear()
+
+
+def load_channel_schemas(client: PostizClient, *, refresh: bool = False, concurrency: int = 4) -> list[dict]:
+    """Bound cold-schema requests; cancellation stops replenishing the in-flight window."""
+    if not 1 <= concurrency <= 4:
+        raise ValueError("Chỉ tải đồng thời từ 1 đến 4 cấu hình kênh.")
+    check_cancelled()
+    channels = client.integrations()
+    check_cancelled()
+    output = list(channels)
+
+    def fetch(channel: dict) -> dict:
+        check_cancelled()
+        try:
+            schema = client.integration_settings(str(channel['id']), refresh=refresh)
+            return channel | {'schema': schema}
+        except CancelledError:
+            raise
+        except Exception as exc:
+            return channel | {'schema_error': f'Chưa lấy được cấu hình kênh · {type(exc).__name__}'}
+
+    pool = ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix='postiz-schema')
+    pending = {}
+    following = iter(enumerate(channels))
+    def submit_next() -> None:
+        check_cancelled()
+        entry = next(following, None)
+        if entry is not None:
+            index, channel = entry
+            pending[pool.submit(copy_context().run, fetch, channel)] = index
+    try:
+        for _ in range(concurrency):
+            submit_next()
+        while pending:
+            check_cancelled()
+            completed, _ = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
+            for future in completed:
+                output[pending.pop(future)] = future.result()
+                submit_next()
+        check_cancelled()
+        return output
+    finally:
+        for future in pending:
+            future.cancel()
+        pool.shutdown(wait=True, cancel_futures=True)
 
 
 def validate_postiz_url(base_url: str) -> str:

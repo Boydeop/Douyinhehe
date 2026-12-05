@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from .view_contracts import DesktopView
 
 from PySide6.QtCore import Qt, QUrl, QSignalBlocker, QTimer
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QImage, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -40,6 +40,8 @@ from .editor_ops import (ClipEditState, clip_duration, safe_output_path, preview
 from .tasks import Progress, TaskCancelled, check_cancelled
 from .logging_support import redact
 from .media import EditPreset, probe_video, render_video
+from .media import _overlay_image
+from .overlay_layout import layout_cta
 from .studio_engine import extract_preview_frame, suggest_chinese_regions
 from .studio_ui import MaskCanvas
 from .subtitle_qc import audit_srt
@@ -67,6 +69,8 @@ class EditorWorkspace(QWidget):
         self._duration_ms = 0
         self._dragging = False
         self._busy = False
+        self._cta_valid = True
+        self._library_count = 0
         self._frame: Path | None = None
         self._frame_context: FrameContext | None = None
         self._last_export: Path | None = None
@@ -87,6 +91,13 @@ class EditorWorkspace(QWidget):
         geometry_note = "Đổi khung hoặc kiểu căn ảnh sẽ xóa vùng che hiện tại. Nạp lại khung trước khi khoanh vùng."
         self.output_size_combo.setToolTip(geometry_note)
         self.fit.setToolTip(geometry_note)
+        self._cta_timer = QTimer(self)
+        self._cta_timer.setSingleShot(True)
+        self._cta_timer.setInterval(150)
+        self._cta_timer.timeout.connect(self._update_cta_preview)
+        self.cta.textChanged.connect(lambda: self._cta_timer.start())
+        self.output_size_combo.currentIndexChanged.connect(lambda: self._cta_timer.start())
+        self._update_cta_preview()
 
     def _build(self):
         main = QVBoxLayout(self)
@@ -125,6 +136,13 @@ class EditorWorkspace(QWidget):
         left_box = QVBoxLayout(left)
         left_box.setContentsMargins(0, 0, 7, 0)
         left_box.setSpacing(7)
+        self.library_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.library_splitter.setChildrenCollapsible(False)
+        left_box.addWidget(self.library_splitter)
+        library_panel = QWidget()
+        left_box = QVBoxLayout(library_panel)
+        left_box.setContentsMargins(0, 0, 0, 0)
+        left_box.setSpacing(7)
         library_row = QHBoxLayout()
         library_row.addWidget(QLabel("THƯ VIỆN VIDEO"))
         library_row.addStretch(1)
@@ -135,10 +153,10 @@ class EditorWorkspace(QWidget):
         self.clip_list = QListWidget()
         self.clip_list.setObjectName("clipLibrary")
         self.clip_list.setMinimumWidth(180)
-        self.clip_list.setMinimumHeight(48)
-        self.clip_list.setMaximumHeight(72)
+        self.clip_list.setMinimumHeight(64)
+        self.clip_list.setToolTip("Kéo thanh phân chia phía dưới để mở rộng danh sách clip.")
         self.clip_list.currentItemChanged.connect(self.select_clip)
-        left_box.addWidget(self.clip_list)
+        left_box.addWidget(self.clip_list, 1)
         clip_actions = QHBoxLayout()
         self.remove_button = QPushButton("Bỏ clip")
         self.remove_button.clicked.connect(self.remove_clip)
@@ -154,6 +172,15 @@ class EditorWorkspace(QWidget):
         self.open_project_button.clicked.connect(self.open_project)
         clip_actions.addWidget(self.open_project_button)
         left_box.addLayout(clip_actions)
+        self.library_splitter.addWidget(library_panel)
+        preview_panel = QWidget()
+        self.library_splitter.addWidget(preview_panel)
+        self.library_splitter.setStretchFactor(0, 0)
+        self.library_splitter.setStretchFactor(1, 1)
+        self.library_splitter.setSizes([150, 450])
+        left_box = QVBoxLayout(preview_panel)
+        left_box.setContentsMargins(0, 0, 0, 0)
+        left_box.setSpacing(7)
 
         self.preview_stack = QStackedWidget()
         self.preview_stack.setMinimumHeight(100)
@@ -335,6 +362,15 @@ class EditorWorkspace(QWidget):
         self.cta = QLineEdit()
         self.cta.setPlaceholderText("Không nhập thì không thêm chữ quảng bá")
         form.addRow("CTA trên video", self.cta)
+        self.cta_feedback = QLabel("0/140 ký tự")
+        self.cta_feedback.setObjectName("ctaFeedback")
+        self.cta_feedback.setWordWrap(True)
+        form.addRow(self.cta_feedback)
+        self.cta_preview = QLabel()
+        self.cta_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.cta_preview.setMaximumHeight(140)
+        self.cta_preview.setToolTip("Vùng chữ phóng to; cùng font và xuống dòng với bản xuất.")
+        form.addRow(self.cta_preview)
         self.source_url = QLineEdit()
         self.source_url.setPlaceholderText("URL gốc (tùy chọn), không lưu giấy tờ cá nhân")
         form.addRow("Nguồn", self.source_url)
@@ -665,12 +701,48 @@ class EditorWorkspace(QWidget):
     def _refresh_enabled(self):
         available = self.source is not None and self.source.is_file()
         for button in (self.play_button, self.preview_button, self.export_one_button):
-            button.setEnabled(available and not self._busy)
-        self.export_all_button.setEnabled(bool(self.sources) and not self._busy)
+            button.setEnabled(available and not self._busy and (button is self.play_button or self._cta_valid))
+        self.export_all_button.setEnabled(bool(self.sources) and not self._busy and self._cta_valid)
         self.add_button.setEnabled(not self._busy)
         self.remove_button.setEnabled(self.clip_list.currentRow() >= 0 and not self._busy)
         self.clear_button.setEnabled(bool(self.sources) and not self._busy)
         self.clip_count_label.setText(f"{len(self.sources)} clip")
+        if len(self.sources) != self._library_count:
+            self._library_count = len(self.sources)
+            total = max(sum(self.library_splitter.sizes()), 350)
+            desired = min(total // 2, 280, 84 + min(6, len(self.sources)) * 28)
+            self.library_splitter.setSizes([max(120, desired), max(150, total - desired)])
+
+    def _update_cta_preview(self):
+        text = self.cta.text()
+        width, height = self.output_size_combo.currentData()
+        self.cta_preview.clear()
+        severity = "normal"
+        try:
+            layout = layout_cta(text, width, height)
+            self._cta_valid = True
+            message = f"{len(text)}/140 ký tự"
+            if text.strip():
+                message += f" · {len(layout.lines)} dòng · {layout.font_size}px"
+                if layout.reduced:
+                    severity = "warning"
+                    message += " · Đã tự giảm font để giữ đủ chữ."
+                image = _overlay_image(EditPreset(width=width, height=height, cta=text))
+                if layout.background:
+                    image = image.crop(layout.background)
+                rgba = image.tobytes("raw", "RGBA")
+                qimage = QImage(rgba, image.width, image.height, QImage.Format.Format_RGBA8888).copy()
+                self.cta_preview.setPixmap(QPixmap.fromImage(qimage).scaled(260, 130,
+                    Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        except ValueError as exc:
+            self._cta_valid = False
+            severity = "error"
+            message = f"{len(text)}/140 ký tự · {exc}"
+        self.cta_feedback.setText(message)
+        self.cta_feedback.setProperty("severity", severity)
+        self.cta_feedback.style().unpolish(self.cta_feedback)
+        self.cta_feedback.style().polish(self.cta_feedback)
+        self._refresh_enabled()
 
     def _position_changed(self, position):
         if not self._dragging and self._duration_ms > 0:

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from .logging_support import redact, write_exception
 from .view_contracts import WorkerView
-from .tasks import Task, TaskRecord, task_context, check_cancelled
+from .tasks import ErrorHandling, Task, TaskRecord, task_context, check_cancelled
 
 T = TypeVar("T")
 
@@ -126,9 +126,9 @@ class JobRunner(QObject):
             record.state = "failed"
             self.changed.emit()
             self.view.log(f"✗ {title}: {error}")
-            if on_error:
-                on_error(error)
-            QMessageBox.warning(self.view.dialog_parent, title, redact(error)[:1400])
+            handled = on_error(error) if on_error else None
+            if handled is not ErrorHandling.HANDLED:
+                QMessageBox.warning(self.view.dialog_parent, title, redact(error)[:1400])
 
         def success(value: object):
             self.workers.discard(work)

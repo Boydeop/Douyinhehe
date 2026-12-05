@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass(frozen=True)
@@ -13,7 +14,7 @@ class Metrics:
     commission: float
 
     def as_dict(self) -> dict:
-        if min(self.views, self.clicks, self.orders, self.commission) < 0 or self.orders > self.clicks:
+        if not math.isfinite(self.commission) or min(self.views, self.clicks, self.orders, self.commission) < 0 or self.orders > self.clicks:
             raise ValueError("Thống kê affiliate không hợp lệ.")
         return {
             "views": self.views,
