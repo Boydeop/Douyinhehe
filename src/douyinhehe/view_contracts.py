@@ -32,6 +32,7 @@ class DesktopView(WorkerView, Protocol):
     batch_out: QLineEdit
     batch_run: QPushButton
     batch_status: QComboBox
+    batch_summary: QLabel
     batch_view: RecordTable
     channel_settings: ChannelSettings
     check_commercial: QCheckBox
@@ -79,6 +80,8 @@ class DesktopView(WorkerView, Protocol):
     receipt_status: QComboBox
     receipt_search: QLineEdit
     report_summary: QLabel
+    report_source: QLabel
+    report_status: QLabel
     report_table: RecordTable
     schedule_button: QPushButton
     store: Store

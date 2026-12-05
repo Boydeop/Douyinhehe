@@ -8,6 +8,8 @@ import subprocess
 from .processes import run_process
 from .tasks import check_cancelled
 import sys
+import json
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from typing import Callable
@@ -150,13 +152,13 @@ def _download_f2(url: str, folder: Path, max_items: int,
     root = folder.resolve()
     root.mkdir(parents=True, exist_ok=True)
 
-    def snapshot() -> dict[Path, tuple[int, int]]:
-        return {p.resolve(): (p.stat().st_size, p.stat().st_mtime_ns)
-                for p in root.rglob("*.mp4") if p.is_file()}
-
-    previous = snapshot()
+    # A fresh owned directory makes the worker's result list unambiguous and
+    # bounds filesystem discovery by this download, independent of old history.
+    session = Path(tempfile.mkdtemp(prefix="F2-", dir=root))
+    result_file = session / ".douyin-f2-result.json"
     command = [str(worker), "--mode", mode, "--url", url,
-               "--path", str(root), "--max-counts", str(max_items if mode == "post" else 1)]
+               "--path", str(session), "--result-file", str(result_file),
+               "--max-counts", str(max_items if mode == "post" else 1)]
     if progress:
         progress("F2: đang xử lý " + ("bài đăng kênh" if mode == "post" else "video đơn lẻ/link ngắn"))
     try:
@@ -173,11 +175,26 @@ def _download_f2(url: str, folder: Path, max_items: int,
         detail = diagnose_failure(diagnostic)
         raise RuntimeError(f"F2 ({mode}) lỗi mã {proc.returncode}. {detail}. "
                            f"Thông tin kỹ thuật: {diagnostic[:650] or 'không có'}")
-    after = snapshot()
-    # Do not report empty/partial files as successful downloads.
-    files = sorted(p for p in after if after[p][0] >= 1024 and
-                   (p not in previous or previous[p] != after[p]))
-    files = _verify_downloaded_media(files, root)
+    try:
+        check_cancelled()
+        if not result_file.is_file() or result_file.stat().st_size > 2_000_000:
+            raise ValueError("Worker chưa trả manifest kết quả hợp lệ; cần dùng worker cùng bản phát hành.")
+        payload = json.loads(result_file.read_text(encoding="utf-8"))
+        values = payload.get("files") if isinstance(payload, dict) and payload.get("version") == 1 else None
+        if not isinstance(values, list) or len(values) > 5000 or not all(isinstance(value, str) for value in values):
+            raise ValueError("Manifest kết quả F2 không hợp lệ.")
+        candidates = []
+        for value in values:
+            check_cancelled()
+            path = Path(value)
+            if path.is_absolute() or not (session / path).resolve().is_relative_to(session.resolve()):
+                raise ValueError("F2 trả đường dẫn ngoài lượt tải hiện tại.")
+            candidates.append(session / path)
+        files = _verify_downloaded_media(candidates, session)
+    except (ValueError, OSError, TypeError) as exc:
+        raise RuntimeError(f"F2 ({mode}) không ghi video MP4 mới đã xác minh. {exc}") from exc
+    finally:
+        result_file.unlink(missing_ok=True)
     if not files:
         raise RuntimeError(
             f"F2 ({mode}) kết thúc nhưng không ghi video MP4 mới. "

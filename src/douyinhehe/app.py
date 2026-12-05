@@ -23,6 +23,7 @@ from .channel_settings import ChannelSettings
 from .table_models import RecordTable
 from .workers import JobRunner
 from .ui_actions import ui_action
+from .async_tables import SQLPageLoader
 from .controllers.subtitles import SubtitleController
 from .controllers.batch import BatchController
 from .controllers.affiliate import AffiliateController
@@ -77,6 +78,7 @@ class MainWindow(QMainWindow):
         self.dialog_parent = self
         self._close_phase = ClosePhase.IDLE
         self._close_snapshot: dict | None = None
+        self._source_pages: SQLPageLoader | None = None
         self.store = Store()
         self.jobs = JobRunner(self)
         self.subtitles_controller = SubtitleController(self)
@@ -211,10 +213,14 @@ class MainWindow(QMainWindow):
         self.log("Khởi động thành công. Chưa có API hay quyền đăng nào được kích hoạt mặc định.")
 
     def _load_visible_page(self, index: int):
-        if index == 4:
+        if index == 0:
+            self.refresh_sources()
+        elif index == 4:
             self.refresh_products()
         elif index == 5:
             self.publish_controller.refresh_receipts()
+        elif index == 7:
+            self.refresh_batch()
 
     def _apply_theme(self):
         self.setStyleSheet(theme_stylesheet(self.theme_mode))
@@ -430,19 +436,18 @@ class MainWindow(QMainWindow):
             *(spin.value() for spin in self.research_scores))) + "/100 (heuristic, không dự đoán doanh thu)"))
         layout.addWidget(panel2)
         panel3 = group("Nguồn đã lưu trong thư viện")
-        self.research_saved = paragraph("Chưa có nguồn", 170)
-        self.research_saved.setReadOnly(True)
+        self.research_saved = RecordTable((("id", "Mã"), ("niche", "Ngách"), ("score", "Điểm"), ("url", "Nguồn")))
+        self.research_saved.view.setColumnWidth(0, 50)
         panel3.layout().addRow(self.research_saved)
         refresh_btn = QPushButton("Làm mới danh sách nguồn")
         refresh_btn.clicked.connect(self.refresh_sources)
         panel3.layout().addRow(refresh_btn)
         layout.addWidget(panel3)
-        self.refresh_sources()
 
     def refresh_sources(self):
-        self.research_saved.setPlainText("\n".join(
-            f"#{v['id']} · {v['niche'] or 'Chưa chọn ngách'} · {v['url']}"
-            for v in self.store.sources()) or "Chưa lưu nguồn")
+        if self._source_pages is None:
+            self._source_pages = SQLPageLoader(self, self.research_saved, "Đọc thư viện nguồn")
+        self._source_pages.refresh(lambda offset: self.store.sources(limit=51, offset=offset))
 
     def build_download(self, layout):
         """Task-first downloader screen: input on left, run configuration on right."""
@@ -724,6 +729,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(metrics)
         report = group("Báo cáo affiliate CSV theo campaign / video_id / platform")
         self.affiliate_report = field("CSV có campaign, video_id, platform, views, clicks, orders, commission")
+        self.affiliate_report.textChanged.connect(self.affiliate_controller.report_path_changed)
         report.layout().addRow("CSV", self.affiliate_report)
         browse = QPushButton("Chọn CSV báo cáo")
         browse.clicked.connect(lambda: self.chooser(self.affiliate_report, filter="CSV (*.csv)"))
@@ -731,6 +737,12 @@ class MainWindow(QMainWindow):
         run = QPushButton("TỔNG HỢP VIDEO → CLICK → ĐƠN → HOA HỒNG")
         run.clicked.connect(self.on_affiliate_report)
         report.layout().addRow(run)
+        self.report_source = QLabel("Chưa có báo cáo đang xem")
+        self.report_source.setWordWrap(True)
+        report.layout().addRow(self.report_source)
+        self.report_status = QLabel("Chưa chọn CSV.")
+        self.report_status.setWordWrap(True)
+        report.layout().addRow(self.report_status)
         self.report_summary = QLabel("Chưa nhập báo cáo")
         self.report_summary.setWordWrap(True)
         report.layout().addRow(self.report_summary)
@@ -957,6 +969,9 @@ class MainWindow(QMainWindow):
             self.batch_status.addItem(label, value)
         self.batch_status.currentIndexChanged.connect(lambda: self.batch_controller.refresh_batch(reset=True))
         panel.layout().addRow("Lọc trạng thái", self.batch_status)
+        self.batch_summary = QLabel("Chưa tải số liệu hàng đợi")
+        self.batch_summary.setWordWrap(True)
+        panel.layout().addRow(self.batch_summary)
         self.batch_view = RecordTable((("id", "Job"), ("source_file", "Clip"), ("status", "Trạng thái"),
             ("attempts", "Lượt thử"), ("result_path", "Kết quả"), ("error", "Chi tiết")))
         panel.layout().addRow(self.batch_view)
@@ -964,7 +979,6 @@ class MainWindow(QMainWindow):
         retry_selected.clicked.connect(self.batch_controller.retry_selected)
         panel.layout().addRow(retry_selected)
         layout.addWidget(panel)
-        self.refresh_batch()
 
     @ui_action
     def on_local_manifest(self):

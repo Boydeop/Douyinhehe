@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import math
 
 from .media import probe_video
+from .video_geometry import video_geometry
 
 
 @dataclass(frozen=True)
@@ -44,13 +46,15 @@ def delivery_preflight(path: Path, *, credit: str, platform: str = "youtube") ->
     videos = [s for s in meta["streams"] if s.get("codec_type") == "video"]
     stream = videos[0]
     width, height = int(stream.get("width") or 0), int(stream.get("height") or 0)
+    geometry = video_geometry(meta)
+    display_width, display_height = geometry.display_size
     codec = str(stream.get("codec_name") or "")
-    warnings = []
-    if width < 720 or height < 1280:
+    warnings = list(geometry.warnings)
+    if display_width < 720 - .01 or display_height < 1280 - .01:
         warnings.append("Độ phân giải thấp hơn mức 720 × 1280 khuyến nghị cho video dọc.")
-    if width >= height:
+    if display_width >= display_height:
         warnings.append("Video không theo chiều dọc; nên kiểm tra crop/pad 9:16.")
-    if width * 16 != height * 9:
+    if not math.isclose(geometry.aspect, 9/16, rel_tol=1e-5):
         warnings.append("Khung hình khác 9:16; xem lại vùng an toàn cho CTA/phụ đề.")
     if codec != "h264":
         warnings.append("Đề xuất xuất MP4 H.264 để tăng tính tương thích.")
@@ -61,6 +65,7 @@ def delivery_preflight(path: Path, *, credit: str, platform: str = "youtube") ->
     return {
         "platform": platform, "label": DESTINATIONS[platform].label,
         "width": width, "height": height, "video_codec": codec,
+        "geometry": geometry.to_dict(),
         "duration_seconds": float(meta.get("format", {}).get("duration") or 0),
         "warnings": warnings,
         "cta_hint": DESTINATIONS[platform].cta_hint,

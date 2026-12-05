@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
 from ..batch import create_local_manifest, enqueue_manifest, run_queue
 from ..core import user_data_dir
 from ..tasks import TaskRecord
+from ..async_tables import SQLPageLoader
+from ..requests import LatestRequest
 
 
 class BatchController:
@@ -22,6 +24,8 @@ class BatchController:
         self._cancel: Event | None = None
         self._batch_active = False
         self._manifest_task_id: str | None = None
+        self._pages: SQLPageLoader | None = None
+        self._counts = LatestRequest()
 
     def _finish_manifest(self):
         view = self.view
@@ -83,7 +87,7 @@ class BatchController:
             done,
         )
 
-    def refresh_batch(self, *, reset: bool = False):
+    def refresh_batch(self, *, reset: bool = False, counts: bool = True):
         view = self.view
         status = view.batch_status.currentData()
         def fetch(offset):
@@ -91,8 +95,18 @@ class BatchController:
             for row in rows:
                 row["source_file"] = Path(json.loads(row["payload"]).get("file", "")).name
             return rows
-        view.batch_view.set_query(fetch, reset=reset)
-        view.log("Hàng đợi: " + str(view.store.render_counts()))
+        if self._pages is None:
+            self._pages = SQLPageLoader(view, view.batch_view, "Đọc hàng đợi render")
+        self._pages.refresh(fetch, reset=reset)
+        if counts:
+            token = self._counts.begin(view.jobs.cancel)
+            def done(values):
+                if self._counts.current(token):
+                    view.batch_summary.setText("Hàng đợi · " + " · ".join(
+                        f"{label}: {values.get(key, 0)}" for key, label in
+                        (("pending", "chờ"), ("running", "đang chạy"), ("done", "xong"), ("failed", "lỗi"))))
+            record = view.job("Đếm hàng đợi", lambda report: view.store.render_counts(), done)
+            self._counts.attach(token, record)
 
     def on_enqueue_manifest(self):
         view = self.view
@@ -128,9 +142,10 @@ class BatchController:
         def done(report):
             totals["done"] += report["done"]
             totals["failed"] += report["failed"]
-            view.refresh_batch()
+            view.batch_summary.setText(f"Batch hiện tại · xong: {totals['done']} · lỗi: {totals['failed']}")
             cancelled = active_record is not None and active_record.cancel_requested.is_set()
             if report["pending"] and sum(totals.values()) < 500 and not cancelled:
+                self.refresh_batch(counts=False)
                 submit_next()
             else:
                 finish()

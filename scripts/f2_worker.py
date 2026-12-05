@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+import json
+import os
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -31,6 +34,7 @@ def main() -> int:
     parser.add_argument("--url")
     parser.add_argument("--path")
     parser.add_argument("--max-counts", type=int, default=50)
+    parser.add_argument("--result-file")
     args = parser.parse_args()
     import f2
 
@@ -43,7 +47,7 @@ def main() -> int:
         print("F2/Douyin command ready:", getattr(f2, "__version__", "unknown"))
         return 0
 
-    if not args.url or not args.path or not 0 <= args.max_counts <= 5000:
+    if not args.url or not args.path or not args.result_file or not 0 <= args.max_counts <= 5000:
         parser.error("Cần URL, thư mục và số lượng video từ 0 đến 5000")
     try:
         validate_source_url(args.url, args.mode)
@@ -57,7 +61,34 @@ def main() -> int:
     if args.mode == "post" and args.max_counts:
         cli_args.extend(["--max-counts", str(args.max_counts)])
     f2_cli.main(args=cli_args, standalone_mode=False)
+    write_results(folder, Path(args.result_file))
     return 0
+
+
+def write_results(folder: Path, result_file: Path) -> None:
+    """Scan only this invocation's fresh directory, never the user's download history."""
+    files = []
+    for candidate in folder.rglob('*.mp4'):
+        if candidate.is_file() and candidate.stat().st_size >= 1024:
+            resolved = candidate.resolve()
+            if resolved.is_relative_to(folder.resolve()):
+                files.append(str(resolved.relative_to(folder.resolve())))
+        if len(files) > 5000:
+            raise ValueError('F2 result exceeds 5000 videos')
+    payload = json.dumps({'version': 1, 'files': sorted(files)}, ensure_ascii=False)
+    result_file.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=result_file.parent,
+                                         delete=False, suffix='.tmp') as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, result_file)
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

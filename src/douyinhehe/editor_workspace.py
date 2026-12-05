@@ -32,12 +32,13 @@ try:
 except ImportError:
     MULTIMEDIA_AVAILABLE = False
 
-from .projects import load_project, save_project, state_to_dict
+from .projects import load_project, save_project, state_to_dict, ProjectVersions
+from .requests import LatestRequest
 from .assets import AssetRef
 from .core import user_data_dir
 from .editor_ops import (ClipEditState, clip_duration, safe_output_path, preview_preset,
                          preset_from_editor_state, seconds_label, FrameContext, ExportResult, ExportFailure)
-from .tasks import Progress, TaskCancelled, check_cancelled
+from .tasks import ErrorHandling, Progress, TaskCancelled, check_cancelled
 from .logging_support import redact
 from .media import EditPreset, probe_video, render_video
 from .media import _overlay_image
@@ -84,8 +85,10 @@ class EditorWorkspace(QWidget):
         self._default_edit_state = self._capture_edit_state()
         self.setAcceptDrops(True)
         self._project_path: Path | None = None
-        self._saved_project = self.project_payload()
+        self.project_versions = ProjectVersions(self.project_payload())
         self._saving_project = False
+        self._project_open = LatestRequest()
+        self._switch_name: str | None = None
         self.output_size_combo.currentIndexChanged.connect(self._geometry_changed)
         self.fit.currentIndexChanged.connect(self._geometry_changed)
         geometry_note = "Đổi khung hoặc kiểu căn ảnh sẽ xóa vùng che hiện tại. Nạp lại khung trước khi khoanh vùng."
@@ -128,6 +131,10 @@ class EditorWorkspace(QWidget):
         hint.setObjectName("hintText")
         hint.setWordWrap(True)
         main.addWidget(hint)
+        self.project_state_label = QLabel("Project chưa lưu")
+        self.project_state_label.setObjectName("hintText")
+        self.project_state_label.setWordWrap(True)
+        main.addWidget(self.project_state_label)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
@@ -427,10 +434,11 @@ class EditorWorkspace(QWidget):
 
     @property
     def is_dirty(self) -> bool:
-        return self.project_payload() != self._saved_project
+        return self.project_versions.capture(self.project_payload()).payload != self.project_versions.saved.payload
 
     def mark_saved(self):
-        self._saved_project = self.project_payload()
+        snapshot = self.project_versions.capture(self.project_payload())
+        self.project_versions.finish_save(snapshot)
 
     def save_project(self, *, on_saved: Callable[[], None] | None = None,
                      on_aborted: Callable[[], None] | None = None) -> bool:
@@ -455,7 +463,10 @@ class EditorWorkspace(QWidget):
             if on_aborted:
                 on_aborted()
             return False
+        snapshot = self.project_versions.begin_save(payload)
         self._saving_project = True
+        suffix = f" để chuyển sang {self._switch_name}" if self._switch_name else ""
+        self.project_state_label.setText(f"Đang lưu {path.name}{suffix}… Có thể tiếp tục chỉnh sửa.")
         self.save_project_button.setEnabled(False)
         self.open_project_button.setEnabled(False)
 
@@ -467,21 +478,25 @@ class EditorWorkspace(QWidget):
         def done(_result: None):
             finish()
             self._project_path = path
-            self._saved_project = payload
+            self.project_versions.finish_save(snapshot)
+            self.project_state_label.setText(f"Đã lưu {path.name}" + (" · còn chỉnh sửa mới chưa lưu." if self.is_dirty else "."))
             self.status_label.setText("Đã lưu project " + path.name)
             if on_saved:
                 QTimer.singleShot(0, on_saved)
 
         def aborted():
             finish()
+            self.project_versions.abort_save(snapshot)
+            self.project_state_label.setText("Chưa lưu được project; chỉnh sửa vẫn được giữ.")
             if on_aborted:
                 on_aborted()
 
-        self.owner.job("Lưu project", lambda report: save_project(path, payload), done,
+        self.owner.job("Lưu project", lambda report: save_project(path, snapshot.payload), done,
                        lambda error: aborted(), on_cancel=aborted)
         return True
 
     def confirm_unsaved(self, on_accept: Callable[[], None], on_cancel: Callable[[], None] | None = None) -> None:
+        decision = self.project_versions.capture(self.project_payload())
         if not self.is_dirty:
             on_accept()
             return
@@ -489,9 +504,18 @@ class EditorWorkspace(QWidget):
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel)
         if answer == QMessageBox.StandardButton.Save:
-            self.save_project(on_saved=on_accept, on_aborted=on_cancel)
+            def saved():
+                if self.is_dirty:
+                    self.project_state_label.setText("Có chỉnh sửa mới sau snapshot vừa lưu. Cần lưu hoặc xác nhận trước khi chuyển.")
+                    self.confirm_unsaved(on_accept, on_cancel)
+                else:
+                    on_accept()
+            self.save_project(on_saved=saved, on_aborted=on_cancel)
         elif answer == QMessageBox.StandardButton.Discard:
-            on_accept()
+            if self.project_payload() != decision.payload:
+                self.confirm_unsaved(on_accept, on_cancel)
+            else:
+                on_accept()
         elif on_cancel:
             on_cancel()
 
@@ -502,11 +526,24 @@ class EditorWorkspace(QWidget):
         if not raw:
             return
         path = Path(raw)
+        token = self._project_open.begin(self.owner.jobs.cancel)
+        self._switch_name = path.name
+        self.project_state_label.setText(f"Đang đọc project {path.name}… Chỉnh sửa hiện tại vẫn được giữ.")
+
+        def aborted():
+            if self._project_open.current(token):
+                self._switch_name = None
+                self.project_state_label.setText("Đã dừng chuyển project; chỉnh sửa hiện tại được giữ.")
 
         def done(project):
-            self.confirm_unsaved(lambda: apply_project(project))
+            if not self._project_open.current(token):
+                return
+            self.project_state_label.setText(f"Đang chuyển sang {path.name} · chờ lưu/xác nhận.")
+            self.confirm_unsaved(lambda: apply_project(project), aborted)
 
         def apply_project(project):
+            if not self._project_open.current(token):
+                return
             self.clear_clips()
             self._clip_states = dict(project["clips"])
             self.import_files([source for source, state in project["clips"]])
@@ -514,9 +551,27 @@ class EditorWorkspace(QWidget):
                 self.output_folder.setText(project["output_folder"])
             self._project_path = path
             self.mark_saved()
+            self._switch_name = None
+            self.project_state_label.setText("Đang xem project " + path.name)
             self.status_label.setText("Đã mở project " + path.name)
 
-        self.owner.job("Mở project", lambda report: load_project(path), done)
+        def task(_progress):
+            try:
+                result = load_project(path)
+            except Exception:
+                check_cancelled()
+                raise
+            check_cancelled()
+            return result
+
+        def error(message: str) -> ErrorHandling:
+            if self._project_open.current(token):
+                aborted()
+                self.owner.alert(message)
+            return ErrorHandling.HANDLED
+
+        record = self.owner.job("Mở project", task, done, error, on_cancel=aborted)
+        self._project_open.attach(token, record)
 
     def choose_files(self):
         paths, _ = QFileDialog.getOpenFileNames(
@@ -1008,7 +1063,7 @@ class EditorWorkspace(QWidget):
                 jobs.append((source, safe_output_path(folder, source, allocated), preset))
             if batch and len(files) > 1:
                 answer = QMessageBox.question(
-                    self, "Xuất hàng loạt", f"Xuất {len(files)} clip với thiết lập riêng của từng clip?\\n"
+                    self, "Xuất hàng loạt", f"Xuất {len(files)} clip với thiết lập riêng của từng clip?\n"
                     "File gốc sẽ không bị ghi đè.",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 )
@@ -1049,7 +1104,7 @@ class EditorWorkspace(QWidget):
             else:
                 QMessageBox.information(
                     self, "Đã xuất video thật",
-                    f"Đã xuất {len(outputs)} MP4 và kiểm tra bằng FFprobe.\\n"
+                    f"Đã xuất {len(outputs)} MP4 và kiểm tra bằng FFprobe.\n"
                     f"File đầu tiên: {outputs[0]}",
                 )
 
