@@ -365,7 +365,6 @@ def test_search_prefers_specific_page_names(editor_window, query, page):
 def test_studio_controls_fit_and_inspector_scrolls(editor_window, mode, size):
     from PySide6.QtWidgets import QPushButton, QScrollArea
     from douyinhehe.ui_theme import PALETTES
-    from PySide6.QtGui import QPalette
 
     window, editor, jobs, paths = editor_window
     window.theme_mode = mode
@@ -397,7 +396,13 @@ def test_studio_controls_fit_and_inspector_scrolls(editor_window, mode, size):
             assert window.grab().save(str(output / f"{mode}-{size[0]}x{size[1]}-page{page}.png"))
         for area in window.findChildren(QScrollArea):
             if area.viewport().isVisible() and area.viewport().objectName() == "pageViewport":
-                assert area.viewport().grab().toImage().pixelColor(2, 2).name().upper() == PALETTES[mode]["canvas"]
+                # Sample the empty top-left layout margin, not text moved to the
+                # corner by ensureWidgetVisible() under Windows scroll metrics.
+                area.horizontalScrollBar().setValue(0)
+                area.verticalScrollBar().setValue(0)
+                QApplication.processEvents()
+                actual = area.viewport().grab().toImage().pixelColor(2, 2).name().upper()
+                assert actual == PALETTES[mode]["canvas"], (page, area.widget().objectName(), actual)
 
 
 def test_channel_forms_build_provider_settings_without_editing_json(editor_window):
