@@ -336,7 +336,10 @@ def test_project_roundtrip_and_unsaved_close_warning(editor_window, monkeypatch,
     editor.trim_start.setValue(2)
     editor.trim_end.setValue(5)
     editor._project_path = project
-    assert editor.is_dirty and editor.save_project() and not editor.is_dirty
+    assert editor.is_dirty and editor.save_project()
+    task, done = jobs[-1]
+    done(task(lambda _: None))
+    assert not editor.is_dirty
     editor.brightness.setValue(0.3)
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Cancel)
     event = QCloseEvent()
@@ -506,3 +509,306 @@ def test_batch_cancel_after_clip_finishes_does_not_start_another(editor_window, 
     wait_for_qt(lambda: not window.jobs.workers)
     assert calls == [1]
     assert window.batch_run.isEnabled()
+
+
+@pytest.mark.parametrize('cancel_clip', [1, 2])
+def test_export_all_cancel_stops_loop_and_preserves_typed_partial_result(editor_window, monkeypatch, cancel_clip):
+    from concurrent.futures import CancelledError
+    from PySide6.QtWidgets import QMessageBox
+    import douyinhehe.editor_workspace as workspace
+    from douyinhehe.editor_ops import ExportResult
+    from douyinhehe.tasks import TaskCancelled
+
+    window, editor, jobs, paths = editor_window
+    editor.rights.setChecked(True)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.StandardButton.Yes)
+    calls = []
+    def render(source, target, preset, progress):
+        calls.append(source)
+        if len(calls) == cancel_clip:
+            raise CancelledError()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'complete export')
+        return target
+    monkeypatch.setattr(workspace, 'render_video', render)
+    editor.export(batch=True)
+    task, done = jobs[-1]
+    with pytest.raises(TaskCancelled) as error:
+        task(lambda _: None)
+    partial = error.value.partial_result
+    assert isinstance(partial, ExportResult)
+    assert len(calls) == cancel_clip
+    assert len(partial.outputs) == cancel_clip - 1
+    assert partial.failures == ()
+    assert all(file.is_file() for file in partial.outputs)
+
+
+def test_worker_marks_partial_export_cancelled_and_shows_retained_output(editor_window, monkeypatch):
+    from concurrent.futures import CancelledError
+    from PySide6.QtWidgets import QMessageBox
+    import douyinhehe.editor_workspace as workspace
+    from douyinhehe.editor_ops import ExportResult
+
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window, 'job', MainWindow.job.__get__(window, MainWindow))
+    editor.rights.setChecked(True)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, 'information', lambda *args: pytest.fail('cancel reported success'))
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args: pytest.fail('cancel reported failure'))
+    calls = []
+    def render(source, target, preset, progress):
+        calls.append(source)
+        if len(calls) == 2:
+            raise CancelledError()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'complete export')
+        return target
+    monkeypatch.setattr(workspace, 'render_video', render)
+    editor.export(batch=True)
+    wait_for_qt(lambda: not window.jobs.workers)
+    record = next(record for record in window.jobs.records.values() if record.resource == 'render')
+    assert record.state == 'cancelled'
+    assert isinstance(record.partial_result, ExportResult)
+    assert len(record.partial_result.outputs) == 1
+    assert editor.open_output_button.isEnabled()
+    assert 'Đã giữ 1 MP4' in editor.status_label.text()
+
+
+def test_geometry_change_invalidates_frame_masks_and_late_ocr(editor_window, monkeypatch, tmp_path):
+    from PySide6.QtGui import QImage, QColor
+    from PySide6.QtWidgets import QMessageBox
+    from douyinhehe.studio_engine import MaskRegion
+
+    window, editor, jobs, paths = editor_window
+    frame = tmp_path / 'frame.png'
+    image = QImage(360, 640, QImage.Format.Format_RGB32)
+    image.fill(QColor('blue'))
+    assert image.save(str(frame))
+    editor.show_mask_frame()
+    old_ready = jobs[-1][1]
+    old_ready(frame)
+    old_context = editor._frame_context
+    editor.canvas.set_regions((MaskRegion(.1,.1,.2,.2),))
+    editor.detect_subtitles()
+    ocr_ready = jobs[-1][1]
+    editor.output_size_combo.setCurrentIndex(2)
+    editor.fit.setCurrentIndex(editor.fit.findData('pad'))
+    assert editor._frame is None and editor._frame_context is None
+    assert editor.canvas.regions() == () and editor.canvas._image.isNull()
+    monkeypatch.setattr(QMessageBox, 'information', lambda *args: pytest.fail('stale OCR was applied'))
+    old_ready(frame)
+    ocr_ready(((MaskRegion(.2,.2,.2,.2),), 'old OCR'))
+    assert editor._frame is None and editor.canvas.regions() == ()
+    editor.show_mask_frame()
+    context = editor._frame_context
+    assert context != old_context and context.output_size == (1280,720) and context.fit == 'pad'
+    jobs[-1][1](frame)
+    assert editor._frame == frame
+    editor.clip_list.setCurrentRow(1)
+    editor.clip_list.setCurrentRow(0)
+    assert editor.canvas.regions() == ()
+
+
+def test_old_receipt_can_be_paged_filtered_searched_and_selected(editor_window):
+    import json
+    window, editor, jobs, paths = editor_window
+    identifiers = []
+    for index in range(121):
+        row, created = window.store.begin_submission(f'request-{index}', {'scheduled_at': '2030-01-01T00:00:00Z'})
+        window.store.update_submission(row['id'], 'unknown' if index == 0 else 'accepted',
+            {'provider_ids': [f'post-{index}']}, owner_token=row['owner_token'])
+        identifiers.append(row['id'])
+    # Make ordering deterministic, including the one unresolved row older than 100 sends.
+    with window.store._connect() as conn:
+        conn.execute("UPDATE publishing_submissions SET updated_at='2000-01-01' WHERE id=?", (identifiers[0],))
+    window.publish_controller.refresh_receipts(reset=True)
+    table = window.publication_receipts
+    assert table.model.rowCount() == 50 and len(table.model.records) == 51
+    table.next.click()
+    assert table.page == 1
+    table.next.click()
+    assert table.page == 2 and any(row['id'] == identifiers[0] for row in table.model.records)
+    window.receipt_status.setCurrentIndex(window.receipt_status.findData('unresolved'))
+    assert table.page == 0 and table.model.rowCount() == 1
+    table.view.selectRow(0)
+    assert table.selected_record()['id'] == identifiers[0]
+    window.receipt_search.setText(identifiers[0][:12])
+    window.publish_controller.refresh_receipts(reset=True)
+    assert table.model.rowCount() == 1 and table.model.records[0]['id'] == identifiers[0]
+    assert json.loads(table.model.records[0]['request_json'])['scheduled_at']
+    window.receipt_search.setText('absent')
+    window.publish_controller.refresh_receipts(reset=True)
+    assert table.model.rowCount() == 0
+
+
+@pytest.mark.parametrize('mode', ['dark','light'])
+def test_error_status_has_error_severity_and_colour(editor_window, mode):
+    from PySide6.QtGui import QPalette
+    from douyinhehe.tasks import TaskRecord
+    from douyinhehe.ui_theme import PALETTES
+    window, editor, jobs, paths = editor_window
+    window.theme_mode = mode
+    window._apply_theme()
+    record = TaskRecord('Failed')
+    record.state = 'failed'
+    window.jobs.records[record.id] = record
+    window._refresh_task_status()
+    window.show()
+    QApplication.processEvents()
+    assert window.session_status.property('severity') == 'error'
+    assert window.session_status.palette().color(QPalette.ColorRole.WindowText).name().upper() == PALETTES[mode]['error']
+
+
+def test_progress_bursts_are_coalesced_and_update_only_task_row(editor_window, monkeypatch):
+    import threading
+    window, editor, jobs, paths = editor_window
+    changed, progress, resets = [], [], []
+    window.jobs.changed.connect(lambda: changed.append(1))
+    window.jobs.progress_changed.connect(progress.append)
+    window.task_table.model.modelReset.connect(lambda: resets.append(1))
+    started, release = threading.Event(), threading.Event()
+    def task(report):
+        started.set()
+        assert release.wait(3)
+        for i in range(10000):
+            report(f'{i}/10000')
+        return 1
+    record = window.jobs.submit('Noisy progress', task)
+    wait_for_qt(started.is_set)
+    before = len(resets)
+    release.set()
+    wait_for_qt(lambda: not window.jobs.workers)
+    assert record.progress == '9999/10000'
+    assert len(progress) <= 3 and len(changed) <= 3
+    assert len(resets) == before  # Existing task rows use dataChanged, including terminal state.
+
+
+def test_slow_project_save_runs_off_ui_and_keeps_new_edits_dirty(editor_window, monkeypatch, tmp_path):
+    import threading
+    import time
+    from PySide6.QtCore import QTimer
+    import douyinhehe.editor_workspace as workspace
+
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window, 'job', MainWindow.job.__get__(window, MainWindow))
+    editor._project_path = tmp_path / 'project.json'
+    original = workspace.save_project
+    started, release = threading.Event(), threading.Event()
+    threads = []
+    def slow_save(path, snapshot):
+        threads.append(threading.get_ident())
+        started.set()
+        assert release.wait(3)
+        original(path, snapshot)
+    monkeypatch.setattr(workspace, 'save_project', slow_save)
+    ticks = []
+    timer = QTimer()
+    timer.setInterval(10)
+    timer.timeout.connect(lambda: ticks.append(time.monotonic()))
+    timer.start()
+    assert editor.save_project()
+    wait_for_qt(started.is_set)
+    try:
+        editor.brightness.setValue(.2)
+        wait_for_qt(lambda: len(ticks) >= 3)
+        assert editor.is_dirty and editor._saving_project
+    finally:
+        release.set()
+    wait_for_qt(lambda: not window.jobs.workers)
+    timer.stop()
+    assert threads == [threads[0]] and threads[0] != threading.get_ident()
+    assert editor.is_dirty and editor._project_path.is_file()
+
+
+def test_close_discard_decision_is_not_repeated_after_cancelling(editor_window, monkeypatch):
+    import time
+    import threading
+    from PySide6.QtGui import QCloseEvent
+    from PySide6.QtWidgets import QMessageBox
+    from douyinhehe.tasks import check_cancelled
+
+    window, editor, jobs, paths = editor_window
+    editor.brightness.setValue(.2)
+    started = threading.Event()
+    def task(report):
+        started.set()
+        while True:
+            check_cancelled()
+            time.sleep(.01)
+    window.jobs.submit('Long work', task)
+    wait_for_qt(started.is_set)
+    questions = []
+    def answer(parent, title, *args):
+        questions.append(title)
+        if title == 'Project chưa lưu':
+            assert questions.count(title) == 1
+            return QMessageBox.StandardButton.Discard
+        return QMessageBox.StandardButton.Yes
+    monkeypatch.setattr(QMessageBox, 'question', answer)
+    window.show()
+    window.closeEvent(QCloseEvent())
+    wait_for_qt(lambda: not window.jobs.workers)
+    wait_for_qt(lambda: not window.isVisible())
+    assert questions == ['Project chưa lưu', 'Tác vụ đang hoạt động']
+
+
+def test_close_waits_for_async_save_before_accepting(editor_window, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QMessageBox
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window, 'job', MainWindow.job.__get__(window, MainWindow))
+    editor._project_path = tmp_path / 'project.json'
+    editor.brightness.setValue(.2)
+    questions = []
+    def answer(parent, title, *args):
+        questions.append(title)
+        return QMessageBox.StandardButton.Save
+    monkeypatch.setattr(QMessageBox, 'question', answer)
+    window.show()
+    window.close()
+    wait_for_qt(lambda: not window.jobs.workers)
+    wait_for_qt(lambda: not window.isVisible())
+    assert editor._project_path.exists() and not editor.is_dirty
+    assert questions == ['Project chưa lưu']
+
+
+def test_last_progress_is_flushed_while_worker_waits(editor_window):
+    import threading
+    import time
+    window, editor, jobs, paths = editor_window
+    release, pending = threading.Event(), threading.Event()
+    def task(report):
+        report('0%')
+        report('50%')
+        pending.set()
+        assert release.wait(3)
+    record = window.jobs.submit('Waiting', task)
+    try:
+        wait_for_qt(pending.is_set)
+        start = time.monotonic()
+        wait_for_qt(lambda: record.progress == '50%', timeout_ms=1000)
+        assert time.monotonic() - start < .5
+        assert record.active
+    finally:
+        release.set()
+    wait_for_qt(lambda: not window.jobs.workers)
+
+
+def test_failed_save_does_not_close_or_forget_dirty_state(editor_window, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QMessageBox
+    from douyinhehe.app import ClosePhase
+    import douyinhehe.editor_workspace as workspace
+    window, editor, jobs, paths = editor_window
+    monkeypatch.setattr(window, 'job', MainWindow.job.__get__(window, MainWindow))
+    editor._project_path = tmp_path / 'project.json'
+    editor.brightness.setValue(.2)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.StandardButton.Save)
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args: None)
+    def fail(path, payload):
+        raise OSError('disk unavailable')
+    monkeypatch.setattr(workspace, 'save_project', fail)
+    window.show()
+    window.close()
+    wait_for_qt(lambda: not window.jobs.workers)
+    assert window.isVisible() and editor.is_dirty
+    assert window._close_phase == ClosePhase.IDLE
+    assert not editor._saving_project and editor.save_project_button.isEnabled()

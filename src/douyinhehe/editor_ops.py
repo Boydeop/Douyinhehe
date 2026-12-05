@@ -11,6 +11,28 @@ from .studio_engine import MaskRegion, parse_regions
 
 
 @dataclass(frozen=True)
+class FrameContext:
+    clip: Path
+    seconds: float
+    output_size: tuple[int, int]
+    fit: str
+    generation: int
+    source_generation: int
+
+
+@dataclass(frozen=True)
+class ExportFailure:
+    source: Path
+    error: str
+
+
+@dataclass(frozen=True)
+class ExportResult:
+    outputs: tuple[Path, ...] = ()
+    failures: tuple[ExportFailure, ...] = ()
+
+
+@dataclass(frozen=True)
 class ClipEditState:
     """Immutable clip settings, independent of Qt widget indices."""
     output_size: tuple[int, int]

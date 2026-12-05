@@ -126,7 +126,7 @@ def test_persistent_submission_deduplicates_and_stores_full_receipt(tmp_path):
         calls.append(req.url.path)
         if req.url.path.endswith("/upload"):
             return httpx.Response(200, json={"id": "media", "path": "https://files.test/media.mp4"})
-        return httpx.Response(200, json=[{"id": "post-one"}])
+        return httpx.Response(200, json=[{"postId": "post-one", "integration": "channel"}])
     with PostizClient("synthetic", transport=httpx.MockTransport(handler)) as client:
         first = submit_request(store, client, request)
         second = submit_request(Store(store.path), client, request)
@@ -177,7 +177,7 @@ def test_two_workers_claim_only_one_network_submission(tmp_path):
             started.set()
             assert release.wait(3)
             return httpx.Response(200, json={"id": "media", "path": "https://files.test/media.mp4"})
-        return httpx.Response(200, json={"id": "post"})
+        return httpx.Response(200, json=[{"postId": "post", "integration": "channel"}])
     with PostizClient("synthetic", transport=httpx.MockTransport(handler)) as first_client:
         with ThreadPoolExecutor(max_workers=1) as pool:
             first = pool.submit(submit_request, store, first_client, request)

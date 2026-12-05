@@ -5,9 +5,11 @@ from ..view_contracts import DesktopView
 
 import json
 import time
+from concurrent.futures import CancelledError
 from pathlib import Path
 
 from PySide6.QtWidgets import QDialog, QMessageBox
+from PySide6.QtCore import QTimer
 
 from ..channel_settings import PublishReviewDialog
 from ..assets import file_identity
@@ -20,6 +22,10 @@ class PublishController:
     def __init__(self, view: DesktopView):
         self.view = view
         self._pending = False
+        self.search_timer = QTimer(view.dialog_parent)
+        self.search_timer.setSingleShot(True)
+        self.search_timer.setInterval(200)
+        self.search_timer.timeout.connect(lambda: self.refresh_receipts(reset=True))
 
     def _postiz_credentials(self):
         secret = get_secret("postiz")
@@ -32,15 +38,19 @@ class PublishController:
         self.view.schedule_button.setEnabled(True)
         self.refresh_receipts()
 
-    def refresh_receipts(self):
-        rows = self.view.store.submissions()
-        for row in rows:
-            receipt = json.loads(row["receipt_json"])
-            row["provider_ids"] = ", ".join(receipt.get("provider_ids", []))
-            row["scheduled_at"] = receipt.get("scheduled_at", "")
-        self.view.publication_receipts.set_records(rows)
+    def refresh_receipts(self, *, reset: bool = False):
+        status = self.view.receipt_status.currentData()
+        identifier = self.view.receipt_search.text().strip()
+        def fetch(offset):
+            rows = self.view.store.submissions(51, offset=offset, status=status, submission_id=identifier)
+            for row in rows:
+                receipt = json.loads(row["receipt_json"])
+                row["provider_ids"] = ", ".join(receipt.get("provider_ids", []))
+                row["scheduled_at"] = receipt.get("scheduled_at") or json.loads(row["request_json"]).get("scheduled_at", "")
+            return rows
+        self.view.publication_receipts.set_query(fetch, reset=reset)
 
-    def on_channels(self):
+    def on_channels(self, *, refresh_schema: bool = False):
         view = self.view
         try:
             secret, base = self._postiz_credentials()
@@ -52,7 +62,9 @@ class PublishController:
                 channels = client.integrations()
                 for channel in channels:
                     try:
-                        channel["schema"] = client.integration_settings(str(channel["id"]))
+                        channel["schema"] = client.integration_settings(str(channel["id"]), refresh=refresh_schema)
+                    except CancelledError:
+                        raise
                     except Exception as exc:
                         channel["schema_error"] = f"Chưa lấy được cấu hình kênh · {type(exc).__name__}"
                 return channels
@@ -138,6 +150,8 @@ class PublishController:
             if answer == QMessageBox.StandardButton.Yes:
                 receipt = json.loads(row["receipt_json"])
                 receipt.update(status="accepted", provider_ids=[entry["id"] for entry in candidates],
+                               provider_posts=[{"post_id": entry["id"], "integration_id": entry["integration_id"]}
+                                               for entry in candidates],
                                reconciliation="user_confirmed")
                 view.store.update_submission(row["id"], "accepted", receipt)
                 self.refresh_receipts()

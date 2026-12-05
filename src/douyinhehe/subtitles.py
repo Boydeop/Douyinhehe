@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import threading
+from concurrent.futures import CancelledError
 from functools import lru_cache
 from dataclasses import dataclass
 from pathlib import Path
@@ -135,6 +136,7 @@ def translate_srt(source: Path, target: Path, store: Store, *, api_key: str,
     client = genai.Client(api_key=api_key)
     try:
         for index in range(0, len(entries), 16):
+            check_cancelled()
             batch = entries[index:index + 16]
             key = hashlib.sha256(json.dumps({"v": 2, "m": model_name, "lines": [c.text for c in batch],
                                                "glossary": terms, "context": context, "review": review},
@@ -152,10 +154,13 @@ def translate_srt(source: Path, target: Path, store: Store, *, api_key: str,
                                         "chinese": [c.text for c in batch]}, ensure_ascii=False))
                 try:
                     response = client.models.generate_content(model=model_name, contents=prompt)
+                except CancelledError:
+                    raise
                 except Exception as exc:
                     # Never automatically choose a different model or paid tier.
                     raise RuntimeError("Gemini lỗi/hết quota. Đã dừng, không tự đổi model hoặc sử dụng bản trả phí. "
                                        + type(exc).__name__) from exc
+                check_cancelled()
                 raw = (response.text or "").strip()
                 if raw.startswith("```"):
                     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw).strip()
@@ -165,6 +170,7 @@ def translate_srt(source: Path, target: Path, store: Store, *, api_key: str,
                 ):
                     raise ValueError("Gemini trả dữ liệu phụ đề không đúng cấu trúc, đã dừng.")
                 if review:
+                    check_cancelled()
                     review_prompt = ("Bạn đang hậu kiểm bản dịch Trung-Việt cho video affiliate. "
                                      "So sánh từng câu dịch với câu tiếng Trung, sửa lỗi thuật ngữ và câu thiếu ý. "
                                      "Không thêm nội dung, số lượng câu phải giữ nguyên. "
@@ -174,9 +180,12 @@ def translate_srt(source: Path, target: Path, store: Store, *, api_key: str,
                                                  "draft_vi": translated}, ensure_ascii=False))
                     try:
                         checked = client.models.generate_content(model=model_name, contents=review_prompt)
+                    except CancelledError:
+                        raise
                     except Exception as exc:
                         raise RuntimeError("Gemini hậu kiểm bị lỗi/hết quota. Đã dừng, không gọi API trả phí. " +
                                            type(exc).__name__) from exc
+                    check_cancelled()
                     checked_text = (checked.text or "").strip()
                     if checked_text.startswith("```"):
                         checked_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", checked_text).strip()
@@ -185,10 +194,12 @@ def translate_srt(source: Path, target: Path, store: Store, *, api_key: str,
                         isinstance(x, str) and x.strip() for x in translated
                     ):
                         raise ValueError("Kết quả hậu kiểm Gemini không hợp lệ; đã dừng.")
+                check_cancelled()
                 store.cache_set(key, json.dumps(translated, ensure_ascii=False))
             output.extend(Caption(c.start_end, tr.strip()) for c, tr in zip(batch, translated))
     finally:
         client.close()
+    check_cancelled()
     write_srt(output, Path(target))
     return Path(target)
 

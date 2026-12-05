@@ -54,6 +54,15 @@ class RecordTableModel(QAbstractTableModel):
         self.offset = offset
         self.endResetModel()
 
+    def update_record(self, identifier: str, changes: dict) -> None:
+        for index, record in enumerate(self.records):
+            if record.get("id") == identifier:
+                self.records[index] = record | changes
+                row = index - self.offset
+                if 0 <= row < self.rowCount():
+                    self.dataChanged.emit(self.index(row, 0), self.index(row, len(self.columns) - 1))
+                return
+
 
 class RecordTable(QWidget):
     def __init__(self, columns: tuple[tuple[str, str], ...], *, page_size: int = 50, parent=None):

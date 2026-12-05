@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import re
-from typing import cast
+from enum import Enum, auto
+from typing import Callable, TypeVar, cast
+from .tasks import Task, TaskRecord
+
 
 
 from PySide6.QtCore import QDateTime, QSettings, QTimer
@@ -35,6 +38,16 @@ from .ui_theme import PALETTES, theme_stylesheet
 from PySide6.QtWidgets import QListWidget, QStackedWidget, QFrame
 
 
+T = TypeVar("T")
+
+
+class ClosePhase(Enum):
+    IDLE = auto()
+    AWAITING_SAVE = auto()
+    CANCELLING = auto()
+    READY = auto()
+
+
 def field(hint="", initial=""):
     value = QLineEdit(initial)
     value.setPlaceholderText(hint)
@@ -61,7 +74,8 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1080, 700)
         self.resize(1450, 900)
         self.dialog_parent = self
-        self._close_pending = False
+        self._close_phase = ClosePhase.IDLE
+        self._close_snapshot: dict | None = None
         self.store = Store()
         self.jobs = JobRunner(self)
         self.subtitles_controller = SubtitleController(self)
@@ -154,6 +168,7 @@ class MainWindow(QMainWindow):
         assert task_layout is not None
         task_layout.addWidget(cancel_task)
         self.jobs.changed.connect(self._refresh_task_status)
+        self.jobs.progress_changed.connect(self._update_task_progress)
         outer.addWidget(workspace, 1)
         self.setCentralWidget(root)
         for title, builder in [
@@ -250,21 +265,33 @@ class MainWindow(QMainWindow):
         queued = sum(record.state == "queued" for record in records)
         cancelling = sum(record.active and record.cancel_requested.is_set() for record in records)
         if running or queued:
+            severity = "busy"
             self.session_status.setText(f"●  {running} đang xử lý · {queued} đang chờ" +
                                         (f" · {cancelling} đang hủy" if cancelling else ""))
         elif records:
-            succeeded = sum(record.state == "succeeded" for record in records)
             failed = sum(record.state == "failed" for record in records)
             cancelled = sum(record.state == "cancelled" for record in records)
+            severity = "error" if failed else "warning" if cancelled else "success"
             self.session_status.setText(f"●  {failed} tác vụ lỗi" if failed else
                                         f"●  {cancelled} tác vụ đã hủy" if cancelled else "●  Sẵn sàng")
         else:
+            severity = "success"
             self.session_status.setText("●  Sẵn sàng")
+        if self.session_status.property("severity") != severity:
+            self.session_status.setProperty("severity", severity)
+            self.session_status.style().unpolish(self.session_status)
+            self.session_status.style().polish(self.session_status)
+            self.session_status.update()
         rows = [{"id": record.id, "title": record.title, "status": record.state,
                  "progress": record.progress, "clip": str(record.clip or "")} for record in records]
         self.task_table.set_records(list(reversed(rows)))
-        if self._close_pending and self.jobs.active_count == 0:
+        if self._close_phase == ClosePhase.CANCELLING and self.jobs.active_count == 0:
             QTimer.singleShot(0, self.close)
+
+    def _update_task_progress(self, identifier: str):
+        record = self.jobs.records.get(identifier)
+        if record:
+            self.task_table.model.update_record(identifier, {"progress": record.progress})
 
     def _cancel_selected_task(self):
         row = self.task_table.selected_record()
@@ -272,24 +299,49 @@ class MainWindow(QMainWindow):
             self.jobs.cancel(row["id"])
 
     def closeEvent(self, event):
-        if self._close_pending and self.jobs.active_count:
+        if self._close_phase == ClosePhase.AWAITING_SAVE:
             event.ignore()
             return
-        if not self.editor_workspace.confirm_unsaved():
-            self._close_pending = False
-            event.ignore()
+        if self._close_phase == ClosePhase.CANCELLING:
+            if self.jobs.active_count:
+                event.ignore()
+                return
+            self._close_phase = ClosePhase.READY
+        if self._close_phase == ClosePhase.READY:
+            if self.editor_workspace.project_payload() == self._close_snapshot:
+                self.settings.setValue("window_geometry", self.saveGeometry())
+                super().closeEvent(event)
+                return
+            self._reset_close()  # A completed worker added edits after the decision.
+        event.ignore()
+        self._close_phase = ClosePhase.AWAITING_SAVE
+        snapshot = self.editor_workspace.project_payload()
+        self.editor_workspace.confirm_unsaved(lambda: self._continue_close(snapshot), self._reset_close)
+
+    def _reset_close(self):
+        self._close_phase = ClosePhase.IDLE
+        self._close_snapshot = None
+        self.editor_workspace.setEnabled(True)
+
+    def _continue_close(self, snapshot: dict):
+        if self.editor_workspace.project_payload() != snapshot:
+            self._reset_close()
+            QTimer.singleShot(0, self.close)
             return
+        self._close_snapshot = snapshot
         if self.jobs.active_count:
             answer = QMessageBox.question(self, "Tác vụ đang hoạt động",
                 "Hủy các tác vụ và đóng sau khi xử lý dừng an toàn?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
-            if answer == QMessageBox.StandardButton.Yes:
-                self._close_pending = True
-                self.jobs.cancel_all()
-            event.ignore()
-            return
-        self.settings.setValue("window_geometry", self.saveGeometry())
-        super().closeEvent(event)
+            if answer != QMessageBox.StandardButton.Yes:
+                self._reset_close()
+                return
+            self._close_phase = ClosePhase.CANCELLING
+            self.editor_workspace.setEnabled(False)
+            self.jobs.cancel_all()
+        else:
+            self._close_phase = ClosePhase.READY
+            QTimer.singleShot(0, self.close)
 
     def _install_shortcuts(self):
         """Keyboard-first access to the primary working surfaces."""
@@ -318,10 +370,12 @@ class MainWindow(QMainWindow):
         except OSError:
             pass
 
-    def job(self, title, fn, on_done=None, on_error=None, *, resource="general",
-            on_progress=None, on_cancel=None, priority=0, clip=None):
+    def job(self, title: str, fn: Task[T], on_done: Callable[[T], object] | None = None,
+            on_error: Callable[[str], object] | None = None, *, resource: str = "general",
+            on_progress: Callable[[str], object] | None = None, on_cancel: Callable[[], object] | None = None,
+            on_partial: Callable[[T], object] | None = None, priority: int = 0, clip=None) -> TaskRecord:
         return self.jobs.submit(title, fn, on_done, on_error, resource=resource,
-                                on_progress=on_progress, on_cancel=on_cancel, priority=priority, clip=clip)
+                                on_progress=on_progress, on_cancel=on_cancel, on_partial=on_partial, priority=priority, clip=clip)
 
     def alert(self, error):
         self.log("Lỗi đầu vào: " + str(error))
@@ -701,6 +755,9 @@ class MainWindow(QMainWindow):
             panel.layout().addRow(label, widget)
         self.channel_settings = ChannelSettings()
         panel.layout().addRow("Kênh và cấu hình", self.channel_settings)
+        reload_settings = QPushButton("Nạp lại cấu hình kênh từ Postiz")
+        reload_settings.clicked.connect(lambda: self.publish_controller.on_channels(refresh_schema=True))
+        panel.layout().addRow(reload_settings)
         self.postiz_advanced = QGroupBox("Cấu hình JSON nâng cao")
         self.postiz_advanced.setCheckable(True)
         self.postiz_advanced.setChecked(False)
@@ -715,6 +772,16 @@ class MainWindow(QMainWindow):
         self.schedule_button.setObjectName("primaryAction")
         self.schedule_button.clicked.connect(self.on_schedule)
         panel.layout().addRow(self.schedule_button)
+        self.receipt_status = QComboBox()
+        for label, value in (("Tất cả lượt gửi", ""), ("Cần đối soát", "unresolved"),
+                ("Chưa xác định", "unknown"), ("Đang gửi", "sending"), ("API đã nhận", "accepted"),
+                ("Bị từ chối", "rejected"), ("Chưa tạo bài", "not_sent")):
+            self.receipt_status.addItem(label, value)
+        self.receipt_search = field("Mã submission hoặc phần đầu mã")
+        self.receipt_status.currentIndexChanged.connect(lambda: self.publish_controller.refresh_receipts(reset=True))
+        self.receipt_search.textChanged.connect(lambda: self.publish_controller.search_timer.start())
+        panel.layout().addRow("Lọc lượt gửi", self.receipt_status)
+        panel.layout().addRow("Tìm submission", self.receipt_search)
         self.publication_receipts = RecordTable((("id", "Submission"), ("status", "Trạng thái"),
                                                 ("provider_ids", "Post ID"), ("scheduled_at", "Lịch"),
                                                 ("updated_at", "Cập nhật"), ("error", "Chi tiết")))

@@ -6,10 +6,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from typing import Callable
+from collections import OrderedDict
+import copy
+import hashlib
+import threading
+import time
 
 from .tasks import check_cancelled
+from .postiz_contracts import ScheduleResult, ReceiptUncertain, parse_created_posts
 
 import httpx
+
+_SCHEMA_CACHE: OrderedDict[tuple[str, str, str], tuple[float, dict]] = OrderedDict()
+_SCHEMA_LOCK = threading.Lock()
+SCHEMA_TTL_SECONDS = 300
+
+
+def clear_schema_cache() -> None:
+    with _SCHEMA_LOCK:
+        _SCHEMA_CACHE.clear()
 
 
 def validate_postiz_url(base_url: str) -> str:
@@ -33,6 +48,7 @@ class PostizClient:
         if not api_key.strip():
             raise ValueError("Cần API key của Postiz.")
         self.base_url = validate_postiz_url(base_url)
+        self._account = hashlib.sha256(api_key.strip().encode()).hexdigest()
         self.client = httpx.Client(base_url=self.base_url, timeout=120,
                                    headers={"Authorization": api_key.strip()},
                                    follow_redirects=False, transport=transport)
@@ -55,12 +71,28 @@ class PostizClient:
                     return payload[key]
         raise ValueError("Postiz trả định dạng danh sách tích hợp không xác định.")
 
-    def integration_settings(self, identifier: str) -> dict:
+    def integration_settings(self, identifier: str, *, refresh: bool = False) -> dict:
         from urllib.parse import quote
+        check_cancelled()
+        key = (self.base_url, self._account, identifier)
+        with _SCHEMA_LOCK:
+            cached = _SCHEMA_CACHE.get(key)
+            if not refresh and cached and time.monotonic() - cached[0] < SCHEMA_TTL_SECONDS:
+                _SCHEMA_CACHE.move_to_end(key)
+                return copy.deepcopy(cached[1])
         response = self.client.get("/public/v1/integration-settings/" + quote(identifier, safe=""))
         response.raise_for_status()
+        check_cancelled()
         output = response.json().get("output", {})
-        return output.get("settings") if isinstance(output.get("settings"), dict) else {}
+        schema = output.get("settings")
+        if not isinstance(schema, dict):
+            raise ValueError("Postiz chưa trả schema settings hợp lệ cho kênh.")
+        with _SCHEMA_LOCK:
+            _SCHEMA_CACHE[key] = (time.monotonic(), copy.deepcopy(schema))
+            _SCHEMA_CACHE.move_to_end(key)
+            while len(_SCHEMA_CACHE) > 128:
+                _SCHEMA_CACHE.popitem(last=False)
+        return schema
 
     def posts(self, start: datetime, end: datetime) -> list[dict]:
         response = self.client.get("/public/v1/posts", params={
@@ -86,7 +118,7 @@ class PostizClient:
 
     def schedule(self, video_path: Path, scheduled: datetime, integrations: list[dict],
                  caption: str, *, on_uploaded: Callable[[dict], None] | None = None,
-                 verify_asset: Callable[[], None] | None = None) -> dict:
+                 verify_asset: Callable[[], None] | None = None) -> ScheduleResult:
         """A single user-approved batch request. Provider-specific settings remain explicit."""
         if not integrations:
             raise ValueError("Phải chọn ít nhất một kênh đích.")
@@ -127,12 +159,8 @@ class PostizClient:
         response.raise_for_status()
         try:
             body = response.json()
-            rows = body if isinstance(body, list) else body.get("posts", body.get("data", [body]))
-            rows = rows if isinstance(rows, list) else [rows]
-            identifiers = [str(row["id"]) for row in rows if isinstance(row, dict) and row.get("id")]
-            if not identifiers:
-                raise ValueError("Thiếu Postiz post ID trong receipt.")
-        except (ValueError, AttributeError, TypeError) as exc:
-            raise RuntimeError("Postiz đã nhận lượt gửi nhưng receipt chưa xác định. Cần đối soát.") from exc
+        except ValueError as exc:
+            raise ReceiptUncertain("Postiz đã nhận lượt gửi nhưng receipt không phải JSON. Cần đối soát.", []) from exc
+        receipt = parse_created_posts(body, seen)
         return {"response": body, "scheduled_at": when, "target_count": len(posts),
-                "provider_ids": identifiers, "media": media}
+                "provider_ids": [row["post_id"] for row in receipt], "provider_posts": receipt, "media": media}

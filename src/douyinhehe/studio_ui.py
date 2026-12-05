@@ -22,6 +22,11 @@ class MaskCanvas(QWidget):
         self._image = image
         self.update()
 
+    def clear_image(self):
+        self._image = QPixmap()
+        self._start = self._current = None
+        self.update()
+
     def set_regions(self, regions):
         self._regions = list(parse_regions(regions))
         self.update()
@@ -48,6 +53,8 @@ class MaskCanvas(QWidget):
         return MaskRegion(min(a.x(),b.x()), min(a.y(),b.y()),abs(a.x()-b.x()),abs(a.y()-b.y()))
 
     def mousePressEvent(self,event):
+        if self._image.isNull():
+            return
         if event.button()==Qt.MouseButton.RightButton:
             if self._regions:
                 self._regions.pop()

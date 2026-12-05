@@ -73,7 +73,7 @@ def test_probe_cache_invalidates_and_returns_independent_results(tmp_path, monke
         return SimpleNamespace(returncode=0, stdout=json.dumps({
             "streams": [{"codec_type": "video", "width": 320}]}))
 
-    monkeypatch.setattr(media.subprocess, "run", probe)
+    monkeypatch.setattr(media, "run_process", probe)
     first = media.probe_video(source, ffprobe="mock-ffprobe")
     first["streams"][0]["width"] = 999
     assert media.probe_video(source, ffprobe="mock-ffprobe")["streams"][0]["width"] == 320

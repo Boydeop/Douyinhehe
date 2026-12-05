@@ -9,13 +9,14 @@ import hashlib
 import re
 import tempfile
 from dataclasses import replace
+from concurrent.futures import CancelledError
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .view_contracts import DesktopView
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, QSignalBlocker, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame,
@@ -35,7 +36,8 @@ from .projects import load_project, save_project, state_to_dict
 from .assets import AssetRef
 from .core import user_data_dir
 from .editor_ops import (ClipEditState, clip_duration, safe_output_path, preview_preset,
-                         preset_from_editor_state, seconds_label)
+                         preset_from_editor_state, seconds_label, FrameContext, ExportResult, ExportFailure)
+from .tasks import Progress, TaskCancelled, check_cancelled
 from .logging_support import redact
 from .media import EditPreset, probe_video, render_video
 from .studio_engine import extract_preview_frame, suggest_chinese_regions
@@ -66,6 +68,7 @@ class EditorWorkspace(QWidget):
         self._dragging = False
         self._busy = False
         self._frame: Path | None = None
+        self._frame_context: FrameContext | None = None
         self._last_export: Path | None = None
         self._source_generation = 0
         self._frame_generation = 0
@@ -78,6 +81,12 @@ class EditorWorkspace(QWidget):
         self.setAcceptDrops(True)
         self._project_path: Path | None = None
         self._saved_project = self.project_payload()
+        self._saving_project = False
+        self.output_size_combo.currentIndexChanged.connect(self._geometry_changed)
+        self.fit.currentIndexChanged.connect(self._geometry_changed)
+        geometry_note = "Đổi khung hoặc kiểu căn ảnh sẽ xóa vùng che hiện tại. Nạp lại khung trước khi khoanh vùng."
+        self.output_size_combo.setToolTip(geometry_note)
+        self.fit.setToolTip(geometry_note)
 
     def _build(self):
         main = QVBoxLayout(self)
@@ -387,45 +396,81 @@ class EditorWorkspace(QWidget):
     def mark_saved(self):
         self._saved_project = self.project_payload()
 
-    def save_project(self) -> bool:
+    def save_project(self, *, on_saved: Callable[[], None] | None = None,
+                     on_aborted: Callable[[], None] | None = None) -> bool:
+        if self._saving_project:
+            if on_aborted:
+                on_aborted()
+            return False
         path = self._project_path
         if path is None:
             raw, _ = QFileDialog.getSaveFileName(self, "Lưu project", "", "Douyinhehe project (*.dhproject.json)")
             if not raw:
+                if on_aborted:
+                    on_aborted()
                 return False
             path = Path(raw)
             if not path.suffix:
                 path = path.with_suffix(".dhproject.json")
         try:
             payload = self.project_payload()
-            save_project(path, payload)
         except Exception as exc:
             self.owner.alert(exc)
+            if on_aborted:
+                on_aborted()
             return False
-        self._project_path = path
-        self._saved_project = payload
-        self.status_label.setText("Đã lưu project " + path.name)
+        self._saving_project = True
+        self.save_project_button.setEnabled(False)
+        self.open_project_button.setEnabled(False)
+
+        def finish():
+            self._saving_project = False
+            self.save_project_button.setEnabled(True)
+            self.open_project_button.setEnabled(True)
+
+        def done(_result: None):
+            finish()
+            self._project_path = path
+            self._saved_project = payload
+            self.status_label.setText("Đã lưu project " + path.name)
+            if on_saved:
+                QTimer.singleShot(0, on_saved)
+
+        def aborted():
+            finish()
+            if on_aborted:
+                on_aborted()
+
+        self.owner.job("Lưu project", lambda report: save_project(path, payload), done,
+                       lambda error: aborted(), on_cancel=aborted)
         return True
 
-    def confirm_unsaved(self) -> bool:
+    def confirm_unsaved(self, on_accept: Callable[[], None], on_cancel: Callable[[], None] | None = None) -> None:
         if not self.is_dirty:
-            return True
+            on_accept()
+            return
         answer = QMessageBox.question(self, "Project chưa lưu", "Lưu các chỉnh sửa trước khi tiếp tục?",
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel)
         if answer == QMessageBox.StandardButton.Save:
-            return self.save_project()
-        return answer == QMessageBox.StandardButton.Discard
+            self.save_project(on_saved=on_accept, on_aborted=on_cancel)
+        elif answer == QMessageBox.StandardButton.Discard:
+            on_accept()
+        elif on_cancel:
+            on_cancel()
 
     def open_project(self):
+        if self._saving_project:
+            return
         raw, _ = QFileDialog.getOpenFileName(self, "Mở project", "", "Douyinhehe project (*.dhproject.json *.json)")
         if not raw:
             return
         path = Path(raw)
 
         def done(project):
-            if not self.confirm_unsaved():
-                return
+            self.confirm_unsaved(lambda: apply_project(project))
+
+        def apply_project(project):
             self.clear_clips()
             self._clip_states = dict(project["clips"])
             self.import_files([source for source, state in project["clips"]])
@@ -515,6 +560,8 @@ class EditorWorkspace(QWidget):
         )
 
     def _restore_edit_state(self, saved: ClipEditState) -> None:
+        size_blocker = QSignalBlocker(self.output_size_combo)
+        fit_blocker = QSignalBlocker(self.fit)
         index = next((index for index in range(self.output_size_combo.count())
                       if tuple(self.output_size_combo.itemData(index)) == saved.output_size), -1)
         if index < 0:
@@ -528,12 +575,15 @@ class EditorWorkspace(QWidget):
         for name in ("cta", "source_url", "subtitle", "voice"):
             getattr(self, name).setText(getattr(saved, name))
         self.canvas.set_regions(saved.masks)
+        del size_blocker, fit_blocker
 
     def select_clip(self, item, _previous=None):
         if self.source is not None and self.source in self.sources:
             self._clip_states[self.source] = self._capture_edit_state()
         self._source_generation += 1
         self._frame_generation += 1
+        self._frame_context = None
+        self.canvas.clear_image()
         if item is None:
             self.source = None
             self._frame = None
@@ -605,6 +655,8 @@ class EditorWorkspace(QWidget):
         self._source_generation += 1
         self._frame_generation += 1
         self._frame = None
+        self._frame_context = None
+        self.canvas.clear_image()
         self.clip_list.clear()
         self.canvas.clear_regions()
         self.clip_details.setText("Chưa chọn video.")
@@ -711,6 +763,24 @@ class EditorWorkspace(QWidget):
             raise PermissionError("Hãy xác nhận bạn có quyền chỉnh sửa và sử dụng các video.")
         return self._preset()
 
+    def _geometry_changed(self):
+        self._frame_generation += 1
+        self._frame = None
+        self._frame_context = None
+        had_regions = bool(self.canvas.regions())
+        self.canvas.clear_regions()
+        self.canvas.clear_image()
+        self.preview_stack.setCurrentIndex(0)
+        self.status_label.setText("Đã đổi khung/căn ảnh. " +
+            ("Đã xóa vùng che cũ; " if had_regions else "") + "nhấn Vùng che để nạp khung mới.")
+
+    def _matches_frame(self, context: FrameContext) -> bool:
+        return (self._frame_context == context and self.source == context.clip
+                and self._source_generation == context.source_generation
+                and self._frame_generation == context.generation
+                and tuple(self.output_size_combo.currentData()) == context.output_size
+                and self.fit.currentData() == context.fit)
+
     def show_mask_frame(self):
         if not self.source:
             return self._error("Hãy chọn một file video trước.")
@@ -719,11 +789,13 @@ class EditorWorkspace(QWidget):
             self.play_button.setText("▶ Phát")
         path = self.source
         self._frame_generation += 1
-        generation = self._frame_generation
-        source_generation = self._source_generation
         position = self.current_seconds()
         fit = self.fit.currentData()
         w, h = self.output_size_combo.currentData()
+        context = FrameContext(path, position, (w, h), fit, self._frame_generation, self._source_generation)
+        self._frame_context = context
+        self._frame = None
+        self.canvas.clear_image()
         if w > h:
             width, height = 640, 360
         elif w == h:
@@ -731,10 +803,9 @@ class EditorWorkspace(QWidget):
         else:
             width, height = 360, 640
         digest = hashlib.sha256(str(path).encode("utf-8")).hexdigest()[:16]
-        temp = user_data_dir() / "previews" / f"{digest}-{round(position * 10)}-{fit}.png"
+        temp = user_data_dir() / "previews" / f"{digest}-{round(position * 10)}-{w}x{h}-{fit}-{context.generation}.png"
         def ready(frame):
-            if (self.source != path or generation != self._frame_generation or
-                    source_generation != self._source_generation):
+            if not self._matches_frame(context):
                 return
             self._frame = Path(frame)
             self.canvas.set_image(frame)
@@ -752,9 +823,12 @@ class EditorWorkspace(QWidget):
         if not self._frame:
             return self._error("Nhấn “Khoanh vùng che” để nạp một khung hình trước.")
         frame = self._frame
+        context = self._frame_context
+        if context is None or not self._matches_frame(context):
+            return self._error("Khung đã cũ. Nạp lại khung trước khi nhận diện.")
         def done(result):
             regions, message = result
-            if self._frame != frame:
+            if self._frame != frame or not self._matches_frame(context):
                 return
             old = self.canvas.regions()
             self.canvas.set_regions((old + regions)[:12])
@@ -872,20 +946,25 @@ class EditorWorkspace(QWidget):
             return self._error(str(exc))
         self._busy_state(True, f"Đang chờ xuất {len(jobs)} clip…")
 
-        def task(progress):
-            outputs, failures = [], []
+        def task(progress: Progress) -> ExportResult:
+            outputs: list[Path] = []
+            failures: list[ExportFailure] = []
             for i, (source, target, preset) in enumerate(jobs, 1):
-                progress(f"[{i}/{len(jobs)}] Render video: {source.name}")
                 try:
+                    check_cancelled()
+                    progress(f"[{i}/{len(jobs)}] Render video: {source.name}")
                     outputs.append(render_video(source, target, preset, progress))
+                    check_cancelled()
+                except CancelledError:
+                    raise TaskCancelled(ExportResult(tuple(outputs), tuple(failures))) from None
                 except Exception as exc:
-                    failures.append(f"{source.name}: {redact(str(exc))[:350]}")
+                    failures.append(ExportFailure(source, redact(str(exc))[:350]))
             if not outputs:
-                raise RuntimeError("Không xuất được MP4 nào.\\n" + "\\n".join(failures[:4]))
-            return outputs, failures
+                raise RuntimeError("Không xuất được MP4 nào.\n" + "\n".join(item.error for item in failures[:4]))
+            return ExportResult(tuple(outputs), tuple(failures))
 
-        def done(result):
-            outputs, failures = result
+        def done(result: ExportResult):
+            outputs, failures = result.outputs, result.failures
             self._last_export = outputs[0]
             self.open_output_button.setEnabled(True)
             self._busy_state(
@@ -894,17 +973,25 @@ class EditorWorkspace(QWidget):
                 (f" · {len(failures)} clip lỗi" if failures else ""),
             )
             if failures:
-                QMessageBox.warning(self, "Một số clip lỗi", "\\n".join(failures[:8]))
+                QMessageBox.warning(self, "Một số clip lỗi", "\n".join(f"{item.source.name}: {item.error}" for item in failures[:8]))
             else:
                 QMessageBox.information(
                     self, "Đã xuất video thật",
                     f"Đã xuất {len(outputs)} MP4 và kiểm tra bằng FFprobe.\\n"
                     f"File đầu tiên: {outputs[0]}",
                 )
+
+        def partial(result: ExportResult):
+            if result.outputs:
+                self._last_export = result.outputs[0]
+                self.open_output_button.setEnabled(True)
+            self._busy_state(False, f"Đã hủy xuất. Đã giữ {len(result.outputs)} MP4 hoàn tất; "
+                                   f"{len(result.failures)} clip lỗi trước khi hủy.")
         self.owner.job(
             "Xuất MP4 bằng FFmpeg", task, done,
             lambda error: self._busy_state(False, "Render thất bại: " + error[:240]), resource="render",
             on_cancel=lambda: self._busy_state(False, "Đã hủy xuất video."), on_progress=self._render_progress,
+            on_partial=partial,
         )
 
     def open_output(self):
