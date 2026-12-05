@@ -48,7 +48,10 @@ def run_process(command: list[str], *, timeout: float, on_output: Callable[[str]
                                capture_output=True, timeout=10, check=False)
             else:
                 try:
-                    os.killpg(process.pid, signal.SIGTERM)
+                    if hasattr(os, "killpg"):
+                        os.killpg(process.pid, signal.SIGTERM)
+                    else:
+                        process.terminate()
                 except ProcessLookupError:
                     pass
             try:
