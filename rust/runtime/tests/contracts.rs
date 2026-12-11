@@ -1,7 +1,8 @@
+#[cfg(unix)]
+use douyin_runtime::{CancelToken, ProcessSpec, run_process};
 use douyin_runtime::{
-    CancelToken, JobEvent, JobState, LatestRequest, ProcessSpec, Resource, Runtime, RuntimeError,
+    JobEvent, JobState, LatestRequest, Resource, Runtime, RuntimeError,
     logging::{EventLog, redact},
-    run_process,
 };
 use std::{
     thread,
