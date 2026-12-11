@@ -38,7 +38,7 @@ function Copy-Tree([string]$From, [string]$To) {
 }
 function Copy-Licenses([string]$From, [string]$To) {
     $base = [IO.Path]::GetFullPath($From)
-    Get-ChildItem -LiteralPath $base -Recurse -File | Where-Object { $_.Name -match '(LICENSE|LICENCE|COPYING|NOTICE|THIRD.?PARTY|EULA|(^|[_-])OFL([_.-]|$))' } | ForEach-Object {
+    Get-ChildItem -LiteralPath $base -Recurse -File | Where-Object { $_.Name -match '(LICENSE|LICENCE|COPYING|NOTICE|THIRD.?PARTY|EULA|(^|[_-])OFL([_.-]|$)|^(FTL|GPLv2)\.TXT$)' } | ForEach-Object {
         $relative = [IO.Path]::GetRelativePath($base, $_.FullName)
         $destination = Join-Path $To $relative
         New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName($destination)) | Out-Null
@@ -76,7 +76,21 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect actual OpenCV compile commands.' }
     $opencvCommands | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_COMPILE_COMMANDS.txt')
     $compileCommands = @($opencvCommands | Where-Object { $_ -match '(?i)\bcl\.exe\b' -and $_ -match '\s[/-]c\s' })
-    if ($compileCommands.Count -eq 0 -or @($compileCommands | Where-Object { $_ -notmatch '\s[/-]MT(?:\s|$)' -or $_ -match '\s[/-]MDd?(?:\s|$)' }).Count -ne 0) { throw 'OpenCV compile commands do not consistently use release /MT.' }
+    $badCompileCommands = @($compileCommands | Where-Object { $_ -notmatch '\s[/-]MT(?:\s|$)' -or $_ -match '\s[/-]MDd?(?:\s|$)' })
+    if ($compileCommands.Count -eq 0 -or $badCompileCommands.Count -ne 0) {
+        $sampleCommands = if ($compileCommands.Count -eq 0) { @($opencvCommands | Select-Object -First 6) } else { @($badCompileCommands | Select-Object -First 6) }
+        $samples = @($sampleCommands | ForEach-Object {
+            [ordered]@{prefix=$_.Substring(0,[Math]::Min($_.Length,1000));runtime_tokens=@([regex]::Matches($_,'(?i)(?:^|\s)[/-]M[DT]d?(?=\s|$)') | ForEach-Object { $_.Value.Trim() });characters=$_.Length}
+        })
+        $cacheLines = @(Get-Content (Join-Path $opencvBuild 'CMakeCache.txt') | Where-Object { $_ -match '^(CMAKE_(C|CXX)_COMPILER|CMAKE_(C|CXX)_FLAGS|CMAKE_MSVC_RUNTIME_LIBRARY|BUILD_WITH_STATIC_CRT|BUILD_SHARED_LIBS):' } | Select-Object -First 20)
+        $diagnostic = [ordered]@{ninja_commands=$opencvCommands.Count;selected_compile_commands=$compileCommands.Count;bad_compile_commands=$badCompileCommands.Count;samples=$samples;effective_cache=$cacheLines}
+        $diagnostic | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_CRT_FAILURE.json')
+        $message = $diagnostic | ConvertTo-Json -Depth 6 -Compress
+        if ($message.Length -gt 12000) { $message = $message.Substring(0,12000) }
+        $message = $message.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+        Write-Host "::error title=OpenCV CRT command diagnostic::$message"
+        throw 'OpenCV compile commands do not consistently use release /MT.'
+    }
     @{opencv_msvc_compile_commands=$compileCommands.Count;all_release_static_crt=$true} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_CRT_VERIFIED.json')
     Invoke-Native cmake @('--build',$opencvBuild,'--parallel','2')
     Invoke-Native cmake @('--install',$opencvBuild)
@@ -215,6 +229,9 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     & cargo vendor --locked --manifest-path rust/app/Cargo.toml $vendor | Set-Content -Encoding utf8 (Join-Path $Evidence 'cargo-vendor-config.txt')
     if ($LASTEXITCODE -ne 0) { throw 'Locked dependency source inventory failed.' }
     Copy-Licenses $vendor (Join-Path $Bundle 'licenses/cargo')
+    $ftl = @(Get-ChildItem (Join-Path $Bundle 'licenses/cargo') -Recurse -Filter FTL.TXT -File)
+    if ($ftl.Count -eq 0) { throw 'FreeType full FTL terms were not preserved from locked dependency sources.' }
+    'This software uses FreeType under the FreeType Project License. Portions of this software are copyright The FreeType Project (www.freetype.org). All rights reserved. See the preserved freetype-sys/freetype2/docs/FTL.TXT, LICENSE.TXT and accompanying copyright notices.' | Set-Content -Encoding utf8 (Join-Path $Bundle 'licenses/FREETYPE-ATTRIBUTION.txt')
     Copy-Item rust/app/Cargo.lock (Join-Path $Bundle 'licenses/APP-CARGO.lock')
     Copy-Item rust/f2-worker/Cargo.lock (Join-Path $Bundle 'licenses/F2-WORKER-CARGO.lock')
     Copy-Item LICENSE (Join-Path $Bundle 'licenses/APPLICATION-LICENSE.txt')

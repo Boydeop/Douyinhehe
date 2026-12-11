@@ -8,6 +8,77 @@ use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant};
 
+// Hold native Windows process handles before teardown, so PID reuse cannot
+// produce a false cleanup verdict. Linux verifies disappearance from /proc.
+struct ChildWitness {
+    ids: Vec<u32>,
+    #[cfg(target_os = "windows")]
+    handles: Vec<windows_sys::Win32::Foundation::HANDLE>,
+}
+impl ChildWitness {
+    fn capture(ids: Vec<u32>) -> Result<Self> {
+        anyhow::ensure!(!ids.is_empty(), "no decoder processes to observe");
+        let witness = Self {
+            ids,
+            #[cfg(target_os = "windows")]
+            handles: Vec::new(),
+        };
+        #[cfg(target_os = "windows")]
+        let mut witness = witness;
+        #[cfg(target_os = "windows")]
+        for id in &witness.ids {
+            // SAFETY: requesting SYNCHRONIZE for an existing owned child PID;
+            // successful handles remain owned by this witness until Drop.
+            let handle = unsafe {
+                windows_sys::Win32::System::Threading::OpenProcess(
+                    windows_sys::Win32::System::Threading::PROCESS_SYNCHRONIZE,
+                    0,
+                    *id,
+                )
+            };
+            anyhow::ensure!(
+                !handle.is_null(),
+                "OpenProcess({id}): {}",
+                std::io::Error::last_os_error()
+            );
+            witness.handles.push(handle);
+        }
+        Ok(witness)
+    }
+    fn assert_reaped(&self) -> Result<()> {
+        anyhow::ensure!(!self.ids.is_empty(), "missing child witnesses");
+        #[cfg(target_os = "linux")]
+        for id in &self.ids {
+            anyhow::ensure!(
+                !Path::new(&format!("/proc/{id}")).exists(),
+                "decoder {id} was not reaped"
+            );
+        }
+        #[cfg(target_os = "windows")]
+        for (id, handle) in self.ids.iter().zip(&self.handles) {
+            // SAFETY: the witness retains a valid SYNCHRONIZE process handle.
+            let state =
+                unsafe { windows_sys::Win32::System::Threading::WaitForSingleObject(*handle, 0) };
+            anyhow::ensure!(
+                state == windows_sys::Win32::Foundation::WAIT_OBJECT_0,
+                "decoder {id} is not terminated (wait result {state})"
+            );
+        }
+        Ok(())
+    }
+}
+#[cfg(target_os = "windows")]
+impl Drop for ChildWitness {
+    fn drop(&mut self) {
+        for handle in &self.handles {
+            // SAFETY: these handles were opened by capture and closed once.
+            unsafe {
+                windows_sys::Win32::Foundation::CloseHandle(*handle);
+            }
+        }
+    }
+}
+
 fn fixture(path: &Path, audio_duration: f64, video_duration: f64, frequency: usize) -> Result<()> {
     let status = Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i"])
@@ -122,6 +193,7 @@ fn real_ffmpeg_moving_video_audio_pause_seek_switch_and_cancel() -> Result<()> {
         p.position > 0.6 && p.frame.is_some()
     })?;
     let old_ids = player.child_ids();
+    let witness = ChildWitness::capture(old_ids.clone())?;
     let start = Instant::now();
     player.open(&second)?;
     assert!(start.elapsed() < Duration::from_secs(2));
@@ -129,28 +201,16 @@ fn real_ffmpeg_moving_video_audio_pause_seek_switch_and_cancel() -> Result<()> {
     assert!(!player.playing);
     assert_eq!(player.info.as_ref().expect("second source").path, second);
     assert!(player.child_ids().iter().all(|id| !old_ids.contains(id)));
-    #[cfg(target_os = "linux")]
-    for id in old_ids {
-        assert!(
-            !Path::new(&format!("/proc/{id}")).exists(),
-            "old decoder was reaped"
-        );
-    }
+    witness.assert_reaped()?;
     player.set_playing(true);
     until(&mut player, Duration::from_secs(3), |p| p.position > 0.15)?;
-    let old_ids = player.child_ids();
+    let witness = ChildWitness::capture(player.child_ids())?;
     let start = Instant::now();
     player.close();
     assert!(start.elapsed() < Duration::from_secs(2));
     assert!(player.child_ids().is_empty());
     assert!(player.info.is_none() && player.frame.is_none());
-    #[cfg(target_os = "linux")]
-    for id in old_ids {
-        assert!(
-            !Path::new(&format!("/proc/{id}")).exists(),
-            "closed decoder was reaped"
-        );
-    }
+    witness.assert_reaped()?;
     Ok(())
 }
 

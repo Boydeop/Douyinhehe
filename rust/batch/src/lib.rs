@@ -413,8 +413,12 @@ pub fn read_manifest(path: &Path, limit: usize) -> Result<Vec<BatchItem>> {
             })
             .collect::<Result<Vec<_>>>()?
     } else {
-        let value: Value = serde_json::from_str(source).map_err(|error| DataError::value(error.to_string()))?;
-        value.as_array().cloned().ok_or_else(|| DataError::value(format!("Cần 1 đến {limit} dòng dữ liệu.")))?
+        let value: Value =
+            serde_json::from_str(source).map_err(|error| DataError::value(error.to_string()))?;
+        value
+            .as_array()
+            .cloned()
+            .ok_or_else(|| DataError::value(format!("Cần 1 đến {limit} dòng dữ liệu.")))?
     };
     if rows.is_empty() || rows.len() > limit {
         return Err(DataError::value(format!("Cần 1 đến {limit} dòng dữ liệu.")).into());
