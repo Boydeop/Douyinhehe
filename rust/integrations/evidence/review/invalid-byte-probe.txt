@@ -1,0 +1,1 @@
+invalid+splitUTF8 callback OK; raw stdout and newlines retained

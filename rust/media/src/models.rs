@@ -143,26 +143,27 @@ pub use ocr::NativeOCR;
 mod asr;
 #[cfg(feature = "native-asr")]
 pub use asr::{
-    ASRSettings, default_model_cache, model_repository, resolve_model, transcribe_to_srt, vad_for_file, SpeechChunk,
+    ASRSettings, SpeechChunk, default_model_cache, model_repository, resolve_model, resolve_model_revision,
+    transcribe_to_srt, vad_for_file,
 };
 
 /// One shared ONNX Runtime environment for both OCR and ASR in the desktop process.
 #[cfg(any(feature = "native-ocr", feature = "native-asr"))]
 pub fn onnx_environment(runtime: Option<&Path>) -> Result<ort::environment::Environment> {
-    static ENV: std::sync::OnceLock<
-        std::sync::Mutex<Option<(Option<PathBuf>, ort::environment::Environment)>>,
-    > = std::sync::OnceLock::new();
+    type LoadedEnvironment = Option<(Option<PathBuf>, ort::environment::Environment)>;
+    static ENV: std::sync::OnceLock<std::sync::Mutex<LoadedEnvironment>> =
+        std::sync::OnceLock::new();
     let mut state = ENV
         .get_or_init(|| std::sync::Mutex::new(None))
         .lock()
         .map_err(|_| MediaError::runtime("ONNX Runtime environment lock poisoned"))?;
     if let Some((path, environment)) = state.as_ref() {
-        if let (Some(requested), Some(loaded)) = (runtime, path.as_deref()) {
-            if requested != loaded {
-                return Err(MediaError::runtime(
-                    "ONNX Runtime đã khởi tạo bằng thư viện khác; khởi động lại ứng dụng để đổi runtime.",
-                ));
-            }
+        if let (Some(requested), Some(loaded)) = (runtime, path.as_deref())
+            && requested != loaded
+        {
+            return Err(MediaError::runtime(
+                "ONNX Runtime đã khởi tạo bằng thư viện khác; khởi động lại ứng dụng để đổi runtime.",
+            ));
         }
         return Ok(environment.clone());
     }
@@ -189,9 +190,8 @@ pub fn detect_chinese_regions(
     frame: &Path,
     min_confidence: f64,
 ) -> Result<Vec<MaskRegion>> {
-    static CACHE: std::sync::OnceLock<
-        std::sync::Mutex<Option<(String, std::sync::Arc<NativeOCR>)>>,
-    > = std::sync::OnceLock::new();
+    type CachedOCR = Option<(String, std::sync::Arc<NativeOCR>)>;
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<CachedOCR>> = std::sync::OnceLock::new();
     let key = format!("{}:{}", serde_json::to_string(models)?, ctx.threads);
     let mut cached = CACHE
         .get_or_init(|| std::sync::Mutex::new(None))
@@ -249,4 +249,162 @@ pub fn offline_ocr_smoke_test(ctx: &MediaContext, models: &OCRModels) -> Result<
     Ok(
         serde_json::json!({"models":3,"recognized_lines":recognized.len(),"status":"offline-inference-ok"}),
     )
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct OCRStatus {
+    pub ready: bool,
+    pub models: usize,
+    pub message: String,
+}
+
+/// Locate the native model bundle; an explicit configured directory is never silently replaced.
+pub fn discover_ocr_models(configured: Option<&Path>) -> OCRModels {
+    let app = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_owned));
+    let home = douyin_storage::user_data_dir();
+    let mut candidates = Vec::new();
+    if let Some(path) = configured {
+        candidates.push(path.to_owned());
+    } else {
+        if let Some(app) = &app {
+            candidates.extend([
+                app.join("models"),
+                app.join("models/ocr"),
+                app.join("assets/models/ocr"),
+                app.join("assets/ocr"),
+            ]);
+        }
+        candidates.extend([home.join("models"), home.join("models/ocr")]);
+    }
+    let folder = candidates
+        .iter()
+        .find(|p| p.join("PP-OCRv6_det_small.onnx").is_file())
+        .cloned()
+        .or_else(|| candidates.into_iter().next())
+        .unwrap_or_else(|| home.join("models"));
+    let mut models = OCRModels::in_folder(&folder);
+    models.runtime = discover_onnx_runtime();
+    models
+}
+
+pub fn discover_onnx_runtime() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("ORT_DYLIB_PATH")
+        .map(PathBuf::from)
+        .filter(|p| p.is_file())
+    {
+        return Some(path);
+    }
+    let app = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_owned));
+    let mut roots = Vec::new();
+    if let Some(app) = app {
+        roots.extend([app.join("bin"), app.join("lib"), app]);
+    }
+    roots.push(douyin_storage::user_data_dir().join("tools"));
+    let name = if cfg!(windows) {
+        "onnxruntime.dll"
+    } else if cfg!(target_os = "macos") {
+        "libonnxruntime.dylib"
+    } else {
+        "libonnxruntime.so"
+    };
+    for root in roots {
+        let file = root.join(name);
+        if file.is_file() {
+            return Some(file);
+        }
+        if !cfg!(windows)
+            && let Ok(files) = std::fs::read_dir(&root)
+        {
+            let mut versions = files
+                .flatten()
+                .map(|entry| entry.path())
+                .filter(|p| {
+                    p.is_file()
+                        && p.file_name()
+                            .is_some_and(|n| n.to_string_lossy().starts_with("libonnxruntime.so."))
+                })
+                .collect::<Vec<_>>();
+            versions.sort();
+            if let Some(path) = versions.pop() {
+                return Some(path);
+            }
+        }
+    }
+    None
+}
+
+/// Cheap asset presence check, separate from the real offline inference smoke test.
+pub fn check_ocr_assets(models: &OCRModels) -> OCRStatus {
+    let runtime = models
+        .runtime
+        .as_ref()
+        .filter(|p| p.is_file())
+        .cloned()
+        .or_else(discover_onnx_runtime);
+    if !cfg!(feature = "native-ocr") || runtime.is_none() {
+        return OCRStatus {
+            ready: false,
+            models: 0,
+            message: "Thiếu RapidOCR/ONNX Runtime. Hãy dùng bản EXE đóng kèm OCR.".into(),
+        };
+    }
+    let count = [&models.detector, &models.classifier, &models.recognizer]
+        .into_iter()
+        .filter(|p| p.is_file())
+        .count();
+    if count < 3 {
+        return OCRStatus {
+            ready: false,
+            models: count,
+            message: "Thiếu model OCR offline (detection/classification/recognition).".into(),
+        };
+    }
+    OCRStatus {
+        ready: true,
+        models: count,
+        message: format!("OCR offline sẵn sàng: {count} model ONNX đóng kèm."),
+    }
+}
+
+/// Locate the bundled Silero v6 asset independently of the OCR model folder.
+pub fn discover_vad_model(configured: Option<&Path>) -> Result<PathBuf> {
+    if let Some(path) = configured {
+        return if path.is_file() {
+            Ok(path.to_owned())
+        } else {
+            Err(MediaError::missing(path))
+        };
+    }
+    let mut roots = Vec::new();
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(app) = exe.parent()
+    {
+        roots.extend([
+            app.join("models/asr"),
+            app.join("models"),
+            app.join("assets/models/asr"),
+            app.join("assets/models"),
+            app.join("assets/asr"),
+        ]);
+    }
+    let home = douyin_storage::user_data_dir();
+    roots.extend([
+        home.join("models/asr"),
+        home.join("models"),
+        home.join("tools"),
+    ]);
+    for root in roots {
+        let path = root.join("silero_vad_v6.onnx");
+        if path.is_file() {
+            return Ok(path);
+        }
+    }
+    Err(MediaError::new(
+        "FileNotFoundError",
+        "Thiếu model Silero VAD v6 đóng kèm; cần silero_vad_v6.onnx trong models/asr hoặc chọn đường dẫn model VAD.",
+    ))
 }

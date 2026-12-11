@@ -2,10 +2,8 @@
 use crate::Result;
 use std::{fs, path::Path};
 pub fn trim_srt(source: &Path, target: &Path, start: f64, end: Option<f64>) -> Result<bool> {
-    let raw = fs::read_to_string(source)?;
-    let raw = raw.strip_prefix('\u{feff}').unwrap_or(&raw);
-    let captions = douyin_domain::subtitles::parse_srt(raw)
-        .map_err(|e| crate::MediaError::new(&e.kind, e.message))?;
+    let captions = douyin_domain::subtitles::read_srt(source)
+        .map_err(|e| crate::MediaError::new(&e.kind,e.message))?;
     let clipped = douyin_domain::subtitles::trim_captions(&captions, start, end)
         .map_err(|e| crate::MediaError::new(&e.kind, e.message))?;
     if let Some(parent) = target.parent() {

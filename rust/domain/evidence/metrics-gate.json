@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-11T02:51:32Z",
+  "port": "0e0c7f8cd9344086",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 331,
+    "total": 331
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "23 lines of Rust for 7 lines of Python (3.3x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_domain` (../domain) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 3 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built rust/affiliate-metrics-rs/python/affiliate_metrics_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "331 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 331 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 3 of the original's 3 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports metrics"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "331/331 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "nothing new to try (0.1s): every input it generated is already in the recording, so only the recorded cases were checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}

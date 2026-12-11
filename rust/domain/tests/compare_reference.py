@@ -34,6 +34,10 @@ def cases():
     rng=random.Random(20261210)
     yield {'action':'metrics','value':{'views':1000,'clicks':10,'orders':1,'commission':2.675}}
     yield report([])
+    for prefix in ['\n','\r','\r\n','\ufeff\n']:
+        case=report([['A','v','p',1,1,0,0]])
+        case['value']['text']=prefix+case['value']['text']
+        yield case
     for commission in ['0','-0','-0.00','0.005','2.675','1e-99999999','1e99999999','NaN','sNaN','NaNbad','sNaNbad','+-NaN','NaN123','sNaN123','Infinity','-Infinity','1_0.2_3','１.２３','bad','', '1000000000000000000.00000000001','0.0049999999999999999999999999999999','0.0050000000000000000000000000000001']:
         yield report([['Việt 中文','video','youtube',1000,10,1,commission]])
     yield report([['A','v','p',1,1,0,'1'],['A','v','p',1,1,0,'1']],limit=1)

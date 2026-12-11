@@ -353,9 +353,17 @@ pub fn parse_report_with_cancel<F: FnMut() -> Result<()>>(
     if value.len() > 10_000_000 {
         return Err(DomainError::value("Chọn CSV báo cáo hợp lệ, tối đa 10 MB."));
     }
+    let value = value.strip_prefix('\u{feff}').unwrap_or(value);
+    // Rust csv skips blank records; Python DictReader takes the first record as
+    // its header, even when empty. Preserve rejection instead of repairing it.
+    if value.starts_with(['\r', '\n']) {
+        return Err(DomainError::value(
+            "CSV thiếu một trong các cột: campaign, clicks, commission, orders, platform, video_id, views",
+        ));
+    }
     let mut reader = csv::ReaderBuilder::new()
         .flexible(true)
-        .from_reader(value.strip_prefix('\u{feff}').unwrap_or(value).as_bytes());
+        .from_reader(value.as_bytes());
     let headers = reader
         .headers()
         .map_err(|error| DomainError::new("_csv.Error", error.to_string()))?
@@ -619,6 +627,33 @@ mod tests {
                 .err()
                 .map(|error| error.message),
             Some("CSV có quá nhiều dòng.".into())
+        );
+    }
+
+    #[test]
+    fn rejects_a_blank_first_header_record_like_dictreader() {
+        for prefix in ["\n", "\r", "\r\n", "\u{feff}\n"] {
+            let value = prefix.to_owned() + HEADER + "A,v,p,1,1,0,0\n";
+            assert_eq!(parse_report(&value,100).err().map(|error|error.message),Some("CSV thiếu một trong các cột: campaign, clicks, commission, orders, platform, video_id, views".into()));
+        }
+    }
+
+    #[test]
+    fn cancellation_is_checked_before_validating_the_next_row() {
+        let value = HEADER.to_owned() + "A,v,p,1,1,0,0\nB,v,p,1,1,0,invalid\n";
+        let mut calls = 0;
+        let result = parse_report_with_cancel(&value, 100, || {
+            calls += 1;
+            if calls == 2 {
+                Err(DomainError::new("TaskCancelled", "Đã hủy"))
+            } else {
+                Ok(())
+            }
+        });
+        assert_eq!(calls, 2);
+        assert_eq!(
+            result.err().map(|error| error.kind),
+            Some("TaskCancelled".into())
         );
     }
     #[test]

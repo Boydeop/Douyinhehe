@@ -8,6 +8,7 @@ publish = false
 anyhow = "1"
 crossbeam-channel = "0.5"
 csv = "1"
+douyin_domain = { path = "../domain" }
 douyin_runtime = { path = "../runtime" }
 douyin_storage = { path = "../storage" }
 douyin_media = { path = "../media" }

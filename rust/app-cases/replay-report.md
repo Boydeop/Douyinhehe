@@ -1,9 +1,9 @@
 # App replay
 
-Build: `/workspace/Douyinhehe/rust/app/target/debug/douyinhehepro`
+Build: `/workspace/scratch/rust-target/debug/douyinhehepro`
 
 Passed: 4/4
 
-Fallback rate: 100.0% (4/4 cases answered by the original)
+Fallback rate: 0.0% (0/4 cases answered by the original)
 
 Every case matches.

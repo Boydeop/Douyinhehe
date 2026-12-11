@@ -46,12 +46,13 @@ pub fn find_binary(name: &str) -> Result<PathBuf> {
         name.to_owned()
     };
     if let Ok(exe) = std::env::current_exe()
-        && let Some(parent) = exe.parent() {
-            let p = parent.join("bin").join(&filename);
-            if p.is_file() {
-                return Ok(p);
-            }
+        && let Some(parent) = exe.parent()
+    {
+        let p = parent.join("bin").join(&filename);
+        if p.is_file() {
+            return Ok(p);
         }
+    }
     if let Some(paths) = std::env::var_os("PATH") {
         for root in std::env::split_paths(&paths) {
             let p = root.join(&filename);
@@ -144,9 +145,10 @@ impl EditPreset {
     }
     fn number(&self, key: &str, value: f64) -> String {
         if let Some(original) = self.number_spellings.get(key)
-            && original.parse::<f64>().ok() == Some(value) {
-                return original.clone();
-            }
+            && original.parse::<f64>().ok() == Some(value)
+        {
+            return original.clone();
+        }
         py_float(value)
     }
     pub fn validate(&self) -> Result<()> {
@@ -173,9 +175,10 @@ impl EditPreset {
             return Err(MediaError::value("CTA/tên tác giả quá dài."));
         }
         if let Some((w, h)) = self.overlay_size
-            && (w.min(h) < 256 || u64::from(w) * u64::from(h) > 3840 * 2160) {
-                return Err(MediaError::value("Canvas overlay không hợp lệ."));
-            }
+            && (w.min(h) < 256 || u64::from(w) * u64::from(h) > 3840 * 2160)
+        {
+            return Err(MediaError::value("Canvas overlay không hợp lệ."));
+        }
         if !matches!(self.encoder_preset.as_str(), "medium" | "veryfast") {
             return Err(MediaError::value("Encoder preset không hợp lệ."));
         }
@@ -186,17 +189,19 @@ impl EditPreset {
             ));
         }
         if let Some(end) = self.trim_end
-            && (!end.is_finite() || end <= self.trim_start || end > 36000.0) {
-                return Err(MediaError::value("Mốc kết thúc cần lớn hơn mốc bắt đầu."));
-            }
+            && (!end.is_finite() || end <= self.trim_start || end > 36000.0)
+        {
+            return Err(MediaError::value("Mốc kết thúc cần lớn hơn mốc bắt đầu."));
+        }
         for (path, asset) in [
             (&self.subtitle, &self.subtitle_asset),
             (&self.narration, &self.narration_asset),
         ] {
             if let Some(asset) = asset
-                && path.as_ref().map(|p| absolute(p)).transpose()? != Some(absolute(&asset.path)?) {
-                    return Err(MediaError::value("Tham chiếu asset không khớp đường dẫn."));
-                }
+                && path.as_ref().map(|p| absolute(p)).transpose()? != Some(absolute(&asset.path)?)
+            {
+                return Err(MediaError::value("Tham chiếu asset không khớp đường dẫn."));
+            }
         }
         for path in [&self.subtitle, &self.narration].into_iter().flatten() {
             if !path.is_file() {
@@ -222,39 +227,13 @@ pub fn absolute(path: &Path) -> Result<PathBuf> {
 struct ProbeKey {
     path: PathBuf,
     binary: PathBuf,
-    size: u64,
-    modified: u128,
-    created: u128,
-    extra: u64,
+    identity: douyin_storage::files::FileIdentity,
 }
 fn probe_key(path: &Path, binary: &Path) -> Result<ProbeKey> {
-    let stat = fs::metadata(path)?;
-    let modified = stat
-        .modified()
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let created = stat
-        .created()
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    #[cfg(unix)]
-    let extra = {
-        use std::os::unix::fs::MetadataExt;
-        stat.ino() ^ stat.ctime_nsec() as u64 ^ stat.ctime() as u64
-    };
-    #[cfg(not(unix))]
-    let extra = 0;
     Ok(ProbeKey {
         path: absolute(path)?,
         binary: binary.to_owned(),
-        size: stat.len(),
-        modified,
-        created,
-        extra,
+        identity: douyin_storage::files::file_identity(path)?,
     })
 }
 static PROBE: OnceLock<Mutex<VecDeque<(ProbeKey, Value)>>> = OnceLock::new();
@@ -267,9 +246,10 @@ pub fn probe_video(ctx: &MediaContext, path: &Path) -> Result<Value> {
     let key = probe_key(path, &ctx.ffprobe)?;
     let cache = PROBE.get_or_init(|| Mutex::new(VecDeque::new()));
     if let Ok(cache) = cache.lock()
-        && let Some((_, v)) = cache.iter().find(|(k, _)| k == &key) {
-            return Ok(v.clone());
-        }
+        && let Some((_, v)) = cache.iter().find(|(k, _)| k == &key)
+    {
+        return Ok(v.clone());
+    }
     let spec = ProcessSpec {
         program: ctx.ffprobe.clone(),
         args: [
@@ -354,7 +334,11 @@ pub fn safe_source_metadata(value: &str) -> String {
     }
     {
         let tail = value.split_once("://").map(|(_, tail)| tail).unwrap_or("");
-        let path=tail.find(['/', '?', '#']).filter(|&start|tail.as_bytes()[start]==b'/').map(|start|&tail[start..]).unwrap_or("");
+        let path = tail
+            .find(['/', '?', '#'])
+            .filter(|&start| tail.as_bytes()[start] == b'/')
+            .map(|start| &tail[start..])
+            .unwrap_or("");
         let path = path.split(['?', '#']).next().unwrap_or("");
         format!("https://{host}{path}")
     }
@@ -362,9 +346,10 @@ pub fn safe_source_metadata(value: &str) -> String {
 fn py_float(value: f64) -> String {
     let s = format!("{value:?}");
     if let Some((a, b)) = s.split_once('e')
-        && let Ok(n) = b.parse::<i32>() {
-            return format!("{a}e{}{n:02}", if n >= 0 { "+" } else { "" });
-        }
+        && let Ok(n) = b.parse::<i32>()
+    {
+        return format!("{a}e{}{n:02}", if n >= 0 { "+" } else { "" });
+    }
     s
 }
 fn push(args: &mut Vec<OsString>, values: &[&str]) {
@@ -605,15 +590,16 @@ pub fn render_video(
             && let Some(us) = complete.lines().rev().find_map(|l| {
                 l.strip_prefix("out_time_us=")
                     .and_then(|n| n.parse::<u64>().ok())
-            }) {
-                let percent = ((us as f64 / 10000.0 / expected) as i64).min(100);
-                if percent != last_percent {
-                    if let Some(p) = progress.as_mut() {
-                        p(&format!("{percent}% · render {name}"))
-                    }
-                    last_percent = percent;
+            })
+        {
+            let percent = ((us as f64 / 10000.0 / expected) as i64).min(100);
+            if percent != last_percent {
+                if let Some(p) = progress.as_mut() {
+                    p(&format!("{percent}% · render {name}"))
                 }
+                last_percent = percent;
             }
+        }
     };
     let spec = ProcessSpec {
         program: PathBuf::from(&command[0]),

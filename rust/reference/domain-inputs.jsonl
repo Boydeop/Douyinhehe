@@ -1,5 +1,9 @@
 {"fn": "domain", "args": ["metrics", {"views": 1000, "clicks": 10, "orders": 1, "commission": 2.675}]}
 {"fn": "domain", "args": ["report", {"text": "campaign,video_id,platform,views,clicks,orders,commission\r\n", "limit": 100000}]}
+{"fn": "domain", "args": ["report", {"text": "\ncampaign,video_id,platform,views,clicks,orders,commission\r\nA,v,p,1,1,0,0\r\n", "limit": 100000}]}
+{"fn": "domain", "args": ["report", {"text": "\rcampaign,video_id,platform,views,clicks,orders,commission\r\nA,v,p,1,1,0,0\r\n", "limit": 100000}]}
+{"fn": "domain", "args": ["report", {"text": "\r\ncampaign,video_id,platform,views,clicks,orders,commission\r\nA,v,p,1,1,0,0\r\n", "limit": 100000}]}
+{"fn": "domain", "args": ["report", {"text": "﻿\ncampaign,video_id,platform,views,clicks,orders,commission\r\nA,v,p,1,1,0,0\r\n", "limit": 100000}]}
 {"fn": "domain", "args": ["report", {"text": "campaign,video_id,platform,views,clicks,orders,commission\r\nViệt 中文,video,youtube,1000,10,1,0\r\n", "limit": 100000}]}
 {"fn": "domain", "args": ["report", {"text": "campaign,video_id,platform,views,clicks,orders,commission\r\nViệt 中文,video,youtube,1000,10,1,-0\r\n", "limit": 100000}]}
 {"fn": "domain", "args": ["report", {"text": "campaign,video_id,platform,views,clicks,orders,commission\r\nViệt 中文,video,youtube,1000,10,1,-0.00\r\n", "limit": 100000}]}

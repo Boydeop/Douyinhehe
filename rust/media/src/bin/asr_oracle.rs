@@ -19,7 +19,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     use douyin_media::{
         MediaError,
         models::{
-            ASRSettings, default_model_cache, resolve_model, transcribe_to_srt, vad_for_file,
+            ASRSettings, default_model_cache, resolve_model_revision, transcribe_to_srt,
+            vad_for_file,
         },
         render::MediaContext,
     };
@@ -58,13 +59,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .get("--cache")
             .map(PathBuf::from)
             .unwrap_or_else(default_model_cache);
-        resolve_model(
+        resolve_model_revision(
             &ctx,
             args.get("--model").copied().unwrap_or("small"),
             &cache,
+            args.get("--revision").copied(),
             Some(&mut |message| eprintln!("{message}")),
         )?
     };
+    if args.get("--mode").copied() == Some("download") {
+        println!(
+            "{}",
+            serde_json::json!({"status":"ok","model_dir":model,"revision":args.get("--revision")})
+        );
+        return Ok(());
+    }
     let mut settings = ASRSettings::new(model, PathBuf::from(required("--vad-model")?));
     settings.device = args.get("--device").copied().unwrap_or("cpu").into();
     settings.runtime = args.get("--runtime").map(PathBuf::from);

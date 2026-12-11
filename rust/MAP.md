@@ -132,3 +132,19 @@ Root additionally requested a runnable native binary/original comparison for CI 
 ## Independent runtime / batch review claim
 
 - `/root/port_integrations` performs fresh review against the original runtime/process/batch code. Approved additional owned path: `rust/batch/tests/` only for original-computed golden fixtures and regressions (no batch/runtime implementation edits). Findings/probes are returned to `/root` for fixes; integration implementation ownership remains unchanged.
+
+## Narrow batch parser fix claim
+
+- `/root/port_integrations`, 2026-12-11 UTC, authorized by `/root`: implementation ownership of `number()` only in `rust/batch/src/lib.rs`, its direct `douyin_domain` dependency declaration if needed, and existing `rust/batch/tests/`. Correct the three original-computed normalization failures while preserving rejection of nonblank C0-wrapped numeric text. No other runtime/batch implementation edits.
+
+## Native entry integration claim
+
+- `/root/native_entry`, 2026-12-11 UTC, delegated by `/root`: owns `rust/app/` only. Cases: original CLI flag parsing/priority/version/help/errors, native dependency/render/OCR/UI checks and default egui launch. Wire the ROOT command only after a gated comparison crate is available; keep generated fallback and kill switch until full-app lift. Product `native-models` includes OCR and ASR; model-free builds are development builds. No original sources/cases or other implementation crates are edited.
+
+### ASR CI claim extension (2026-12-11 UTC)
+
+Root assigned `/root/research_rust_contracts` ownership of `.github/workflows/rust-asr-parity.yml`: Linux native build, separately pinned compatible Python reference, immutable official Hub model retrieval, generated Mandarin/silence corpus, two-run original stability and exact native SRT/VAD comparison, bounded failure annotations and preserved evidence. No push or paid/live service action is part of this claim.
+
+## Active media parity CI claim
+
+- Claimed by `/root/research_rust_media` on 2026-12-11 UTC at root's explicit request: `.github/workflows/rust-ocr-parity.yml` and `rust/media/ci/`. Reproduce native OpenCV 5.1.0 + IPP 2026.1.0 and pinned RapidOCR/ONNX Runtime reference, verify immutable corpus against the original twice and the Rust pipeline, publish exact reports and component hashes. This is OCR/media evidence only, not whole-application completion.

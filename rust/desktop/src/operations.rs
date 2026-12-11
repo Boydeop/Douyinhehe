@@ -50,6 +50,11 @@ fn postiz(forms: &Forms) -> Result<douyin_integrations::PostizClient> {
 pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -> Result<Value> {
     task.check()?;
     match name {
+        "smoke_seed" => crate::smoke_seed::create(
+            Path::new(payload["root"].as_str().context("Missing smoke root")?),
+            task,
+        ),
+        "save_screenshot" => crate::smoke_seed::save_screenshot(payload),
         "initialize" => {
             let _ = store()?;
             let mut preferences = Preferences::load()?;
@@ -459,6 +464,12 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             Ok(json!({"path":file}))
         }
         "translate" => {
+            validate_target(forms, "translate.dest", "srt", "Cần chọn file SRT đích.")?;
+            if douyin_storage::files::absolute_path(&path(forms, "translate.src"))?
+                == douyin_storage::files::absolute_path(&path(forms, "translate.dest"))?
+            {
+                bail!("Phải dùng file SRT đích khác file nguồn.");
+            }
             let source = std::fs::read_to_string(path(forms, "translate.src"))?;
             let captions = douyin_domain::subtitles::parse_srt(&source)?;
             let captions: Vec<_> = captions
@@ -501,6 +512,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             Ok(json!({"asset":asset,"kind":"subtitle","text":body}))
         }
         "voice" => {
+            validate_target(forms, "voice.dest", "wav", "Cần chọn file WAV đích.")?;
             let ctx = context(task)?;
             let asset = douyin_storage::assets::create_asset_with(
                 &path(forms, "voice.dest"),
@@ -535,24 +547,26 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             {
                 let ctx = context(task)?;
                 let source = path(forms, "subtitle.file");
-                let model = if forms.text("subtitle.model_dir").is_empty() {
-                    path(forms, "models.folder")
-                        .join(format!("whisper-{}", forms.text("subtitle.model")))
-                } else {
-                    path(forms, "subtitle.model_dir")
-                };
-                let mut settings = douyin_media::models::ASRSettings::new(
-                    model,
-                    path(forms, "models.folder").join("silero_vad_v6.onnx"),
-                );
-                let runtime = tools_dir().join(if cfg!(windows) {
-                    "onnxruntime.dll"
-                } else {
-                    "libonnxruntime.so"
-                });
-                if runtime.exists() {
-                    settings.runtime = Some(runtime);
+                if !source.is_file() {
+                    bail!("Hãy chọn video nguồn có thật.");
                 }
+                let model_name = if forms.text("subtitle.model_dir").is_empty() {
+                    forms.text("subtitle.model")
+                } else {
+                    forms.text("subtitle.model_dir")
+                };
+                let model = douyin_media::models::resolve_model(
+                    &ctx,
+                    model_name,
+                    &douyin_media::models::default_model_cache(),
+                    Some(&mut |message| task.report(message)),
+                )?;
+                let configured_vad = path(forms, "subtitle.vad");
+                let vad = douyin_media::models::discover_vad_model(
+                    (!forms.text("subtitle.vad").is_empty()).then_some(configured_vad.as_path()),
+                )?;
+                let mut settings = douyin_media::models::ASRSettings::new(model, vad);
+                settings.runtime = douyin_media::models::discover_onnx_runtime();
                 let asset = douyin_storage::assets::create_asset_with(
                     &source.with_extension("zh.srt"),
                     payload["version"].as_u64().unwrap_or(1) as u32,
@@ -585,24 +599,24 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
         "voices" => Ok(serde_json::to_value(douyin_media::tts::system_voices()?)?),
         "ocr_check" => {
             let ctx = context(task)?;
-            let models = douyin_media::models::OCRModels::in_folder(&path(forms, "models.folder"));
-            models.verify(&ctx)?;
-            Ok(json!({"ready":true,"detail":"Đã kiểm tra model OCR offline"}))
+            let configured = path(forms, "models.folder");
+            let models = douyin_media::models::discover_ocr_models(
+                (!forms.text("models.folder").is_empty()).then_some(configured.as_path()),
+            );
+            let status = douyin_media::models::check_ocr_assets(&models);
+            if status.ready {
+                models.verify(&ctx)?;
+            }
+            Ok(serde_json::to_value(status)?)
         }
         "ocr" => {
             #[cfg(feature = "native-models")]
             {
                 let ctx = context(task)?;
-                let mut models =
-                    douyin_media::models::OCRModels::in_folder(&path(forms, "models.folder"));
-                let runtime = tools_dir().join(if cfg!(windows) {
-                    "onnxruntime.dll"
-                } else {
-                    "libonnxruntime.so"
-                });
-                if runtime.exists() {
-                    models.runtime = Some(runtime);
-                }
+                let configured = path(forms, "models.folder");
+                let models = douyin_media::models::discover_ocr_models(
+                    (!forms.text("models.folder").is_empty()).then_some(configured.as_path()),
+                );
                 let engine = douyin_media::models::NativeOCR::new(&ctx, &models)?;
                 let regions = engine.detect(
                     &ctx,
@@ -650,7 +664,8 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                 &task.cancel,
             )?;
             let secret = credentials::get_secret(POSTIZ_SECRET)?;
-            Ok(json!({"request":request,"key":secret}))
+            let review_details = serde_json::to_string_pretty(&request.integrations)?;
+            Ok(json!({"request":request,"key":secret,"review_details":review_details}))
         }
         "publish" => {
             let request: douyin_integrations::submissions::PublishRequest =
@@ -671,7 +686,13 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                             task.check()?;
                             Ok(())
                         })
-                        .map_err(|e| douyin_integrations::Error::validation(e.to_string()))
+                        .map_err(|e| {
+                            if task.cancel.is_cancelled() {
+                                douyin_integrations::Error::cancelled()
+                            } else {
+                                douyin_integrations::Error::validation(e.to_string())
+                            }
+                        })
                 },
             )?;
             Ok(result)
@@ -866,4 +887,17 @@ mod tests {
         assert_eq!(super::GEMINI_SECRET, "gemini");
         assert_eq!(super::POSTIZ_SECRET, "postiz");
     }
+}
+
+fn validate_target(forms: &Forms, key: &str, extension: &str, message: &str) -> Result<()> {
+    let raw = forms.text(key);
+    if raw.trim().is_empty()
+        || Path::new(raw)
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_none_or(|e| !e.eq_ignore_ascii_case(extension))
+    {
+        bail!("{message}");
+    }
+    Ok(())
 }

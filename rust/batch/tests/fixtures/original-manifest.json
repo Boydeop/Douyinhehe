@@ -386,6 +386,312 @@
           "evidence": ""
         }
       }
+    },
+    {
+      "name": "nonblank-c0-number-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "\u001c1\u001c"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '\\x1c1\\x1c'"
+      }
+    },
+    {
+      "name": "unicode-underscore-exponent",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "١_٢.٥e-١"
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.25,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "underscore-leading-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "_1"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '_1'"
+      }
+    },
+    {
+      "name": "underscore-double-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1__0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1__0'"
+      }
+    },
+    {
+      "name": "underscore-dot-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1_.0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1_.0'"
+      }
+    },
+    {
+      "name": "underscore-exponent-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1e_0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1e_0'"
+      }
+    },
+    {
+      "name": "underscore-trailing-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1_"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1_'"
+      }
+    },
+    {
+      "name": "nondecimal-number-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "²"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '²'"
+      }
+    },
+    {
+      "name": "nan-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "NaN"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "infinity-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "infinity"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "unicode-blank-default",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": " "
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "float-overflow-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1e400"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "int-overflow-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "answer": {
+        "ok": false,
+        "kind": "OverflowError",
+        "message": "int too large to convert to float"
+      }
+    },
+    {
+      "name": "apostrophe-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a'b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: \"a'b\""
+      }
+    },
+    {
+      "name": "double-quote-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a\"b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'a\"b'"
+      }
+    },
+    {
+      "name": "both-quote-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a'\"b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'a\\'\"b'"
+      }
+    },
+    {
+      "name": "control-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "\n'bad'\t"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: \"\\n'bad'\\t\""
+      }
+    },
+    {
+      "name": "private-use-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": ""
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '\\ue000'"
+      }
     }
   ],
   "key_case": {

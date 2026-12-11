@@ -1,0 +1,2 @@
+partial-callback: elapsed=1029ms,callbacks=[(115, "partial")],ok=true
+escaped-pipe: elapsed=2530ms,result=Err(Timeout)

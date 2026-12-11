@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -59,7 +60,7 @@ def main():
                 outcomes.append({"status":"ok","bytes":target.read_bytes().hex()})
         except Exception as error:
             outcomes.append({"status":"error","kind":type(error).__name__,"message":str(error),"target_exists":target.exists()})
-    report={"schema":"douyinhehe/asr-parity@1","mode":"vad" if args.vad_only else "asr","python_packages":{name:importlib.metadata.version(name) for name in ("faster-whisper","ctranslate2","onnxruntime")},"audio_sha256":digest(args.audio),"model_sha256":digest(args.model_dir/"model.bin") if args.model_dir else None,"tokenizer_sha256":digest(args.model_dir/"tokenizer.json") if args.model_dir else None,"vad_sha256":digest(args.vad_model),"device":args.device,"threads":args.threads,"seed":args.seed,"original_stable":outcomes[0]==outcomes[1],"original":outcomes}
+    report={"schema":"douyinhehe/asr-parity@1","mode":"vad" if args.vad_only else "asr","python_packages":{name:importlib.metadata.version(name) for name in ("faster-whisper","ctranslate2","onnxruntime","av")},"audio_sha256":digest(args.audio),"model_sha256":digest(args.model_dir/"model.bin") if args.model_dir else None,"tokenizer_sha256":digest(args.model_dir/"tokenizer.json") if args.model_dir else None,"vad_sha256":digest(args.vad_model),"device":args.device,"threads":args.threads,"seed":args.seed,"original_stable":outcomes[0]==outcomes[1],"original":outcomes}
     if not report["original_stable"]:
         report["status"]="blocked: original is unstable"
     else:
@@ -81,6 +82,19 @@ def main():
     output=args.output_dir/"asr-parity.json"
     output.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"status":report["status"],"report":str(output)},ensure_ascii=False))
+    if report["status"]!="pass" and os.environ.get("GITHUB_ACTIONS")=="true":
+        if not report["original_stable"]:
+            detail="Original output changed between two seeded runs; comparison is blocked."
+        else:
+            expected=outcomes[0];actual=report["native"]
+            if expected.get("bytes") is not None and actual.get("bytes") is not None:
+                old=bytes.fromhex(expected["bytes"]);new=bytes.fromhex(actual["bytes"])
+                position=next((i for i,(a,b) in enumerate(zip(old,new)) if a!=b),min(len(old),len(new)))
+                detail=json.dumps({"first_different_byte":position,"expected":old[max(0,position-80):position+220].decode("utf-8","replace"),"actual":new[max(0,position-80):position+220].decode("utf-8","replace")},ensure_ascii=False)
+            else:detail=json.dumps({"expected":expected,"actual":actual},ensure_ascii=False)
+        message=f"{report['mode']} {args.audio.name}: {detail}"[:1800]
+        message=message.replace("%","%25").replace("\r","%0D").replace("\n","%0A")
+        print(f"::error title=ASR exact comparison failed::{message}")
     return 0 if report["status"]=="pass" else 1
 
 

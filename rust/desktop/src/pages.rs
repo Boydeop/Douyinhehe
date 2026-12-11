@@ -413,6 +413,12 @@ fn editor(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
     });
     ui.label(&s.editor.status);
     let width = ui.available_width();
+    if width < 650.0 {
+        editor_left(ui, s, a);
+        ui.separator();
+        editor_inspector(ui, s, a);
+        return;
+    }
     let height = (ui.ctx().content_rect().height() - 180.0).max(430.0);
     let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
     let split = (width * s.editor.split_ratio).clamp(250.0, (width - 250.0).max(250.0));
@@ -784,6 +790,14 @@ fn subtitles(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
         "folder",
         a,
     );
+    path(
+        ui,
+        &mut s.forms,
+        "subtitle.vad",
+        "Silero VAD (để trống dùng bản đi kèm)",
+        "file",
+        a,
+    );
     button(ui, "TẠO PHỤ ĐỀ TRUNG (.srt)", a, "transcribe");
     button(ui, "Hủy nhận dạng", a, "cancel_asr");
     title(ui, "Gemini Free API · Dịch Trung → Việt");
@@ -1141,6 +1155,14 @@ fn channel_form(ui: &mut Ui, index: usize, c: &mut ChannelForm) {
                                     }
                                 }
                             }
+                            match douyin_integrations::channels::normalize_control_value(
+                                field, value,
+                            ) {
+                                Ok(normalized) => *value = normalized,
+                                Err(error) => {
+                                    ui.colored_label(Color32::RED, error.to_string());
+                                }
+                            }
                         });
                     });
                 });
@@ -1194,7 +1216,7 @@ fn settings(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
         ui,
         &mut s.forms,
         "models.folder",
-        "Thư mục model OCR",
+        "Model OCR (để trống dùng bản đi kèm)",
         "folder",
         a,
     );

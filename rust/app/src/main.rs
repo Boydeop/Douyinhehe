@@ -1,4 +1,10 @@
+#[cfg(all(not(debug_assertions), not(feature = "native-models")))]
+compile_error!(
+    "Product releases require --features native-models; model-free builds are development only."
+);
+
 mod cli;
+mod native;
 mod original;
 mod units;
 

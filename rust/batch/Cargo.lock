@@ -507,6 +507,7 @@ dependencies = [
  "anyhow",
  "crossbeam-channel",
  "csv",
+ "douyin_domain",
  "douyin_media",
  "douyin_runtime",
  "douyin_storage",

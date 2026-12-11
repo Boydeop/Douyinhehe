@@ -5,10 +5,14 @@ This script is not linked or shipped in the Rust application.
 """
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
 from douyinhehe import batch
+
+REFERENCE = '80ede5664f4b3b0d37368019853272dd572626df'
+subprocess.run(['git', 'diff', '--exit-code', '--quiet', REFERENCE, '--', 'src/douyinhehe'], check=True)
 
 ROOT = Path('/workspace/scratch/batch-original-fixtures')
 BASE = ROOT / 'inputs'
@@ -33,6 +37,25 @@ for name, changes in [
     ('python-unicode-digits', dict(contrast='١.٢٥')),
     ('invalid-number-text', dict(brightness='oops')),
     ('string-coercion', dict(niche=42, cta=True)),
+
+    ('nonblank-c0-number-rejected', dict(contrast='\x1c1\x1c')),
+    ('unicode-underscore-exponent', dict(contrast='١_٢.٥e-١')),
+    ('underscore-leading-rejected', dict(contrast='_1')),
+    ('underscore-double-rejected', dict(contrast='1__0')),
+    ('underscore-dot-rejected', dict(contrast='1_.0')),
+    ('underscore-exponent-rejected', dict(contrast='1e_0')),
+    ('underscore-trailing-rejected', dict(contrast='1_')),
+    ('nondecimal-number-rejected', dict(contrast='²')),
+    ('nan-rejected', dict(contrast='NaN')),
+    ('infinity-rejected', dict(contrast='infinity')),
+    ('unicode-blank-default', dict(contrast='\u2003')),
+    ('float-overflow-rejected', dict(contrast='1e400')),
+    ('int-overflow-rejected', dict(contrast=10**350)),
+    ('apostrophe-error-repr', dict(contrast="a'b")),
+    ('double-quote-error-repr', dict(contrast='a"b')),
+    ('both-quote-error-repr', dict(contrast="a'\"b")),
+    ('control-error-repr', dict(contrast="\n'bad'\t")),
+    ('private-use-error-repr', dict(contrast='\ue000')),
 ]:
     value = BASE_ROW | changes
     try:
@@ -55,7 +78,7 @@ def spy_sha256(value=b''):
 with patch.object(batch.hashlib, 'sha256', spy_sha256):
     key = batch.job_key(item)
 assert len(preimages) == 1
-result = {'reference_commit': '80ede5664f4b3b0d37368019853272dd572626df',
+result = {'reference_commit': REFERENCE,
     'base': str(BASE), 'file': str(SOURCE), 'subtitle': str(BASE / '../字幕.srt'),
     'video_bytes': list(SOURCE.read_bytes()), 'subtitle_text': SUBTITLE.read_text(encoding='utf-8'),
     'rows': rows, 'key_case': {'input': key_row, 'payload': item.payload(), 'preimage': preimages[0], 'key': key}}

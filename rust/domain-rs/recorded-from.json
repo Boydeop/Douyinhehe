@@ -7,8 +7,8 @@
     "ignore_key_order": false,
     "messages": true
   },
-  "cases": 1137,
-  "cases_hash": "58ac54382fc1718b",
+  "cases": 1141,
+  "cases_hash": "439a39859c14b8f6",
   "coverage": {
     "lines": 56,
     "reached": 56,
@@ -21,7 +21,7 @@
       }
     ]
   },
-  "generated": 1137,
+  "generated": 1141,
   "dropped": 0,
   "inapplicable": 0
 }

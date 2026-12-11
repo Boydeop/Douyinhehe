@@ -202,17 +202,105 @@ fn boolean(value: Option<&Value>, key: &str) -> Result<bool> {
 }
 
 fn number(value: Option<&Value>, key: &str, default: f64) -> Result<f64> {
+    fn representation(value: &str) -> String {
+        use unicode_general_category::{GeneralCategory as G, get_general_category};
+        let quote = if value.contains('\'') && !value.contains('"') {
+            '"'
+        } else {
+            '\''
+        };
+        let mut output = String::from(quote);
+        for c in value.chars() {
+            match c {
+                '\\' => output.push_str("\\\\"),
+                '\n' => output.push_str("\\n"),
+                '\r' => output.push_str("\\r"),
+                '\t' => output.push_str("\\t"),
+                _ if c == quote => {
+                    output.push('\\');
+                    output.push(c);
+                }
+                _ if c != ' '
+                    && matches!(
+                        get_general_category(c),
+                        G::Control
+                            | G::Format
+                            | G::Surrogate
+                            | G::PrivateUse
+                            | G::Unassigned
+                            | G::LineSeparator
+                            | G::ParagraphSeparator
+                            | G::SpaceSeparator
+                    ) =>
+                {
+                    let n = c as u32;
+                    if n <= 0xff {
+                        output.push_str(&format!("\\x{n:02x}"));
+                    } else if n <= 0xffff {
+                        output.push_str(&format!("\\u{n:04x}"));
+                    } else {
+                        output.push_str(&format!("\\U{n:08x}"));
+                    }
+                }
+                _ => output.push(c),
+            }
+        }
+        output.push(quote);
+        output
+    }
     let Some(value) = value else {
         return Ok(default);
     };
     let result = match value {
         Value::Null => default,
-        Value::String(s) if s.trim().is_empty() => default,
-        Value::String(s) => s
-            .trim()
-            .parse::<f64>()
-            .map_err(|_| DataError::value(format!("could not convert string to float: '{s}'")))?,
-        Value::Number(n) => n.as_f64().context("Number cannot convert to float")?,
+        // _number's blank check uses str.strip, which additionally recognizes
+        // U+001C–U+001F. float(nonblank_text) does NOT strip those C0 controls.
+        Value::String(s) if douyin_domain::text::strip(s).is_empty() => default,
+        Value::String(s) => {
+            let error = || {
+                DataError::value(format!(
+                    "could not convert string to float: {}",
+                    representation(s)
+                ))
+            };
+            let digits: Vec<char> = s
+                .trim()
+                .chars()
+                .map(|c| {
+                    douyin_domain::text::decimal_digit(c)
+                        .map(|digit| char::from(b'0' + digit))
+                        .unwrap_or(c)
+                })
+                .collect();
+            let mut normalized = String::with_capacity(s.len());
+            for (index, c) in digits.iter().copied().enumerate() {
+                if c == '_' {
+                    if index == 0
+                        || !digits[index - 1].is_ascii_digit()
+                        || !digits.get(index + 1).is_some_and(char::is_ascii_digit)
+                    {
+                        return Err(error().into());
+                    }
+                } else {
+                    normalized.push(c);
+                }
+            }
+            normalized.parse::<f64>().map_err(|_| error())?
+        }
+        Value::Number(n) => {
+            let result = n.as_f64().ok_or_else(|| DataError {
+                kind: "OverflowError",
+                message: "int too large to convert to float".into(),
+            })?;
+            if !n.to_string().contains(['.', 'e', 'E']) && !result.is_finite() {
+                return Err(DataError {
+                    kind: "OverflowError",
+                    message: "int too large to convert to float".into(),
+                }
+                .into());
+            }
+            result
+        }
         _ => return Err(DataError::value(format!("{key} cần là số.")).into()),
     };
     if !result.is_finite() {

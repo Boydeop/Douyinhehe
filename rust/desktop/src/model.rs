@@ -147,7 +147,6 @@ impl Forms {
             ("editor.output", home.join("exports")),
             ("voice.dest", home.join("voice.wav")),
             ("batch.output", home.join("exports")),
-            ("models.folder", home.join("models")),
         ] {
             f.text.insert(k.into(), p.to_string_lossy().into());
         }

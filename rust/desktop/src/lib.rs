@@ -2,9 +2,12 @@
 //! worker inputs; UI state applies generation-checked completion messages.
 mod logs;
 mod model;
+mod native_smoke;
 mod operations;
 mod pages;
 mod playback;
+mod smoke_seed;
+mod theme;
 
 use anyhow::{Context, Result};
 use base64::Engine;
@@ -68,6 +71,7 @@ pub struct DesktopApp {
     initialized: bool,
     logger: logs::LogWriter,
     close_preferences: bool,
+    native_smoke: Option<native_smoke::NativeSmoke>,
 }
 
 impl DesktopApp {
@@ -117,6 +121,7 @@ impl DesktopApp {
             initialized: false,
             logger: logs::LogWriter::new(douyin_storage::user_data_dir()),
             close_preferences: false,
+            native_smoke: None,
         }
     }
     fn log(&mut self, text: impl AsRef<str>) {
@@ -299,7 +304,9 @@ impl DesktopApp {
             "cancel_download"|"cancel_queue"|"cancel_asr"=>{if action.name=="cancel_queue"{self.queue_active=false;}let names=match action.name.as_str(){"cancel_download"=>vec!["download"],"cancel_asr"=>vec!["transcribe"],_=>vec!["run_queue"]};for(id,p)in &self.pending{if names.contains(&p.name.as_str()){self.runtime.cancel(id);}}}
             "report_path_changed"=>{self.begin("report");self.ui.report_status="Đã chọn CSV; chưa tổng hợp. Báo cáo đang xem được giữ.".into();}
             "report"=>{self.ui.report_status=format!("Đang xử lý: {}…",self.ui.forms.text("report.path"));self.submit("report",Value::Null,None);}
-            "translate"|"voice"|"transcribe"=>{let kind=if action.name=="voice"{"voice"}else{"subtitle"};let target=self.captured_asset_target(kind);let key=target["clip_id"].as_u64().map(|id|Self::asset_key(id,kind));self.submit(&action.name,target,key);}
+            "transcribe"=>{self.submit("transcribe",json!({"version":1}),Some(format!("asr:{}",self.ui.forms.text("subtitle.file"))));}
+            "translate"|"voice"=>{let kind=if action.name=="voice"{"voice"}else{"subtitle"};let target=self.captured_asset_target(kind);let key=target["clip_id"].as_u64().map(|id|Self::asset_key(id,kind));self.submit(&action.name,target,key);}
+            "channels"=>{if !self.pending.values().any(|pending|pending.name=="channels"){self.submit("channels",payload,None);}}
             "prepare_publish"=>{let targets=if self.ui.forms.flag("publish.advanced"){serde_json::from_str(self.ui.forms.text("publish.targets"))?}else{self.selected_channels()?};self.submit("prepare_publish",json!({"targets":targets}),None);}
             "reconcile"|"confirm_not_sent"=>{let table=self.ui.tables.get("receipts").context("Chưa có receipt")?;let row=table.selected.and_then(|i|table.rows.get(i)).context("Chọn receipt cần đối soát")?.clone();if action.name=="confirm_not_sent"{self.modal=Some(Modal::Confirm{message:"Chỉ xác nhận sau khi đã kiểm tra Postiz và chắc chắn chưa tạo bài. Đây là bước cho phép gửi một yêu cầu mới.".into(),action:Action::new("mark_not_sent",row)});}else{self.submit("reconcile",row,None);}}
             "download_update"=>self.modal=Some(Modal::Confirm{message:"Tải và cập nhật yt-dlp.exe từ GitHub chính thức, kiểm tra chữ ký SHA-256 trước khi cài?".into(),action:Action::new("download_update_confirmed",json!({"confirmed":true}))}),
@@ -444,6 +451,11 @@ impl DesktopApp {
                             }
                         }
                         Err(error) => {
+                            if matches!(pending.name.as_str(), "smoke_seed" | "save_screenshot")
+                                && let Some(smoke) = self.native_smoke.as_mut()
+                            {
+                                smoke.failed = Some(error.clone());
+                            }
                             if let Some(value) = record.partial_result
                                 && let Err(cause) = self.completed(&pending, value, ctx)
                             {
@@ -546,6 +558,14 @@ impl DesktopApp {
             return Ok(());
         }
         match p.name.as_str() {
+            "smoke_seed" => {
+                self.apply_smoke_seed(p, &value, ctx)?;
+            }
+            "save_screenshot" => {
+                if let Some(smoke) = self.native_smoke.as_mut() {
+                    smoke.captured();
+                }
+            }
             "initialize" => {
                 let prefs: douyin_storage::settings::Preferences =
                     serde_json::from_value(value["preferences"].clone())?;
@@ -859,15 +879,16 @@ impl DesktopApp {
                         }
                         clip.revision += 1;
                     }
-                    let field = if kind == "voice" {
-                        "voice.dest"
-                    } else {
-                        "translate.src"
-                    };
-                    self.ui
-                        .forms
-                        .text
-                        .insert(field.into(), asset.path.to_string_lossy().into());
+                    if p.name == "transcribe" {
+                        self.ui
+                            .forms
+                            .text
+                            .insert("translate.src".into(), asset.path.to_string_lossy().into());
+                        self.ui.forms.text.insert(
+                            "translate.dest".into(),
+                            asset.path.with_extension("vi.srt").to_string_lossy().into(),
+                        );
+                    }
                     self.log(format!("Asset đã xác minh: {}", asset.path.display()));
                 }
             }
@@ -1060,6 +1081,145 @@ impl DesktopApp {
         Ok(())
     }
 
+    fn apply_smoke_seed(&mut self, p: &Pending, value: &Value, ctx: &egui::Context) -> Result<()> {
+        let root = PathBuf::from(value["root"].as_str().context("Missing fixture root")?);
+        let files: Vec<PathBuf> = serde_json::from_value(value["files"].clone())?;
+        self.ui.editor.import(&files);
+        self.ui.editor.rights = true;
+        self.ui.editor.output = root.join("exports").to_string_lossy().into();
+        if let Some(clip) = self.ui.editor.clips.first_mut() {
+            clip.edit.cta = "Phòng nhỏ vẫn gọn gàng · xem sản phẩm trong trang kênh".into();
+            clip.edit.source_url = "local://synthetic-owned-fixture".into();
+        }
+        for (key, path) in [
+            ("download.folder", root.join("downloads")),
+            ("subtitle.file", files[0].clone()),
+            ("translate.src", root.join("phụ-đề.srt")),
+            ("translate.dest", root.join("phụ-đề-vi.srt")),
+            ("publish.file", files[0].clone()),
+            ("delivery.file", files[0].clone()),
+            ("voice.dest", root.join("giọng-việt.wav")),
+            ("batch.source", root.clone()),
+            ("batch.output", root.join("exports")),
+        ] {
+            self.ui
+                .forms
+                .text
+                .insert(key.into(), path.to_string_lossy().into());
+        }
+        for (key, text) in [
+            ("download.urls", "https://v.douyin.com/synthetic-example"),
+            ("download.creator", "Nguồn tự tạo để kiểm thử"),
+            ("download.evidence", "Video synthetic do bài kiểm thử tạo"),
+            ("source.url", "local://synthetic-owned-fixture"),
+            ("source.platforms", "youtube,facebook"),
+            ("product.name", "Sản phẩm kiểm thử"),
+            ("product.niche", "Gia dụng"),
+            ("product.url", "https://example.com/affiliate"),
+            ("product.campaign", "B"),
+            (
+                "translate.context",
+                "Video gia dụng · ngữ cảnh kiểm thử offline",
+            ),
+            (
+                "voice.text",
+                "Xin chào, đây là lời thoại kiểm thử tiếng Việt.",
+            ),
+            (
+                "publish.caption",
+                "Nguồn: video tự tạo · khai báo affiliate",
+            ),
+            ("delivery.credit", "Nguồn: video tự tạo · affiliate"),
+        ] {
+            self.ui.forms.text.insert(key.into(), text.into());
+        }
+        let source_rows:Vec<_>=(1..=50).map(|i|json!({"id":i,"niche":"Gia dụng","score":70.0,"url":format!("local://synthetic-source-{i}"),"creator":"Tác giả","downloaded_file":files[(i as usize-1)%files.len()]})).collect();
+        let product_rows:Vec<_>=(1..=50).map(|i|json!({"id":i,"niche":"Gia dụng","name":format!("Sản phẩm {i}"),"campaign":"B","affiliate_url":"https://example.com/affiliate"})).collect();
+        let queue_rows:Vec<_>=(1..=50).map(|i|json!({"id":i,"source_file":format!("clip-{i:02}.mp4"),"status":if i%3==0{"failed"}else{"done"},"attempts":1,"result_path":root.join(format!("exports/clip-{i:02}.mp4")),"error":if i%3==0{"Lỗi kiểm thử có thể thử lại"}else{""}})).collect();
+        let receipt_rows:Vec<_>=(1..=50).map(|i|json!({"id":format!("synthetic-{i:03}"),"status":"unknown","provider_ids":[],"scheduled_at":self.ui.forms.text("publish.when"),"updated_at":"2026-12-11T00:00:00+00:00","error":"Receipt synthetic · không có bài đăng từ xa"})).collect();
+        for (key, rows) in [
+            ("sources", source_rows.clone()),
+            ("downloads", source_rows),
+            ("products", product_rows),
+            ("queue", queue_rows),
+            ("receipts", receipt_rows),
+        ] {
+            self.ui.tables.insert(
+                key.into(),
+                model::TablePage {
+                    rows,
+                    page: 0,
+                    has_next: true,
+                    loading: false,
+                    status: "50 dòng kiểm thử · phân trang".into(),
+                    selected: Some(0),
+                },
+            );
+        }
+        self.ui.queue_summary = "Dữ liệu kiểm thử · chờ 0 · đang chạy 0 · xong 34 · lỗi 16".into();
+        let mut report_forms = self.ui.forms.clone();
+        report_forms.text.insert(
+            "report.path".into(),
+            value["report_path"]
+                .as_str()
+                .context("Missing report path")?
+                .into(),
+        );
+        let report = Pending {
+            name: "report".into(),
+            key: p.key.clone(),
+            token: p.token,
+            payload: Value::Null,
+            forms: report_forms,
+            snapshot: None,
+            after_save: None,
+        };
+        self.completed(&report, value["report"].clone(), ctx)?;
+        let preflight = Pending {
+            name: "preflight".into(),
+            key: p.key.clone(),
+            token: p.token,
+            payload: Value::Null,
+            forms: p.forms.clone(),
+            snapshot: None,
+            after_save: None,
+        };
+        self.completed(&preflight, value["preflight"].clone(), ctx)?;
+        let channel = json!({"id":"synthetic-youtube","name":"YouTube kiểm thử","identifier":"youtube","schema":{"type":"object","required":["title"],"properties":{"title":{"type":"string","title":"Tiêu đề"},"privacy_level":{"type":"string","enum":["public","private","unlisted"]},"count":{"type":["integer","null"]},"selfDeclaredMadeForKids":{"type":"boolean"}}}});
+        let fields = douyin_integrations::channels::setting_fields(&channel["schema"]);
+        let values = fields
+            .iter()
+            .map(|field| (field.name.clone(), field.initial.clone()))
+            .collect();
+        self.ui.channels = vec![ChannelForm {
+            channel,
+            selected: false,
+            fields,
+            values,
+            enabled: Default::default(),
+            error: String::new(),
+        }];
+        if let Some(font) = value["font"].as_str() {
+            let bytes = base64::engine::general_purpose::STANDARD.decode(font)?;
+            let mut fonts = egui::FontDefinitions::default();
+            fonts
+                .font_data
+                .insert("cjk".into(), egui::FontData::from_owned(bytes).into());
+            fonts
+                .families
+                .entry(egui::FontFamily::Proportional)
+                .or_default()
+                .push("cjk".into());
+            ctx.set_fonts(fonts);
+        }
+        self.open_current();
+        self.playback.play(true);
+        if let Some(smoke) = self.native_smoke.as_mut() {
+            smoke.ready = true;
+        }
+        Ok(())
+    }
+
     fn modal_ui(&mut self, ctx: &egui::Context) {
         let Some(modal) = self.modal.take() else {
             return;
@@ -1074,7 +1234,7 @@ impl DesktopApp {
         egui::Modal::new(egui::Id::new("review-modal")).show(ctx,|ui|{ui.set_max_width(620.0);ui.heading(title);match &modal{Modal::Dirty{..}=>{ui.label("Lưu project trước khi tiếp tục? Nếu có chỉnh sửa mới trong lúc lưu, ứng dụng sẽ yêu cầu quyết định lại.");ui.horizontal(|ui|{if ui.button("Lưu").clicked(){choice=1;}
 if ui.button("Bỏ thay đổi").clicked(){choice=2;}
 if ui.button("Hủy").clicked(){choice=3;}});},Modal::CancelJobs{..}=>{ui.label("Hủy các tác vụ và đóng sau khi xử lý dừng an toàn?");ui.horizontal(|ui|{if ui.button("Hủy tác vụ và đóng").clicked(){choice=1;}
-if ui.button("Tiếp tục làm việc").clicked(){choice=3;}});},Modal::Publish(envelope)=>{let request=&envelope["request"];ui.label(format!("Video: {}\nLịch: {}\n{} kênh\nNội dung: {}",request["asset"]["path"].as_str().unwrap_or(""),request["scheduled_at"].as_str().unwrap_or(""),request["integrations"].as_array().map_or(0,Vec::len),request["caption"].as_str().unwrap_or("")));ui.label("API sẽ upload và tạo lịch thực sau khi xác nhận.");ui.horizontal(|ui|{if ui.button("Xác nhận và lên lịch").clicked(){choice=1;}
+if ui.button("Tiếp tục làm việc").clicked(){choice=3;}});},Modal::Publish(envelope)=>{let request=&envelope["request"];ui.label(format!("Video: {}\nLịch: {}\n{} kênh\nNội dung: {}",request["asset"]["path"].as_str().unwrap_or(""),request["scheduled_at"].as_str().unwrap_or(""),request["integrations"].as_array().map_or(0,Vec::len),request["caption"].as_str().unwrap_or("")));ui.label("Kênh đích và cấu hình sẽ gửi:");egui::ScrollArea::vertical().id_salt("publish-review-settings").max_height(250.0).show(ui,|ui|{ui.monospace(envelope["review_details"].as_str().unwrap_or(""));});ui.label("API sẽ upload và tạo lịch thực sau khi xác nhận.");ui.horizontal(|ui|{if ui.button("Xác nhận và lên lịch").clicked(){choice=1;}
 if ui.button("Hủy").clicked(){choice=3;}});},Modal::Confirm{message,..}=>{ui.label(message);ui.horizontal(|ui|{if ui.button("Xác nhận").clicked(){choice=1;}
 if ui.button("Hủy").clicked(){choice=3;}});}}});
         self.resolve_modal(choice, modal, ctx);
@@ -1120,15 +1280,41 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
             self.submit("initialize", Value::Null, None);
         }
         self.poll(ctx);
+        for event in ctx.input(|input| input.events.clone()) {
+            if let egui::Event::Screenshot {
+                image, user_data, ..
+            } = event
+            {
+                let capture = self
+                    .native_smoke
+                    .as_ref()
+                    .filter(|smoke| smoke.ready_to_capture())
+                    .and_then(|smoke| {
+                        user_data
+                            .data
+                            .as_ref()
+                            .and_then(|data| data.downcast_ref::<usize>())
+                            .filter(|index| **index == smoke.index)
+                            .map(|index| (*index, smoke.filename(*index)))
+                    });
+                if let Some((_index, path)) = capture {
+                    if let Some(smoke) = self.native_smoke.as_mut() {
+                        smoke.take_capture();
+                    }
+                    let bytes: Vec<u8> = image
+                        .pixels
+                        .iter()
+                        .flat_map(|pixel| pixel.to_array())
+                        .collect();
+                    self.submit("save_screenshot",json!({"path":path,"width":image.width(),"height":image.height(),"rgba":base64::engine::general_purpose::STANDARD.encode(bytes)}),None);
+                }
+            }
+        }
         if let Some(rect) = ctx.input(|i| i.viewport().inner_rect) {
             let position = ctx.input(|i| i.viewport().outer_rect).map(|r| r.min);
             self.ui.forms.text.insert("window.geometry".into(),json!({"width":rect.width(),"height":rect.height(),"x":position.map(|p|p.x),"y":position.map(|p|p.y)}).to_string());
         }
-        if self.ui.forms.flag("appearance.light") {
-            ctx.set_visuals(egui::Visuals::light());
-        } else {
-            ctx.set_visuals(egui::Visuals::dark());
-        }
+        theme::apply(ctx, self.ui.forms.flag("appearance.light"));
         let mut actions = Vec::new();
         for event in ctx.input(|i| i.events.clone()) {
             if let egui::Event::Paste(text) = event
@@ -1144,6 +1330,12 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
             }
         }
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
+            if self.native_smoke.is_some() {
+                ui.colored_label(
+                    egui::Color32::YELLOW,
+                    "KIỂM THỬ TỔNG HỢP · không gọi dịch vụ · audio null, chưa nghiệm thu loa thực",
+                );
+            }
             ui.horizontal_wrapped(|ui| {
                 let active = self
                     .ui
@@ -1314,6 +1506,7 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
                 self.request_goal(Goal::Close);
             }
         }
+        native_smoke::NativeSmoke::tick(self, ctx);
         if self.close_ready {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
@@ -1391,6 +1584,80 @@ pub fn smoke_test() -> Result<()> {
         PAGES.len(),
         ctx.pixels_per_point()
     );
+    Ok(())
+}
+
+/// Open a real native window and save 54 populated page/theme/size captures.
+/// Uses synthetic media and a visibly marked null audio sink; no live account,
+/// publishing request, original Python module or user database is invoked.
+pub fn native_smoke_test() -> Result<()> {
+    let scale = douyinhehe_desktop_spike::configured_scale()?;
+    let fixtures = tempfile::Builder::new()
+        .prefix("douyin-rust-gui-")
+        .tempdir()?;
+    let output = std::env::var_os("UI_AUDIT_SCREENSHOTS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("douyinhehe-rust-ui-audit"));
+    std::fs::create_dir_all(&output)?;
+    let result = std::sync::Arc::new(std::sync::Mutex::new(None));
+    let mut app = DesktopApp::new(true);
+    app.initialized = true;
+    app.logger = logs::LogWriter::new(fixtures.path().to_owned());
+    let logger = app.logger.clone();
+    app.native_smoke = Some(native_smoke::NativeSmoke::new(
+        output.clone(),
+        result.clone(),
+    ));
+    app.submit("smoke_seed", json!({"root":fixtures.path()}), None);
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_inner_size([1080.0, 700.0]),
+        renderer: renderer(),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Douyinhehe Rust · kiểm thử native",
+        options,
+        Box::new(move |creation| {
+            if let Some(scale) = scale {
+                creation.egui_ctx.set_zoom_factor(scale);
+            }
+            Ok(Box::new(app))
+        }),
+    )
+    .map_err(|error| anyhow::anyhow!("Native GUI smoke failed: {error}"))?;
+    logger.flush()?;
+    if *result
+        .lock()
+        .map_err(|_| anyhow::anyhow!("Native capture result poisoned"))?
+        != Some(true)
+    {
+        anyhow::bail!("Native GUI capture did not complete");
+    }
+    let mut captures = Vec::new();
+    for index in 0..native_smoke::NativeSmoke::TOTAL {
+        let theme = if index / 27 == 0 { "dark" } else { "light" };
+        let page = index % 9;
+        let size = (index / 9) % 3;
+        let file = output.join(format!(
+            "page-{page}-{}-{theme}-{}.png",
+            PAGES[page].replace([' ', '·'], "-"),
+            ["1080x700", "1280x720", "1450x900"][size]
+        ));
+        let (width, height) = image::image_dimensions(&file)?;
+        if std::fs::metadata(&file)?.len() < 1024 {
+            anyhow::bail!(
+                "Native screenshot is unexpectedly empty: {}",
+                file.display()
+            );
+        }
+        captures.push(json!({"file":file.file_name().map(|name|name.to_string_lossy().into_owned()),"page":PAGES[page],"theme":theme,"pixel_width":width,"pixel_height":height}));
+    }
+    std::fs::write(
+        output.join("summary.json"),
+        serde_json::to_vec_pretty(
+            &json!({"captures":captures,"requested_logical_scale":scale.unwrap_or(1.0),"scope":"Synthetic native GUI rendering and embedded playback; no live services; null audio is not audible hardware acceptance","python_application_fallback":false}),
+        )?,
+    )?;
     Ok(())
 }
 fn renderer() -> eframe::Renderer {

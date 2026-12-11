@@ -27,6 +27,60 @@ const WINDOW: usize = 3000;
 const MAX_TOKENS: usize = 448;
 const TEMPERATURES: [f32; 6] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
 
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
+struct FeatureConfig {
+    feature_size: usize,
+    sampling_rate: usize,
+    hop_length: usize,
+    chunk_length: usize,
+    n_fft: usize,
+}
+impl Default for FeatureConfig {
+    fn default() -> Self {
+        Self {
+            feature_size: 80,
+            sampling_rate: RATE,
+            hop_length: HOP,
+            chunk_length: 30,
+            n_fft: FFT,
+        }
+    }
+}
+impl FeatureConfig {
+    fn load(folder: &Path) -> Result<Self> {
+        let path = folder.join("preprocessor_config.json");
+        let config = if path.is_file() {
+            match serde_json::from_slice::<serde_json::Value>(&std::fs::read(path)?) {
+                Ok(value) => serde_json::from_value::<Self>(value).map_err(error)?,
+                Err(failure) => {
+                    eprintln!("Could not load preprocessor config: {failure}");
+                    Self::default()
+                }
+            }
+        } else {
+            Self::default()
+        };
+        if config.feature_size == 0
+            || config.sampling_rate == 0
+            || config.hop_length == 0
+            || config.chunk_length == 0
+            || config.n_fft == 0
+        {
+            return Err(MediaError::value(
+                "Invalid Whisper feature extractor configuration",
+            ));
+        }
+        Ok(config)
+    }
+    fn max_frames(&self) -> usize {
+        self.chunk_length * self.sampling_rate / self.hop_length
+    }
+    fn time_per_frame(&self) -> f64 {
+        self.hop_length as f64 / self.sampling_rate as f64
+    }
+}
+
 fn error(value: impl std::fmt::Display) -> MediaError {
     MediaError::runtime(format!("ASR CTranslate2: {value}"))
 }
@@ -55,7 +109,6 @@ impl ASRSettings {
         for path in [
             self.model_dir.join("model.bin"),
             self.model_dir.join("config.json"),
-            self.model_dir.join("tokenizer.json"),
             self.vad_model.clone(),
         ] {
             if !path.is_file() {
@@ -134,10 +187,7 @@ fn cached_model(root: &Path) -> Option<PathBuf> {
         return None;
     }
     let path = root.join("snapshots").join(revision);
-    if path.join("model.bin").is_file()
-        && path.join("config.json").is_file()
-        && path.join("tokenizer.json").is_file()
-    {
+    if path.join("model.bin").is_file() && path.join("config.json").is_file() {
         Some(path)
     } else {
         None
@@ -163,6 +213,17 @@ pub fn resolve_model(
     ctx: &MediaContext,
     name: &str,
     cache: &Path,
+    progress: Option<&mut dyn FnMut(&str)>,
+) -> Result<PathBuf> {
+    resolve_model_revision(ctx, name, cache, None, progress)
+}
+
+/// Explicit immutable revision is used by reproducible model acceptance runs.
+pub fn resolve_model_revision(
+    ctx: &MediaContext,
+    name: &str,
+    cache: &Path,
+    pinned_revision: Option<&str>,
     mut progress: Option<&mut dyn FnMut(&str)>,
 ) -> Result<PathBuf> {
     use sha1::Sha1;
@@ -174,7 +235,19 @@ pub fn resolve_model(
     ctx.check()?;
     let repository = model_repository(name)?;
     let root = cache.join(format!("models--{}", repository.replace('/', "--")));
-    let previous = cached_model(&root);
+    if pinned_revision.is_some_and(|revision| !valid_revision(revision)) {
+        return Err(MediaError::value("Invalid pinned model revision"));
+    }
+    let previous = if let Some(revision) = pinned_revision {
+        let path = root.join("snapshots").join(revision);
+        if path.join("model.bin").is_file() && path.join("config.json").is_file() {
+            Some(path)
+        } else {
+            None
+        }
+    } else {
+        cached_model(&root)
+    };
     let offline = std::env::var("HF_HUB_OFFLINE").is_ok_and(|value| {
         matches!(
             value.to_ascii_uppercase().as_str(),
@@ -200,7 +273,8 @@ pub fn resolve_model(
         }
     };
     let metadata = authorize(client.get(format!(
-        "https://huggingface.co/api/models/{repository}/revision/main?blobs=true"
+        "https://huggingface.co/api/models/{repository}/revision/{}?blobs=true",
+        pinned_revision.unwrap_or("main")
     )))
     .send()
     .and_then(reqwest::blocking::Response::error_for_status)
@@ -220,6 +294,9 @@ pub fn resolve_model(
         .as_str()
         .filter(|revision| valid_revision(revision))
         .ok_or_else(|| error("Hub returned invalid model revision"))?;
+    if pinned_revision.is_some_and(|expected| revision != expected) {
+        return Err(error("Hub returned a different pinned revision"));
+    }
     let files = metadata["siblings"]
         .as_array()
         .ok_or_else(|| error("Hub returned no model files"))?;
@@ -308,12 +385,14 @@ pub fn resolve_model(
             .persist(&destination)
             .map_err(|e| MediaError::from(e.error))?;
     }
-    for name in ["model.bin", "config.json", "tokenizer.json"] {
+    for name in ["model.bin", "config.json"] {
         if !snapshot.join(name).is_file() {
             return Err(error(format!("Downloaded model missing {name}")));
         }
     }
-    douyin_storage::files::atomic_write_text(&root.join("refs/main"), revision)?;
+    if pinned_revision.is_none() {
+        douyin_storage::files::atomic_write_text(&root.join("refs/main"), revision)?;
+    }
     Ok(snapshot)
 }
 
@@ -336,6 +415,7 @@ struct NativeModel {
     _environment: Environment,
     mel_filters: Vec<f32>,
     n_mels: usize,
+    features: FeatureConfig,
     eot: usize,
     timestamp_begin: usize,
     sot_prev: usize,
@@ -348,6 +428,133 @@ fn token(tokenizer: &tokenizers::Tokenizer, name: &str) -> Result<usize> {
         .token_to_id(name)
         .map(|v| v as usize)
         .ok_or_else(|| error(format!("Tokenizer thiếu {name}")))
+}
+
+fn ensure_tokenizer(ctx: &MediaContext, folder: &Path, multilingual: bool) -> Result<PathBuf> {
+    use sha1::Sha1;
+    use sha2::{Digest, Sha256};
+    let existing = folder.join("tokenizer.json");
+    if existing.is_file() {
+        return Ok(existing);
+    }
+    let repository = if multilingual {
+        "openai/whisper-tiny"
+    } else {
+        "openai/whisper-tiny.en"
+    };
+    let root = default_model_cache().join(format!("models--{}", repository.replace('/', "--")));
+    let cached = std::fs::read_to_string(root.join("refs/main"))
+        .ok()
+        .filter(|revision| valid_revision(revision.trim()))
+        .map(|revision| {
+            root.join("snapshots")
+                .join(revision.trim())
+                .join("tokenizer.json")
+        })
+        .filter(|path| path.is_file());
+    if std::env::var("HF_HUB_OFFLINE")
+        .is_ok_and(|v| matches!(v.to_ascii_uppercase().as_str(), "1" | "ON" | "YES" | "TRUE"))
+    {
+        return cached
+            .ok_or_else(|| error("Whisper tokenizer chưa có trong bộ nhớ đệm ngoại tuyến."));
+    }
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(120))
+        .build()
+        .map_err(error)?;
+    let token = std::env::var("HF_TOKEN")
+        .ok()
+        .filter(|v| !v.trim().is_empty());
+    let authorize = |request: reqwest::blocking::RequestBuilder| {
+        if let Some(token) = &token {
+            request.bearer_auth(token.trim())
+        } else {
+            request
+        }
+    };
+    ctx.check()?;
+    let metadata = authorize(client.get(format!(
+        "https://huggingface.co/api/models/{repository}/revision/main?blobs=true"
+    )))
+    .send()
+    .and_then(reqwest::blocking::Response::error_for_status)
+    .and_then(reqwest::blocking::Response::json::<serde_json::Value>);
+    let metadata = match metadata {
+        Ok(value) => value,
+        Err(failure) => return cached.ok_or_else(|| error(failure)),
+    };
+    let revision = metadata["sha"]
+        .as_str()
+        .filter(|v| valid_revision(v))
+        .ok_or_else(|| error("Tokenizer revision invalid"))?;
+    let file = metadata["siblings"]
+        .as_array()
+        .and_then(|files| {
+            files
+                .iter()
+                .find(|file| file["rfilename"] == "tokenizer.json")
+        })
+        .ok_or_else(|| error("Fallback tokenizer missing"))?;
+    let size = file["size"]
+        .as_u64()
+        .or_else(|| file["lfs"]["size"].as_u64())
+        .ok_or_else(|| error("Tokenizer size missing"))?;
+    let snapshot = root.join("snapshots").join(revision);
+    std::fs::create_dir_all(&snapshot)?;
+    let target = snapshot.join("tokenizer.json");
+    if target.is_file() && std::fs::metadata(&target)?.len() == size {
+        return Ok(target);
+    }
+    let mut response = authorize(client.get(format!(
+        "https://huggingface.co/{repository}/resolve/{revision}/tokenizer.json"
+    )))
+    .send()
+    .and_then(reqwest::blocking::Response::error_for_status)
+    .map_err(error)?;
+    let mut staged = tempfile::NamedTempFile::new_in(&snapshot)?;
+    let mut sha256 = Sha256::new();
+    let mut sha1 = Sha1::new();
+    sha1.update(format!("blob {size}\0").as_bytes());
+    let mut count = 0_u64;
+    let mut buffer = vec![0_u8; 65536];
+    loop {
+        ctx.check()?;
+        let n = response.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        count += n as u64;
+        if count > size {
+            return Err(error("Tokenizer exceeds declared size"));
+        }
+        sha256.update(&buffer[..n]);
+        sha1.update(&buffer[..n]);
+        staged.write_all(&buffer[..n])?;
+    }
+    if count != size {
+        return Err(error("Tokenizer download incomplete"));
+    }
+    if let Some(expected) = file["lfs"]["sha256"]
+        .as_str()
+        .or_else(|| file["lfs"]["oid"].as_str())
+    {
+        if hex::encode(sha256.finalize()) != expected {
+            return Err(error("Tokenizer SHA-256 mismatch"));
+        }
+    } else if let Some(expected) = file["blobId"].as_str() {
+        if hex::encode(sha1.finalize()) != expected {
+            return Err(error("Tokenizer Git blob digest mismatch"));
+        }
+    } else {
+        return Err(error("Tokenizer has no verifiable digest"));
+    }
+    staged.as_file().sync_all()?;
+    ctx.check()?;
+    staged
+        .persist(&target)
+        .map_err(|e| MediaError::from(e.error))?;
+    douyin_storage::files::atomic_write_text(&root.join("refs/main"), revision)?;
+    Ok(target)
 }
 
 impl NativeModel {
@@ -369,8 +576,8 @@ impl NativeModel {
             ..Config::default()
         };
         let whisper = Whisper::new(&settings.model_dir, config).map_err(error)?;
-        let tokenizer = tokenizers::Tokenizer::from_file(settings.model_dir.join("tokenizer.json"))
-            .map_err(error)?;
+        let tokenizer_path = ensure_tokenizer(ctx, &settings.model_dir, whisper.is_multilingual())?;
+        let tokenizer = tokenizers::Tokenizer::from_file(tokenizer_path).map_err(error)?;
         let eot = token(&tokenizer, "<|endoftext|>")?;
         let timestamp_begin = token(&tokenizer, "<|notimestamps|>")? + 1;
         let sot_prev = token(&tokenizer, "<|startofprev|>")?;
@@ -381,14 +588,16 @@ impl NativeModel {
         }
         let suppress_tokens = suppressed_tokens(&tokenizer)?;
         let (environment, vad) = vad_session(&settings.vad_model, settings.runtime.as_deref())?;
-        let n_mels = whisper.n_mels();
+        let features = FeatureConfig::load(&settings.model_dir)?;
+        let n_mels = features.feature_size;
         Ok(Self {
             whisper,
             tokenizer,
             vad,
             _environment: environment,
-            mel_filters: mel_filters(n_mels),
+            mel_filters: mel_filters(n_mels, &features),
             n_mels,
+            features,
             eot,
             timestamp_begin,
             sot_prev,
@@ -461,27 +670,28 @@ impl NativeModel {
         audio: &[f32],
         progress: &mut Option<&mut dyn FnMut(&str)>,
     ) -> Result<Vec<(f64, f64, String)>> {
-        let duration = audio.len() as f64 / RATE as f64;
+        let duration = audio.len() as f64 / self.features.sampling_rate as f64;
         let probabilities = self.speech_probabilities(ctx, audio)?;
         let chunks = speech_chunks(&probabilities, audio.len());
         let speech: Vec<f32> = chunks
             .iter()
             .flat_map(|chunk| audio[chunk.start..chunk.end].iter().copied())
             .collect();
-        let features = log_mel(&speech, self.n_mels, &self.mel_filters, ctx)?;
-        let content_frames = features.len() / self.n_mels - 1;
+        let features = log_mel(&speech, &self.features, &self.mel_filters, ctx)?;
+        let content_frames = (features.len() / self.n_mels).saturating_sub(1);
         let mut seek = 0;
         let mut previous_tokens = Vec::new();
         let mut prompt_reset_since = 0;
         let mut captions = Vec::new();
         while seek < content_frames {
             ctx.check()?;
-            let segment_size = WINDOW.min(content_frames - seek);
+            let segment_size = self.features.max_frames().min(content_frames - seek);
             let mut segment = vec![0.0_f32; self.n_mels * WINDOW];
             let frame_count = features.len() / self.n_mels;
             for mel in 0..self.n_mels {
-                segment[mel * WINDOW..mel * WINDOW + segment_size].copy_from_slice(
-                    &features[mel * frame_count + seek..mel * frame_count + seek + segment_size],
+                let copied = segment_size.min(WINDOW);
+                segment[mel * WINDOW..mel * WINDOW + copied].copy_from_slice(
+                    &features[mel * frame_count + seek..mel * frame_count + seek + copied],
                 );
             }
             let storage = StorageView::new(&[1, self.n_mels, WINDOW], &mut segment, Device::CPU)
@@ -506,8 +716,13 @@ impl NativeModel {
                 .sequences_ids
                 .first()
                 .ok_or_else(|| error("Whisper returned no hypothesis"))?;
-            let (segments, next_seek) =
-                split_timestamps(tokens, self.timestamp_begin, seek, segment_size);
+            let (segments, next_seek) = split_timestamps_at(
+                tokens,
+                self.timestamp_begin,
+                seek,
+                segment_size,
+                self.features.time_per_frame(),
+            );
             if next_seek <= seek {
                 return Err(error("Whisper timestamp sequence did not advance"));
             }
@@ -522,8 +737,13 @@ impl NativeModel {
                     (segment.start, segment.end)
                 } else {
                     (
-                        original_time(segment.start, &chunks, false)?,
-                        original_time(segment.end, &chunks, true)?,
+                        original_time_at(
+                            segment.start,
+                            &chunks,
+                            false,
+                            self.features.sampling_rate,
+                        )?,
+                        original_time_at(segment.end, &chunks, true, self.features.sampling_rate)?,
                     )
                 };
                 ctx.check()?;
@@ -575,7 +795,7 @@ impl NativeModel {
             };
             let mut results = self
                 .whisper
-                .generate(encoded, &[prompt.clone()], &options)
+                .generate(encoded, std::slice::from_ref(&prompt), &options)
                 .map_err(error)?;
             let result = results
                 .pop()
@@ -644,7 +864,8 @@ pub fn vad_for_file(
     Ok(speech_chunks(&probabilities, audio.len()))
 }
 
-static MODELS: OnceLock<Mutex<VecDeque<((ASRSettings, usize), NativeModel)>>> = OnceLock::new();
+type ModelCache = VecDeque<((ASRSettings, usize), NativeModel)>;
+static MODELS: OnceLock<Mutex<ModelCache>> = OnceLock::new();
 
 /// Transcribes into a completely generated, atomically published SRT. No Python
 /// application or third-party Python ASR executable is invoked.
@@ -678,7 +899,7 @@ pub fn transcribe_to_srt(
     let (_, model) = models
         .back_mut()
         .ok_or_else(|| error("ASR model cache empty"))?;
-    let audio = decode_audio(ctx, source)?;
+    let audio = decode_audio_at(ctx, source, model.features.sampling_rate)?;
     let captions = model.transcribe(ctx, &audio, &mut progress)?;
     drop(models);
     ctx.check()?;
@@ -708,6 +929,9 @@ pub fn transcribe_to_srt(
 }
 
 fn decode_audio(ctx: &MediaContext, source: &Path) -> Result<Vec<f32>> {
+    decode_audio_at(ctx, source, RATE)
+}
+fn decode_audio_at(ctx: &MediaContext, source: &Path, rate: usize) -> Result<Vec<f32>> {
     if !source.is_file() {
         return Err(MediaError::missing(source));
     }
@@ -734,7 +958,7 @@ fn decode_audio(ctx: &MediaContext, source: &Path) -> Result<Vec<f32>> {
             "-ac",
             "1",
             "-ar",
-            "16000",
+            &rate.to_string(),
             "-c:a",
             "pcm_s16le",
         ]
@@ -847,13 +1071,23 @@ fn timestamp(seconds: f64) -> Result<String> {
     ))
 }
 
+#[cfg(test)]
 fn split_timestamps(
     tokens: &[usize],
     begin: usize,
     seek: usize,
     size: usize,
 ) -> (Vec<Segment>, usize) {
-    let offset = seek as f64 * 0.01;
+    split_timestamps_at(tokens, begin, seek, size, 0.01)
+}
+fn split_timestamps_at(
+    tokens: &[usize],
+    begin: usize,
+    seek: usize,
+    size: usize,
+    time_per_frame: f64,
+) -> (Vec<Segment>, usize) {
+    let offset = seek as f64 * time_per_frame;
     let single =
         tokens.len() >= 2 && tokens[tokens.len() - 2] < begin && tokens[tokens.len() - 1] >= begin;
     let mut boundaries: Vec<usize> = (1..tokens.len())
@@ -889,7 +1123,7 @@ fn split_timestamps(
             .find(|&&token| token >= begin)
             .filter(|&&token| token != begin)
             .map(|&token| (token - begin) as f64 * 0.02)
-            .unwrap_or(size as f64 * 0.01);
+            .unwrap_or(size as f64 * time_per_frame);
         (
             vec![Segment {
                 start: offset,
@@ -901,8 +1135,12 @@ fn split_timestamps(
     }
 }
 
+#[cfg(test)]
 fn original_time(time: f64, chunks: &[SpeechChunk], is_end: bool) -> Result<f64> {
-    let sample = (time * RATE as f64) as usize;
+    original_time_at(time, chunks, is_end, RATE)
+}
+fn original_time_at(time: f64, chunks: &[SpeechChunk], is_end: bool, rate: usize) -> Result<f64> {
+    let sample = (time * rate as f64) as usize;
     let mut previous_end = 0;
     let mut silence = 0;
     let mut index = chunks.len().saturating_sub(1);
@@ -920,7 +1158,7 @@ fn original_time(time: f64, chunks: &[SpeechChunk], is_end: bool) -> Result<f64>
     let silence = offsets
         .get(index)
         .ok_or_else(|| error("No speech timestamp map"))?;
-    douyin_domain::numbers::round_float(*silence as f64 / RATE as f64 + time, 2).map_err(error)
+    douyin_domain::numbers::round_float(*silence as f64 / rate as f64 + time, 2).map_err(error)
 }
 
 /// Silero's default 0.5/0.35 hysteresis, 2s silence and 400ms padding.
@@ -984,7 +1222,8 @@ fn speech_chunks(probabilities: &[f32], samples: usize) -> Vec<SpeechChunk> {
     chunks
 }
 
-fn mel_filters(n_mels: usize) -> Vec<f32> {
+fn mel_filters(n_mels: usize, config: &FeatureConfig) -> Vec<f32> {
+    let fft = config.n_fft;
     let mut frequencies = Vec::with_capacity(n_mels + 2);
     for i in 0..n_mels + 2 {
         let mel = 45.245640471924965 * i as f64 / (n_mels + 1) as f64;
@@ -994,15 +1233,15 @@ fn mel_filters(n_mels: usize) -> Vec<f32> {
             (200.0 / 3.0) * mel
         });
     }
-    let mut filters = vec![0.0_f32; n_mels * (FFT / 2 + 1)];
+    let mut filters = vec![0.0_f32; n_mels * (fft / 2 + 1)];
     for mel in 0..n_mels {
         let norm = 2.0 / (frequencies[mel + 2] - frequencies[mel]);
-        for bin in 0..FFT / 2 + 1 {
-            let frequency = bin as f64 * RATE as f64 / FFT as f64;
+        for bin in 0..fft / 2 + 1 {
+            let frequency = bin as f64 * config.sampling_rate as f64 / fft as f64;
             let lower = (frequency - frequencies[mel]) / (frequencies[mel + 1] - frequencies[mel]);
             let upper =
                 (frequencies[mel + 2] - frequency) / (frequencies[mel + 2] - frequencies[mel + 1]);
-            filters[mel * (FFT / 2 + 1) + bin] = (lower.min(upper).max(0.0) * norm) as f32;
+            filters[mel * (fft / 2 + 1) + bin] = (lower.min(upper).max(0.0) * norm) as f32;
         }
     }
     filters
@@ -1021,28 +1260,36 @@ fn reflected(index: isize, length: usize) -> usize {
     }
 }
 
-fn log_mel(audio: &[f32], n_mels: usize, filters: &[f32], ctx: &MediaContext) -> Result<Vec<f32>> {
+fn log_mel(
+    audio: &[f32],
+    config: &FeatureConfig,
+    filters: &[f32],
+    ctx: &MediaContext,
+) -> Result<Vec<f32>> {
+    let n_mels = config.feature_size;
+    let hop = config.hop_length;
+    let n_fft = config.n_fft;
     let length = audio.len() + HOP;
-    let frames = length / HOP; // center-pad FFT then drop final frame
+    let frames = (length + 2 * (n_fft / 2) - n_fft) / hop; // center-pad n_fft then drop final frame
     let mut planner = FftPlanner::<f64>::new();
-    let fft = planner.plan_fft_forward(FFT);
-    let window: Vec<f32> = (0..FFT)
-        .map(|i| (0.5 - 0.5 * (2.0 * std::f64::consts::PI * i as f64 / FFT as f64).cos()) as f32)
+    let fft = planner.plan_fft_forward(n_fft);
+    let window: Vec<f32> = (0..n_fft)
+        .map(|i| (0.5 - 0.5 * (2.0 * std::f64::consts::PI * i as f64 / n_fft as f64).cos()) as f32)
         .collect();
-    let mut input = vec![Complex::new(0.0_f64, 0.0); FFT];
+    let mut input = vec![Complex::new(0.0_f64, 0.0); n_fft];
     let mut result = vec![0.0_f32; n_mels * frames];
     let mut maximum = f32::NEG_INFINITY;
     for frame in 0..frames {
         if frame % 100 == 0 {
             ctx.check()?;
         }
-        for i in 0..FFT {
-            let position = reflected((frame * HOP + i) as isize - (FFT / 2) as isize, length);
+        for i in 0..n_fft {
+            let position = reflected((frame * hop + i) as isize - (n_fft / 2) as isize, length);
             let sample = audio.get(position).copied().unwrap_or(0.0);
             input[i] = Complex::new(f64::from(sample * window[i]), 0.0);
         }
         fft.process(&mut input);
-        let powers: Vec<f32> = input[..=FFT / 2]
+        let powers: Vec<f32> = input[..=n_fft / 2]
             .iter()
             .map(|v| {
                 let (re, im) = (v.re as f32, v.im as f32);
@@ -1052,8 +1299,8 @@ fn log_mel(audio: &[f32], n_mels: usize, filters: &[f32], ctx: &MediaContext) ->
             .collect();
         for mel in 0..n_mels {
             let mut sum = 0.0_f32;
-            for bin in 0..=FFT / 2 {
-                sum += filters[mel * (FFT / 2 + 1) + bin] * powers[bin];
+            for bin in 0..=n_fft / 2 {
+                sum += filters[mel * (n_fft / 2 + 1) + bin] * powers[bin];
             }
             let value = sum.max(1e-10).log10();
             result[mel * frames + frame] = value;
@@ -1112,6 +1359,86 @@ mod tests {
         assert_eq!(timestamp(0.0005)?, "00:00:00,000");
         assert_eq!(timestamp(0.0015)?, "00:00:00,002");
         assert_eq!(timestamp(3601.234)?, "01:00:01,234");
+        Ok(())
+    }
+
+    #[test]
+    fn feature_config_uses_defaults_and_preserves_supported_overrides() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let defaults = FeatureConfig::load(dir.path())?;
+        assert_eq!((defaults.feature_size, defaults.max_frames()), (80, 3000));
+        std::fs::write(
+            dir.path().join("preprocessor_config.json"),
+            r#"{"feature_size":128,"sampling_rate":16000,"hop_length":200,"chunk_length":20,"n_fft":512,"irrelevant":"retained by source"}"#,
+        )?;
+        let config = FeatureConfig::load(dir.path())?;
+        assert_eq!(config.max_frames(), 1600);
+        assert_eq!(config.time_per_frame(), 0.0125);
+        let filters = mel_filters(config.feature_size, &config);
+        assert_eq!(filters.len(), 128 * 257);
+        let ctx = MediaContext {
+            ffmpeg: PathBuf::new(),
+            ffprobe: PathBuf::new(),
+            threads: 1,
+            cancel: douyin_runtime::CancelToken::new(),
+        };
+        let features = log_mel(&vec![0.0; 16000], &config, &filters, &ctx)?;
+        assert_eq!(features.len(), 128 * 80);
+        assert!(features.iter().all(|value| value.is_finite()));
+        Ok(())
+    }
+
+    #[test]
+    fn model_aliases_and_cached_revision_do_not_escape_cache() -> Result<()> {
+        assert_eq!(model_repository("small")?, "Systran/faster-whisper-small");
+        assert_eq!(model_repository("large")?, model_repository("large-v3")?);
+        assert_eq!(
+            model_repository("custom-org/whisper")?,
+            "custom-org/whisper"
+        );
+        assert!(model_repository("../escape").is_err());
+        assert!(model_repository("unknown").is_err());
+        let dir = tempfile::tempdir()?;
+        std::fs::create_dir_all(dir.path().join("refs"))?;
+        std::fs::write(dir.path().join("refs/main"), "../../escape")?;
+        assert!(cached_model(dir.path()).is_none());
+        let revision = "a".repeat(40);
+        let snapshot = dir.path().join("snapshots").join(&revision);
+        std::fs::create_dir_all(&snapshot)?;
+        std::fs::write(snapshot.join("model.bin"), b"fixture")?;
+        std::fs::write(snapshot.join("config.json"), b"{}")?;
+        std::fs::write(dir.path().join("refs/main"), revision)?;
+        assert_eq!(cached_model(dir.path()), Some(snapshot));
+        Ok(())
+    }
+
+    #[test]
+    fn cancellation_before_inference_preserves_chosen_srt() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let target = dir.path().join("prior.srt");
+        std::fs::write(&target, "prior caption")?;
+        let ctx = MediaContext {
+            ffmpeg: PathBuf::new(),
+            ffprobe: PathBuf::new(),
+            threads: 1,
+            cancel: douyin_runtime::CancelToken::new(),
+        };
+        ctx.cancel.cancel();
+        let settings = ASRSettings::new(
+            dir.path().join("missing-model"),
+            dir.path().join("missing-vad"),
+        );
+        let failure = transcribe_to_srt(
+            &ctx,
+            &dir.path().join("missing-video"),
+            &target,
+            &settings,
+            None,
+        )
+        .err()
+        .ok_or_else(|| error("Cancelled ASR returned success"))?;
+        assert_eq!(failure.kind, "CancelledError");
+        assert_eq!(std::fs::read_to_string(target)?, "prior caption");
         Ok(())
     }
 }

@@ -31,6 +31,17 @@ pub struct NativeOCR {
 impl NativeOCR {
     pub fn new(ctx: &MediaContext, models: &OCRModels) -> Result<Self> {
         models.verify(ctx)?;
+        let native_version = core::get_version_string().map_err(error)?;
+        let ipp = core::get_ipp_version().map_err(error)?;
+        if native_version != "5.1.0"
+            || !ipp.contains("2026.1.0")
+            || !core::use_ipp().map_err(error)?
+        {
+            return Err(error(format!(
+                "OCR cần OpenCV 5.1.0 + IPP 2026.1.0 cùng bản đóng gói; hiện có {native_version} / {ipp}"
+            )));
+        }
+
         let environment = super::onnx_environment(models.runtime.as_deref())?;
         let load = |path: &Path| -> Result<Session> {
             Session::builder(&environment)

@@ -242,3 +242,11 @@
 {"fn": "media_contract", "args": [{"op": "command", "preset": {"width": 360, "height": 640, "fit": "blur", "brightness": 0.0, "saturation": 1.0, "trim_start": 0.0, "trim_end": null, "masks": [{"x": 0.1, "y": 0.7, "width": 0.8, "height": 0.1, "mode": "blur"}, {"x": 0.2, "y": 0.2, "width": 0.2, "height": 0.2, "mode": "solid"}]}, "threads": 2, "source": "source.mp4"}]}
 {"fn": "media_contract", "args": [{"op": "command", "preset": {"width": 360, "height": 640, "fit": "blur", "brightness": 0.2, "saturation": 0, "trim_start": 1.0, "trim_end": 2.0, "masks": [{"x": 0.1, "y": 0.7, "width": 0.8, "height": 0.1, "mode": "blur"}, {"x": 0.2, "y": 0.2, "width": 0.2, "height": 0.2, "mode": "solid"}]}, "threads": 2, "source": "source.mp4"}]}
 {"fn": "media_contract", "args": [{"op": "command", "preset": {"width": 360, "height": 640, "fit": "blur", "brightness": -0.5, "saturation": 2.0, "trim_start": 0, "trim_end": 3.0, "masks": [{"x": 0.1, "y": 0.7, "width": 0.8, "height": 0.1, "mode": "blur"}, {"x": 0.2, "y": 0.2, "width": 0.2, "height": 0.2, "mode": "solid"}]}, "threads": 2, "source": "source.mp4"}]}
+{"fn": "media_contract", "args": [{"op": "urls", "text": "https://v.douyin.com/abc。 https://v.douyin.com/abc"}]}
+{"fn": "media_contract", "args": [{"op": "urls", "text": "https://www.douyin.com/user/abc"}]}
+{"fn": "media_contract", "args": [{"op": "urls", "text": "https://douyin.com:443/video/abc"}]}
+{"fn": "media_contract", "args": [{"op": "urls", "text": "https://other.org/video"}]}
+{"fn": "media_contract", "args": [{"op": "urls", "text": "plain no link"}]}
+{"fn": "media_contract", "args": [{"op": "masks", "regions": [], "width": 360, "height": 640}]}
+{"fn": "media_contract", "args": [{"op": "masks", "regions": [{"x": 0.1, "y": 0.7, "width": 0.8, "height": 0.1, "mode": "blur"}], "width": 360, "height": 640}]}
+{"fn": "media_contract", "args": [{"op": "masks", "regions": [{"x": 0.9, "y": 0.9, "width": 0.3, "height": 0.3, "mode": "solid"}], "width": 360, "height": 640}]}

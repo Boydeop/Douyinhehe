@@ -2,5 +2,15 @@
   "schema": "rust-anything/front-door@1",
   "name": "DouyinhehePro",
   "commands": [],
-  "units": []
+  "units": [
+    {
+      "name": "domain",
+      "crate": "domain-rs",
+      "path": "../domain-rs",
+      "commands": [
+        "DouyinhehePro"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_DOMAIN"
+    }
+  ]
 }

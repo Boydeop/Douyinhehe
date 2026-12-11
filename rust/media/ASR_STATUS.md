@@ -76,16 +76,51 @@ No tolerance, accepted difference or baseline rewrite is used.
 
 ## Acceptance still open
 
-Actual model inference/SRT parity has **not passed locally**: Cloud Hub CONNECT
-requests are denied and no Whisper `model.bin` is installed. CI with official Hub
-access must execute the real corpus. The local Python VAD oracle was exercised
-with injected probability sequences to establish chunk/timestamp fixtures; that
-does not prove speech inference or recognition correctness.
+Native CTranslate2 CPU compilation/check passed. **Seven** native algorithm/API
+tests passed: timestamp splitting/restoration/rounding, VAD hysteresis/padding,
+model/cache identity, custom preprocessing and cancellation preserving an existing
+chosen SRT. The actual native `asr_oracle` binary was built and ran Silero v6/ORT
+inference. Four generated Mandarin/silence VAD cases passed exact boundaries,
+each against two stable original runs:
 
-The native build/check and algorithm tests are still being completed. No Windows
-or CUDA acceptance is claimed. CUDA is a distinct `native-asr-cuda` build with
+| Fixture | Duration | Original and native speech sample ranges |
+|---|---:|---|
+| Mandarin short | 18.846375 s | 0–301542 |
+| Mandarin pauses | 42.69275 s | 9984–317184; 359680–683084 |
+| Mandarin long | 87.3855 s | 0–301312; 343296–649984; 693504–1000192; 1042688–1349888 |
+| Silence | 5 s | No speech |
+
+Raw reports are under `/workspace/scratch/asr-vad-mandarin/`; synthetic audio and
+hash manifest are under `/workspace/scratch/asr-mandarin-fixtures/`. Silero model
+SHA256 is `4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2`.
+This is real VAD inference, not a claim of Whisper recognition correctness.
+
+Actual Whisper model inference/SRT parity has **not passed locally**: Cloud Hub
+CONNECT requests are denied and no Whisper `model.bin` is installed. The concrete
+`.github/workflows/rust-asr-parity.yml` runs the native model manager against an
+immutable official Tiny revision, records every file hash, then compares all four
+SRT/error and VAD cases without accepting differences. It preserves evidence and
+emits bounded failure annotations. That run must pass before acceptance.
+
+No Windows or CUDA acceptance is claimed. CUDA is a distinct `native-asr-cuda` build with
 CUDA/cuDNN runtime requirements; a CPU fallback is not substituted for a requested
 CUDA job.
+
+### Original dependency compatibility finding
+
+The original workspace environment contains PyAV **19.0.2**. Its `av.open` removed
+the `metadata_errors` keyword still used by FasterWhisper 1.2.1; the original real
+audio path therefore raises TypeError before VAD. Those failed comparison reports
+remain under `/workspace/scratch/asr-vad-parity/`, unchanged. No original source,
+virtual environment or recorded case was edited to hide that failure.
+
+The coordinator explicitly authorized a **separate** working reference environment
+at `/workspace/scratch/asr-oracle-compat`, using PyAV **16.1.0**, which satisfies
+the original declared `av>=11` dependency. It reuses the unchanged original
+FasterWhisper 1.2.1 / CTranslate2 4.9.1 / ORT 1.32.0 application code. The four VAD
+passes above refer to this documented compatible environment. They are not a claim
+that Rust matches the broken PyAV-19 environment, nor an accepted business-output
+difference. CI pins the same compatible reference versions and records its freeze.
 
 NumPy and Rust FFT/log/matrix implementations can differ in intermediate float32
 rounding (the reference zero-energy log-mel floor is -1.5000002). Internal feature
@@ -93,12 +128,13 @@ bit identity is not claimed. Exact application SRT equivalence on model/audio
 recordings remains the acceptance boundary; observed output differences are
 blockers and must not be hidden by tolerances or alternate transcription engines.
 
-Current feature-extraction constants match the standard official Whisper model
-configuration (16 kHz, FFT 400, hop 160, 30 seconds, model-reported mel count).
-Nonstandard `preprocessor_config.json` overrides and implicit fallback download of
-a missing tokenizer must be addressed before claiming every custom converted
-model supported by the original library. The normal shipped model selector and
-official model corpus must remain available.
+Feature extraction reads the same supported `preprocessor_config.json` fields
+(feature size, sample rate, FFT, hop and chunk length), with the original defaults
+and malformed-JSON fallback. Missing tokenizer files use the original OpenAI
+Tiny/Tiny.en multilingual-aware fallback repository and native verified cache/
+download path. These custom-model branches have code and configuration contracts;
+real custom-model inference still requires corpus acceptance alongside standard
+official-model inference.
 
 Primary sources read: installed `faster_whisper/transcribe.py`, `vad.py`,
 `feature_extractor.py`, `tokenizer.py`, `utils.py`; upstream

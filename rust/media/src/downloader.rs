@@ -599,3 +599,52 @@ mod tests {
         );
     }
 }
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DownloaderStatus {
+    pub ready: bool,
+    pub version: String,
+    pub origin: String,
+    pub diagnostic: String,
+    pub executable: String,
+}
+
+/// Report the actual standalone engine, preserving the original doctor field schema.
+pub fn downloader_status(ctx: &MediaContext, engines: &DownloadEngines) -> DownloaderStatus {
+    let Some(executable) = engines.ytdlp.as_ref() else {
+        return DownloaderStatus {
+            ready: false,
+            version: String::new(),
+            origin: "chưa cài".into(),
+            diagnostic: "Không có yt-dlp. Có thể dùng bản cập nhật chính thức trên Windows.".into(),
+            executable: String::new(),
+        };
+    };
+    let external = executable.starts_with(douyin_storage::user_data_dir().join("tools"));
+    let origin = if external {
+        "yt-dlp.exe cập nhật riêng"
+    } else {
+        "Engine yt-dlp đi kèm"
+    };
+    let result = process(ctx, executable, vec!["--version".into()], 12);
+    if let Ok(result) = result {
+        let version = String::from_utf8_lossy(&result.stdout).trim().to_owned();
+        let pattern = Regex::new(r"^\d{4}\.\d{2}\.\d{2}(?:\.\d+)?$");
+        if result.status == 0 && pattern.is_ok_and(|p| p.is_match(&version)) {
+            return DownloaderStatus {
+                ready: true,
+                version,
+                origin: origin.into(),
+                diagnostic: "Sẵn sàng. Việc tải còn tùy quyền truy cập của Douyin.".into(),
+                executable: executable.to_string_lossy().into_owned(),
+            };
+        }
+    }
+    DownloaderStatus {
+        ready: false,
+        version: String::new(),
+        origin: origin.into(),
+        diagnostic: "File yt-dlp đã tải không chạy được. Hãy cài lại từ nguồn chính thức.".into(),
+        executable: executable.to_string_lossy().into_owned(),
+    }
+}

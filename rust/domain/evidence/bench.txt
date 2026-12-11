@@ -1,5 +1,5 @@
 function                  cases orig ns/call Rust ns/call      speedup
-domain                     1137      1149128       113544 10.1x faster
+domain                     1141       224618        34816  6.5x faster
 
-Timed as callers call it, crossing included. Overall 10.1x faster (geometric mean); 1 of 1 function at least 1.1x faster.
+Timed as callers call it, crossing included. Overall 6.5x faster (geometric mean); 1 of 1 function at least 1.1x faster.
 Ship it: every function is faster in Rust, call included.
