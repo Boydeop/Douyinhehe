@@ -26,8 +26,11 @@ fn error(message: String) -> PyErr {
         class: &Bound<'py, pyo3::types::PyType>,
         base_str: &Bound<'py, PyAny>,
     ) -> Option<Bound<'py, pyo3::types::PyType>> {
-        static MADE: pyo3::sync::PyOnceLock<Py<pyo3::types::PyDict>> = pyo3::sync::PyOnceLock::new();
-        let made = MADE.get_or_init(py, || pyo3::types::PyDict::new(py).unbind()).bind(py);
+        static MADE: pyo3::sync::PyOnceLock<Py<pyo3::types::PyDict>> =
+            pyo3::sync::PyOnceLock::new();
+        let made = MADE
+            .get_or_init(py, || pyo3::types::PyDict::new(py).unbind())
+            .bind(py);
         if let Ok(Some(found)) = made.get_item(class) {
             return found.cast_into().ok();
         }
@@ -53,7 +56,14 @@ def make(rebuild):
                 None,
             )
             .ok()?;
-            Some(globals.get_item("make").ok()??.call1((rebuild,)).ok()?.unbind())
+            Some(
+                globals
+                    .get_item("make")
+                    .ok()??
+                    .call1((rebuild,))
+                    .ok()?
+                    .unbind(),
+            )
         });
         if let Some(reduce) = reduce {
             attrs.set_item("__reduce__", reduce.bind(py)).ok()?;
@@ -65,7 +75,9 @@ def make(rebuild):
             .ok()?
             .call1((class.name().ok()?, (class,), attrs))
             .ok()?;
-        let kept = made.call_method1("setdefault", (class, &built)).unwrap_or(built);
+        let kept = made
+            .call_method1("setdefault", (class, &built))
+            .unwrap_or(built);
         kept.cast_into().ok()
     }
     /// The class made without running its `__init__`, for a constructor that takes other arguments
@@ -78,7 +90,11 @@ def make(rebuild):
         text: &str,
     ) -> Option<Bound<'py, PyAny>> {
         let builtins = py.import("builtins").ok()?;
-        let base_str = builtins.getattr("BaseException").ok()?.getattr("__str__").ok()?;
+        let base_str = builtins
+            .getattr("BaseException")
+            .ok()?
+            .getattr("__str__")
+            .ok()?;
         let target = if class.getattr("__str__").ok()?.is(&base_str) {
             class.clone()
         } else {
@@ -123,13 +139,18 @@ def make(rebuild):
                 let top = module.split('.').next().unwrap_or(module);
                 match sys_modules.get_item(module) {
                     Ok(loaded) => loaded,
-                    Err(_) if ORIGINAL_PACKAGES.contains(&top) => py.import(module).ok()?.into_any(),
+                    Err(_) if ORIGINAL_PACKAGES.contains(&top) => {
+                        py.import(module).ok()?.into_any()
+                    }
                     Err(_) => return None,
                 }
             };
             let class = target_mod.getattr(name).ok()?;
             let class = class.cast_into::<pyo3::types::PyType>().ok()?;
-            if !class.is_subclass_of::<pyo3::exceptions::PyException>().ok()? {
+            if !class
+                .is_subclass_of::<pyo3::exceptions::PyException>()
+                .ok()?
+            {
                 return None;
             }
             let value = match class.call1((text,)) {
@@ -210,7 +231,11 @@ static NATIVE: pyo3::sync::PyOnceLock<Py<PyModule>> = pyo3::sync::PyOnceLock::ne
 #[pyfunction]
 #[pyo3(name = "_unpickled_error")]
 fn unpickled_error(py: Python<'_>, kind: &str, text: &str) -> Py<PyAny> {
-    error(format!("{kind}: {text}")).value(py).clone().into_any().unbind()
+    error(format!("{kind}: {text}"))
+        .value(py)
+        .clone()
+        .into_any()
+        .unbind()
 }
 
 fn media_contract_inner(payload: Bound<'_, PyAny>) -> Result<serde_json::Value, String> {
@@ -223,7 +248,9 @@ fn media_contract_inner(payload: Bound<'_, PyAny>) -> Result<serde_json::Value, 
 #[pyfunction]
 #[pyo3(name = "media_contract", signature = (payload))]
 fn media_contract_py(py: Python<'_>, payload: Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-    media_contract_inner(payload).map_err(crate::error).and_then(|v| crate::pyconv::ToPy::into_py(v, py))
+    media_contract_inner(payload)
+        .map_err(crate::error)
+        .and_then(|v| crate::pyconv::ToPy::into_py(v, py))
 }
 
 #[cfg(feature = "python-module")]

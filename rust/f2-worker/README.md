@@ -1,0 +1,13 @@
+# Native F2 protocol worker
+
+`cargo build --locked --release --manifest-path rust/f2-worker/Cargo.toml` builds `DouyinF2Worker(.exe)`. Place separately frozen upstream F2 at peer `F2Engine(.exe)`; `DOUYINHEHE_F2_ENGINE` can name a provider explicitly for isolated testing. No original application Python module is executed. The minimal provider entry is [../packaging/f2_provider_entry.py](../packaging/f2_provider_entry.py); it imports upstream F2 only.
+
+The existing native app passes a fresh session directory. This worker validates URL/mode/count, invokes `dy --mode one|post --url URL --path CANONICAL_FOLDER`, and adds `--max-counts N` only for nonzero post counts. It waits with inherited stdout/stderr and process group; it never detaches. The native app owns cancellation/timeouts for the wrapper and provider. Failed providers cannot publish a success manifest.
+
+Result publication follows the unchanged Python helper: `.mp4` files at least 1024 bytes, symlink containment, no recursive symlink-directory traversal, a maximum of 5000 results, sorted relative paths, exact compact Python JSON separators, same-directory temporary file, flush/fsync and atomic replacement. Windows paths use `dunce` canonicalization to avoid adding the unnecessary extended-path prefix to provider arguments.
+
+`--doctor` runs `F2Engine dy --help` with null stdin/stdout/stderr and no website requests. The bundle writes peer `F2Engine.version.json` with `version` from actual installed package metadata and `sha256` of the frozen executable. The worker rejects stale/malformed metadata and prints that verified version; absent metadata reports `unknown` in development.
+
+Validation: eight tests pass, including 52 original URL outcomes, 14 original Python integer conversions, byte-for-byte manifests with Unicode/threshold/symlink/absent-folder fixtures, 5001-result cap with old-file preservation, metadata hash binding, native fake-provider argument/doctor/failure tests, and Linux process-group cancellation. Run `cargo test --locked --manifest-path rust/f2-worker/Cargo.toml --features test-fixtures` and clippy with warnings denied. The original oracle needs only stdlib Python, selected via `DOUYINHEHE_ORACLE_PYTHON` or system `python3`/Windows `python`.
+
+These finite tests do not establish arbitrary urllib/argparse error-format equivalence, actual F2 provider compatibility, Windows process-tree cancellation, live access, full registry closure or cutover. CLI parser errors use clap formatting; native runtime errors omit Python tracebacks. Original sources stay unchanged as reference. Actual packaged provider/Windows acceptance remains required.

@@ -49,7 +49,7 @@ def main() -> int:
     candidates = list((Path(onnxruntime.__file__).resolve().parent / "capi").glob("libonnxruntime.so*"))
     runtime = args.runtime or (candidates[0] if candidates else Path(onnxruntime.__file__).resolve().parent / "capi/onnxruntime.dll")
     versions = {name: importlib.metadata.version(name) for name in ("rapidocr", "onnxruntime", "opencv-python-headless", "Pillow", "numpy", "pyclipper", "shapely")}
-    expected_versions = {"rapidocr":"3.10.0", "onnxruntime":"1.32.0", "opencv-python-headless":"5.1.0.95", "Pillow":"12.3.0", "numpy":"2.5.5"}
+    expected_versions = {"rapidocr":"3.10.0", "onnxruntime":"1.32.0", "opencv-python-headless":"5.1.0.95", "Pillow":"12.3.0", "numpy":"2.5.5", "pyclipper":"1.4.0", "shapely":"2.2.0"}
     if any(versions[name] != version for name,version in expected_versions.items()):
         raise RuntimeError(f"Original engine versions changed: {versions}")
     hashes = {name:digest(models/name) for name in MODEL_SHA}

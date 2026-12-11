@@ -6,6 +6,7 @@ pub mod credentials;
 pub mod files;
 pub mod identity;
 pub mod projects;
+mod python_values;
 pub mod settings;
 mod store;
 

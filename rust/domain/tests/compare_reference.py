@@ -38,6 +38,16 @@ def cases():
         case=report([['A','v','p',1,1,0,0]])
         case['value']['text']=prefix+case['value']['text']
         yield case
+    for count in [1,2,3]:
+        case=report([['A','v','p',1,1,0,0]])
+        case['value']['text']='\ufeff'*count+case['value']['text']
+        yield case
+    yield report([['ignored','A','v','p',1,1,0,0]],headers=['\ufeff\ufeffextra']+HEADER)
+    for coefficient in ['1','0','-0','12345','0.00001']:
+        for exponent in [-9223372036854775807,-9223372036854775806,-9223372036854775781,9223372036854775806,999999999999999999,1000000000000000000,-999999999999999999,-1999999999999999997,-1999999999999999998,-1000027,-1000026,-1000025,1000000,999999]:
+            yield report([['A','v','p',1,1,1,f'{coefficient}e{exponent}']])
+    for commission in ['1e'+'9'*100,'0e'+'9'*100,'1e'+'9'*100+'x']:
+        yield report([['A','v','p',1,1,1,commission]])
     for commission in ['0','-0','-0.00','0.005','2.675','1e-99999999','1e99999999','NaN','sNaN','NaNbad','sNaNbad','+-NaN','NaN123','sNaN123','Infinity','-Infinity','1_0.2_3','１.２３','bad','', '1000000000000000000.00000000001','0.0049999999999999999999999999999999','0.0050000000000000000000000000000001']:
         yield report([['Việt 中文','video','youtube',1000,10,1,commission]])
     yield report([['A','v','p',1,1,0,'1'],['A','v','p',1,1,0,'1']],limit=1)
@@ -48,7 +58,7 @@ def cases():
     yield report([['A','v']])
     yield report([],headers=['wrong'])
     yield report([['A'*131073,'v','p',1,1,0,0]])
-    for invalid in ['a','1.0','1__0','-1','+١_٢','\x1c10\x1f']:
+    for invalid in ['a','1.0','1__0','-1','+١_٢','\x1c10\x1f','\u200b','\xa0x\xa0','\u2028x\u2028','\u0378','\ue000','\U000e0001']:
         yield report([['A','v','p',invalid,10,1,'0']])
     for _ in range(250):
         rows=[]
@@ -69,6 +79,8 @@ def cases():
         text='\n\n'.join(f'{i}\n{c["start_end"]}\n{c["text"]}' for i,c in enumerate(captions,1))+'\n'
         yield {'action':'trim','value':{'text':text,'start':rng.choice([0.0005,1.0015,rng.random()*40]),'end':rng.choice([None,10.0005,50.0])}}
     yield {'action':'trim','value':{'text':'\ufeff1\n00:00:00,000 --> 00:00:01,000\nx','start':0,'end':None}}
+    for text in ['1\r00:00:00,000 --> 00:00:01,000\rTiếng Việt\r中文\r','\ufeff1\r00:00:00,000 --> 00:00:01,000\rx\r','1\r\n00:00:00,000 --> 00:00:01,000\rtext\r\n','\ufeff\ufeff1\r00:00:00,000 --> 00:00:01,000\rx\r']:
+        yield {'action':'trim','value':{'text':text,'start':0,'end':None}}
     for timing in [' 00:00:00,000 --> 00:00:01,000','00:00:00,000 --> 00:00:01,000 ','00:00:00,000\x1c-->\x1f00:00:01,000','00:00:00,000 --> 00:00:00,000','00:99:00,000 --> 01:00:00,000','bad']:
         yield {'action':'qc','value':{'captions':[{'start_end':timing,'text':'x'}],'max_chars':42,'max_cps':20}}
     for value in [{}, {' 中 ':' đầu ','中':'cuối'}, {'😀':'Việt'}, {'a':' '*5}, {'a':False}, {'a'*81:'x'}, {'a':'b'*121}, [], None, {'\x1ca':'\x1fb'}]:

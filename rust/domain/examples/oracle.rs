@@ -33,7 +33,7 @@ fn run(input: &Value) -> Result<Value> {
         }
         "trim" => {
             let source = string(value, "text")?;
-            let captions = subtitles::parse_srt(source.strip_prefix('\u{feff}').unwrap_or(source))?;
+            let captions = subtitles::parse_srt_file_text(source)?;
             let start = required(value, "start")?
                 .as_f64()
                 .ok_or_else(|| DomainError::new("TypeError", "start must be number"))?;

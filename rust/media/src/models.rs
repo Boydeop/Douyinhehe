@@ -143,8 +143,9 @@ pub use ocr::NativeOCR;
 mod asr;
 #[cfg(feature = "native-asr")]
 pub use asr::{
-    ASRSettings, SpeechChunk, default_model_cache, model_repository, resolve_model, resolve_model_revision,
-    transcribe_to_srt, vad_for_file,
+    ASRSettings, SpeechChunk, default_model_cache, features_for_file, model_repository,
+    resolve_model, resolve_model_revision, transcribe_to_srt, transcribe_to_srt_from_features,
+    vad_for_file,
 };
 
 /// One shared ONNX Runtime environment for both OCR and ASR in the desktop process.
@@ -225,6 +226,7 @@ pub fn offline_ocr_smoke_test(ctx: &MediaContext, models: &OCRModels) -> Result<
     .into_iter()
     .map(PathBuf::from)
     .find(|p| p.is_file())
+    .or_else(crate::overlay::bundled_cjk_font)
     .ok_or_else(|| {
         MediaError::runtime("Không tìm thấy font CJK để kiểm tra OCR trên hệ thống build.")
     })?;

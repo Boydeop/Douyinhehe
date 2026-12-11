@@ -71,6 +71,26 @@ impl FeatureConfig {
                 "Invalid Whisper feature extractor configuration",
             ));
         }
+        // NumPy rejects impossible array dimensions before allocating. Check all
+        // derived sizes before any addition/multiplication or Rust Vec allocation.
+        let maximum = isize::MAX as usize / std::mem::size_of::<f64>();
+        let bins = config.n_fft / 2 + 1;
+        if config
+            .feature_size
+            .checked_add(2)
+            .is_none_or(|size| size > maximum)
+            || config
+                .feature_size
+                .checked_mul(bins)
+                .is_none_or(|size| size > maximum)
+            || config.n_fft > maximum
+            || config
+                .chunk_length
+                .checked_mul(config.sampling_rate)
+                .is_none_or(|size| size > maximum)
+        {
+            return Err(MediaError::value("Maximum allowed size exceeded"));
+        }
         Ok(config)
     }
     fn max_frames(&self) -> usize {
@@ -668,6 +688,7 @@ impl NativeModel {
         &mut self,
         ctx: &MediaContext,
         audio: &[f32],
+        injected_features: Option<&[f32]>,
         progress: &mut Option<&mut dyn FnMut(&str)>,
     ) -> Result<Vec<(f64, f64, String)>> {
         let duration = audio.len() as f64 / self.features.sampling_rate as f64;
@@ -677,7 +698,19 @@ impl NativeModel {
             .iter()
             .flat_map(|chunk| audio[chunk.start..chunk.end].iter().copied())
             .collect();
-        let features = log_mel(&speech, &self.features, &self.mel_filters, ctx)?;
+        let generated_features;
+        let features = if let Some(features) = injected_features {
+            if features.is_empty()
+                || !features.len().is_multiple_of(self.n_mels)
+                || features.iter().any(|value| !value.is_finite())
+            {
+                return Err(MediaError::value("Invalid diagnostic feature tensor"));
+            }
+            features
+        } else {
+            generated_features = log_mel(&speech, &self.features, &self.mel_filters, ctx)?;
+            &generated_features
+        };
         let content_frames = (features.len() / self.n_mels).saturating_sub(1);
         let mut seek = 0;
         let mut previous_tokens = Vec::new();
@@ -708,6 +741,9 @@ impl NativeModel {
             prompt.extend_from_slice(&self.sot_sequence);
             let (result, avg_logprob, temperature) =
                 self.generate_fallback(ctx, &encoded, &prompt)?;
+            diagnostic_trace(
+                &serde_json::json!({"stage":"window","seek":seek,"segment_size":segment_size,"prompt":prompt,"tokens":result.sequences_ids.first(),"avg_logprob":avg_logprob,"temperature":temperature,"no_speech_prob":result.no_speech_prob}),
+            );
             if result.no_speech_prob > 0.6 && avg_logprob <= -1.0 {
                 seek += segment_size;
                 continue;
@@ -810,6 +846,9 @@ impl NativeModel {
                 .ok_or_else(|| error("Whisper returned no score"))?;
             let avg = f64::from(score) * tokens.len() as f64 / (tokens.len() + 1) as f64;
             let ratio = compression_ratio(self.text(tokens)?.trim())?;
+            diagnostic_trace(
+                &serde_json::json!({"stage":"attempt","temperature":temperature,"tokens":tokens,"score":score,"avg_logprob":avg,"compression_ratio":ratio,"no_speech_prob":result.no_speech_prob}),
+            );
             let fallback =
                 (ratio > 2.4 || avg < -1.0) && !(result.no_speech_prob > 0.6 && avg < -1.0);
             if !fallback {
@@ -830,6 +869,12 @@ impl NativeModel {
             .ok_or_else(|| error("Whisper fallback produced no candidates"))?;
         let (result, avg, _) = attempts.swap_remove(best);
         Ok((result, avg, 1.0))
+    }
+}
+
+fn diagnostic_trace(value: &serde_json::Value) {
+    if std::env::var_os("DOUYIN_ASR_DIAGNOSTIC_TRACE").is_some() {
+        eprintln!("ASR_DIAGNOSTIC {value}");
     }
 }
 
@@ -864,6 +909,41 @@ pub fn vad_for_file(
     Ok(speech_chunks(&probabilities, audio.len()))
 }
 
+/// Diagnostic boundary for the exact pre-encoder tensor; production PCM/VAD/
+/// feature code is shared, and no Whisper weights are required.
+pub fn features_for_file(
+    ctx: &MediaContext,
+    source: &Path,
+    model_dir: Option<&Path>,
+    vad_model: &Path,
+    runtime: Option<&Path>,
+) -> Result<(usize, usize, Vec<f32>)> {
+    let config = if let Some(folder) = model_dir {
+        FeatureConfig::load(folder)?
+    } else {
+        FeatureConfig::default()
+    };
+    let (_environment, mut vad) = vad_session(vad_model, runtime)?;
+    let audio = decode_audio_at(ctx, source, config.sampling_rate)?;
+    let probabilities = NativeModel::speech_probabilities_for(&mut vad, ctx, &audio)?;
+    let chunks = speech_chunks(&probabilities, audio.len());
+    let speech: Vec<f32> = chunks
+        .iter()
+        .flat_map(|chunk| audio[chunk.start..chunk.end].iter().copied())
+        .collect();
+    let output = log_mel(
+        &speech,
+        &config,
+        &mel_filters(config.feature_size, &config),
+        ctx,
+    )?;
+    Ok((
+        config.feature_size,
+        output.len() / config.feature_size,
+        output,
+    ))
+}
+
 type ModelCache = VecDeque<((ASRSettings, usize), NativeModel)>;
 static MODELS: OnceLock<Mutex<ModelCache>> = OnceLock::new();
 
@@ -874,6 +954,32 @@ pub fn transcribe_to_srt(
     source: &Path,
     target: &Path,
     settings: &ASRSettings,
+    progress: Option<&mut dyn FnMut(&str)>,
+) -> Result<PathBuf> {
+    transcribe_to_srt_inner(ctx, source, target, settings, None, progress)
+}
+
+/// Diagnostic acceptance boundary only: encode a caller-supplied pre-encoder
+/// tensor while preserving production VAD, decoding and timestamp restoration.
+/// This isolates feature arithmetic from CTranslate2 backend differences. The
+/// application never invokes this function; ordinary parity still tests features.
+pub fn transcribe_to_srt_from_features(
+    ctx: &MediaContext,
+    source: &Path,
+    target: &Path,
+    settings: &ASRSettings,
+    features: &[f32],
+    progress: Option<&mut dyn FnMut(&str)>,
+) -> Result<PathBuf> {
+    transcribe_to_srt_inner(ctx, source, target, settings, Some(features), progress)
+}
+
+fn transcribe_to_srt_inner(
+    ctx: &MediaContext,
+    source: &Path,
+    target: &Path,
+    settings: &ASRSettings,
+    features: Option<&[f32]>,
     mut progress: Option<&mut dyn FnMut(&str)>,
 ) -> Result<PathBuf> {
     let models = MODELS.get_or_init(|| Mutex::new(VecDeque::new()));
@@ -900,7 +1006,7 @@ pub fn transcribe_to_srt(
         .back_mut()
         .ok_or_else(|| error("ASR model cache empty"))?;
     let audio = decode_audio_at(ctx, source, model.features.sampling_rate)?;
-    let captions = model.transcribe(ctx, &audio, &mut progress)?;
+    let captions = model.transcribe(ctx, &audio, features, &mut progress)?;
     drop(models);
     ctx.check()?;
     if captions.is_empty() {
@@ -1385,6 +1491,16 @@ mod tests {
         let features = log_mel(&vec![0.0; 16000], &config, &filters, &ctx)?;
         assert_eq!(features.len(), 128 * 80);
         assert!(features.iter().all(|value| value.is_finite()));
+        for field in ["feature_size", "sampling_rate", "chunk_length", "n_fft"] {
+            std::fs::write(
+                dir.path().join("preprocessor_config.json"),
+                format!("{{\"{field}\":18446744073709551615}}"),
+            )?;
+            let failure = FeatureConfig::load(dir.path())
+                .expect_err("oversized model dimensions must fail before arithmetic/allocation");
+            assert_eq!(failure.kind, "ValueError");
+            assert_eq!(failure.message, "Maximum allowed size exceeded");
+        }
         Ok(())
     }
 

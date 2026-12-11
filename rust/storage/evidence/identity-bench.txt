@@ -1,5 +1,9 @@
-function                  cases orig ns/call Rust ns/call      speedup
-identity                    224        11447        10481  1.1x faster
-
-Timed as callers call it, crossing included. Overall 1.1x faster (geometric mean); 0 of 1 function at least 1.1x faster.
-Ship it: the function is not slower in Rust; it ties.
+[
+  {
+    "fn": "identity",
+    "cases": 224,
+    "original_ns": 12633.690203696555,
+    "rust_ns": 17437.973643349582,
+    "speedup": 0.7244930209258996
+  }
+]

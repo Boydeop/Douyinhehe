@@ -50,6 +50,38 @@ pub fn parse_created_posts(body: &Value, expected: &HashSet<String>) -> Result<V
         })
 }
 
+/// The JSON boundary must retain every requested ID. Non-string IDs are
+/// hashable in Python but cannot match the documented string receipt field.
+/// Never silently filter them and accept a partial response as complete.
+pub fn parse_created_posts_expected(body: &Value, expected: &[Value]) -> Result<Vec<ProviderPost>> {
+    for id in expected {
+        if id.is_array() || id.is_object() {
+            return Err(Error::new(
+                ErrorKind::Type,
+                format!(
+                    "unhashable type: '{}'",
+                    if id.is_array() { "list" } else { "dict" }
+                ),
+            ));
+        }
+    }
+    let strings: HashSet<String> = expected
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    let posts = parse_created_posts(body, &strings)?;
+    if expected.iter().any(|id| !id.is_string()) {
+        let mut error = Error::new(
+            ErrorKind::ReceiptUncertain,
+            "Postiz đã nhận lượt gửi nhưng receipt thiếu/trùng kênh hoặc sai cấu trúc. Cần đối soát trước khi gửi lại.",
+        );
+        error.partial_posts = posts;
+        return Err(error);
+    }
+    Ok(posts)
+}
+
 pub fn validate_postiz_url(base_url: &str) -> Result<String> {
     let value = base_url.trim_end_matches('/');
     let parsed = match url::Url::parse(value) {
@@ -336,7 +368,7 @@ impl PostizClient {
         if !video.is_file() {
             return Err(Error::new(ErrorKind::Io, format!("{}", video.display())));
         }
-        let mut seen = HashSet::new();
+        let mut seen: Vec<Value> = Vec::new();
         let mut posts = Vec::new();
         for entry in integrations {
             let id = entry.get("id").filter(|v| json_truthy(v));
@@ -353,10 +385,22 @@ impl PostizClient {
                 .ok_or_else(|| {
                     Error::validation("Cần cấu hình provider từ Postiz; không tự đoán quyền/API.")
                 })?;
-            let canonical_id = serde_json::to_string(id)?;
-            if !seen.insert(canonical_id) {
+            if id.is_array() || id.is_object() {
+                return Err(Error::new(
+                    ErrorKind::Type,
+                    format!(
+                        "unhashable type: '{}'",
+                        if id.is_array() { "list" } else { "dict" }
+                    ),
+                ));
+            }
+            if seen
+                .iter()
+                .any(|existing| douyin_storage::identity::python_value_equal(existing, id))
+            {
                 continue;
             }
+            seen.push(id.clone());
             if settings.get("__type").and_then(Value::as_str) != Some(provider) {
                 return Err(Error::validation("settings.__type phải trùng provider."));
             }
@@ -370,9 +414,9 @@ impl PostizClient {
         for post in &mut posts {
             post["value"][0]["image"] = json!([media.clone()]);
         }
-        let expected: HashSet<String> = posts
+        let expected: Vec<Value> = posts
             .iter()
-            .filter_map(|p| p["integration"]["id"].as_str().map(str::to_owned))
+            .map(|p| p["integration"]["id"].clone())
             .collect();
         let payload =
             json!({"type":"schedule","date":when,"shortLink":false,"tags":[],"posts":posts});
@@ -393,7 +437,7 @@ impl PostizClient {
                 "Postiz đã nhận lượt gửi nhưng receipt không phải JSON. Cần đối soát.",
             )
         })?;
-        let receipt = parse_created_posts(&body, &expected)?;
+        let receipt = parse_created_posts_expected(&body, &expected)?;
         Ok(ScheduleResult {
             response: body,
             scheduled_at: when,
@@ -464,10 +508,13 @@ impl PostizClient {
 }
 
 pub(crate) fn value_string(value: &Value) -> String {
-    value
-        .as_str()
-        .map(str::to_owned)
-        .unwrap_or_else(|| value.to_string())
+    match value {
+        Value::Bool(true) => "True".to_owned(),
+        Value::Bool(false) => "False".to_owned(),
+        Value::Null => "None".to_owned(),
+        Value::String(s) => s.clone(),
+        _ => value.to_string(),
+    }
 }
 pub(crate) fn json_truthy(value: &Value) -> bool {
     match value {
@@ -484,6 +531,7 @@ fn python_error_class(error: &Error) -> &'static str {
         ErrorKind::Http => "HTTPStatusError",
         ErrorKind::Network => "ConnectError",
         ErrorKind::Json => "JSONDecodeError",
+        ErrorKind::Type => "TypeError",
         _ => "ValueError",
     }
 }

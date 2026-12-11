@@ -1,0 +1,32 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.90s
+     Running unittests src/lib.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_desktop/72bc34a6aef177c6/out/douyin_desktop-72bc34a6aef177c6)
+
+running 23 tests
+test operations::tests::credential_names_preserve_existing_keyring_entries ... ok
+test tests::a_pending_channel_load_blocks_a_second_cold_load_without_http ... ok
+test tests::cancelled_asset_verification_preserves_actual_error_categories ... ok
+test tests::channel_form_emits_provider_type_and_integer_zero ... ok
+test tests::existing_output_choices_and_twelve_independent_clips_remain_available ... ok
+test tests::explicit_discard_is_required_to_switch_after_save_with_new_edits ... ok
+test playback::tests::close_cancels_inflight_probe_without_waiting_for_timeout ... ok
+test tests::legacy_project_boolean_masks_remain_unchanged_when_saved ... ok
+test tests::manual_asset_edit_invalidates_a_pending_generated_file ... ok
+test tests::generated_asset_attaches_to_its_original_clip_after_selection_changes ... ok
+test tests::native_geometry_summary_separates_storage_and_display ... ok
+test tests::obsolete_page_result_cannot_replace_current_page ... ok
+test tests::newer_edits_while_discard_dialog_open_require_a_new_decision ... ok
+test tests::obsolete_project_load_does_not_replace_newer_project ... ok
+test tests::report_completion_order_preserves_newest_table_and_provenance ... ok
+test tests::publication_flow_is_single_and_manual_retry_waits_for_completion ... ok
+test tests::save_completion_rechecks_edits_before_switch_and_cancel_retains_them ... ok
+test tests::selecting_a_different_report_path_alone_invalidates_old_result ... ok
+test tests::transcription_prepares_translation_inputs_without_attaching_to_unrelated_clip ... ok
+test tests::translation_and_voice_completion_do_not_rewrite_the_users_input_paths ... ok
+test tests::all_nine_pages_render_in_both_themes ... ok
+test tests::writable_paths_honor_the_home_override_and_never_use_app_bin ... ok
+test search::tests::matches_35_actual_original_alias_ranking_cases ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s

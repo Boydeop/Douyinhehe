@@ -229,6 +229,20 @@ impl SpikeApp {
                 self.smoke_phase,
                 context.pixels_per_point()
             );
+            if !success {
+                let detail = self
+                    .error
+                    .as_ref()
+                    .or(self.player.last_error.as_ref())
+                    .map_or(
+                        "No decoder error; inspect phase/frame/audio counters above.",
+                        String::as_str,
+                    );
+                eprintln!(
+                    "Native playback smoke failure: {}",
+                    detail.chars().take(2000).collect::<String>()
+                );
+            }
             self.player.close();
             self.smoke_start = None;
             context.send_viewport_cmd(egui::ViewportCommand::Close);

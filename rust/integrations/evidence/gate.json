@@ -1,12 +1,12 @@
 {
   "schema": "rust-anything/gate@1",
-  "at": "2026-12-10T13:42:44Z",
-  "port": "9ed6a95b01080e0b",
+  "at": "2026-12-11T07:50:38Z",
+  "port": "eddb6025c88c6089",
   "passed": true,
   "failed": [],
   "behavior": {
-    "matched": 51,
-    "total": 51
+    "matched": 63,
+    "total": 63
   },
   "checks": [
     {
@@ -42,7 +42,7 @@
     {
       "name": "size",
       "passed": true,
-      "detail": "15 lines of Rust for 75 lines of Python (0.2x)"
+      "detail": "15 lines of Rust for 127 lines of Python (0.1x)"
     },
     {
       "name": "literals",
@@ -62,7 +62,7 @@
     {
       "name": "tests",
       "passed": true,
-      "detail": "1 test, 2 assertions; saved as the baseline once gate passes"
+      "detail": "1 test, 2 assertions, none removed since the last passing gate"
     },
     {
       "name": "error cases",
@@ -82,12 +82,12 @@
     {
       "name": "recording",
       "passed": true,
-      "detail": "51 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 51 and dropped 0"
+      "detail": "63 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 63 and dropped 0"
     },
     {
       "name": "coverage",
       "passed": true,
-      "detail": "the recorded cases ran 69 of the original's 69 lines (100%)"
+      "detail": "the recorded cases ran 120 of the original's 120 lines (100%)"
     },
     {
       "name": "api",
@@ -97,7 +97,7 @@
     {
       "name": "behavior",
       "passed": true,
-      "detail": "51/51 recorded cases match"
+      "detail": "63/63 recorded cases match"
     },
     {
       "name": "held-out",

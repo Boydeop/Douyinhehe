@@ -1,0 +1,13 @@
+# Windows native engineering artifact
+
+Run `./rust/packaging/build_windows.ps1` from PowerShell 7.4+ in an x64 Visual Studio Developer environment with Rust 1.100.1, LLVM 19.1.7, CMake 3.31.6, Ninja 1.12.1 and build-time Python 3.12. The dedicated `rust-windows-build.yml` workflow supplies those tools and publishes an engineering artifact/evidence, without publishing a release or changing the original Python workflow.
+
+The script builds the real app with `--release --features native-models`, the native Rust F2 protocol worker and the native player acceptance executable. It compiles pinned OpenCV 5.1.0 with IPP 2026.1, copies actual DLLs and the Microsoft CRT, freezes only upstream `f2==0.0.1.7`, binds its version metadata to the actual provider hash, stages pinned FFmpeg 9.0.2 and yt-dlp 2026.11.23, extracts hash-verified OCR/ORT/Silero assets from pinned wheels and bundles immutable Noto CJK/OFL assets. Whisper weights retain the original optional/cache behavior.
+
+It preserves upstream notices and locked Cargo dependency license text, checks DLL import closure, records each component's SHA256/size, creates a ZIP, extracts that actual ZIP outside the checkout, removes Python/FFmpeg from PATH, and runs dependency/OCR/render/doctor/UI/player tests. Native window captures use an explicit null audio sink; this is not hardware audio or voice acceptance. Fresh Windows font/layout comparison runs the unchanged original twice against native output; no platform-font tolerance is accepted.
+
+Outputs are `dist/rust-windows/DouyinhehePro-Rust-Windows-x64-rc.zip`, `SHA256SUMS.txt` and `evidence/`. Build failure remains a release blocker. The ZIP is an engineering candidate at the unchanged `3.8.1rc1` baseline, with original registry/model/service/voice/hardware acceptance and full-app lift still open. Corresponding-source/commercial redistribution review remains governed by existing third-party notices. No workflow success or new artifact alone authorizes main cutover.
+
+The Windows [CRT policy](CRT_POLICY.md) aligns Rust/CXX/CTranslate2 and OpenCV with `/MT`; flags and the CMake cache are captured, and caller flags are restored. The pinned yt-dlp version is checked with `--version`; its upstream LICENSE and standalone third-party notice text are separately downloaded with fixed hashes (there is no unsupported `--license` invocation).
+
+OpenCV notices are copied as the complete installed `licenses/opencv5` tree, including prefixed IPP EULAs/third-party notices; the script rejects a missing IPP notice set. Other license collection also recognizes prefixed names rather than only names beginning with LICENSE/COPYING.

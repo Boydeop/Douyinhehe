@@ -39,15 +39,21 @@ fn operation(value: &Value) -> std::result::Result<Value, Value> {
                     json!([]),
                 )
             })?;
-            let expected: HashSet<String> = rows
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect();
-            super::parse_created_posts(&body, &expected)
+            super::postiz::parse_created_posts_expected(&body, rows)
                 .map(|rows| json!(rows))
-                .map_err(|e| failed("ReceiptUncertain", e.message, json!(e.partial_posts)))
+                .map_err(|e| {
+                    failed(
+                        if e.kind == crate::ErrorKind::Type {
+                            "TypeError"
+                        } else {
+                            "ReceiptUncertain"
+                        },
+                        e.message,
+                        json!(e.partial_posts),
+                    )
+                })
         }
+        Some("submission") => submission_operation(value),
         Some("gemini") => gemini_operation(value),
         Some("form") => {
             let schema = key(value, "schema")?;
@@ -238,4 +244,143 @@ fn gemini_operation(value: &Value) -> std::result::Result<Value, Value> {
     Ok(
         json!({"captions":result,"calls":calls.lock().map_err(|_|failed("RuntimeError","calls lock",json!([])))?.clone(),"cache":cache.0.lock().map_err(|_|failed("RuntimeError","cache lock",json!([])))?.clone()}),
     )
+}
+
+fn submission_operation(value: &Value) -> std::result::Result<Value, Value> {
+    use crate::submissions::{PublishRequest, SubmissionStore, submit_request};
+    use crate::{
+        CancelToken, Error, ErrorKind, HttpRequest, HttpResponse, HttpTransport, PostizClient,
+        Result,
+    };
+    use std::sync::{Arc, Mutex};
+    struct State {
+        row: Value,
+        writes: Vec<Value>,
+    }
+    struct Store {
+        state: Mutex<State>,
+        fail_accepted: bool,
+        lose_owner: bool,
+    }
+    impl SubmissionStore for Store {
+        fn begin_submission(&self, _: &str, _: &Value) -> Result<(Value, bool)> {
+            let mut state = self.state.lock().unwrap();
+            let created = state.row.is_null();
+            if created {
+                state.row = json!({"id":"submission","owner_token":"owner","status":"sending","receipt_json":"{}"});
+            }
+            Ok((state.row.clone(), created))
+        }
+        fn heartbeat_submission(&self, _: &str, token: &str) -> Result<bool> {
+            Ok(token == "owner")
+        }
+        fn update_submission(
+            &self,
+            id: &str,
+            status: &str,
+            receipt: &Value,
+            error: &str,
+            token: &str,
+        ) -> Result<()> {
+            let mut state = self.state.lock().unwrap();
+            state.writes.push(json!({"id":id,"status":status,"receipt":receipt,"error":error,"owner_token":token}));
+            if status == "accepted" && self.fail_accepted {
+                return Err(Error::new(ErrorKind::Io, "database is locked"));
+            }
+            if status == "unknown" && self.lose_owner {
+                return Err(Error::new(
+                    ErrorKind::Reconciliation,
+                    "Lượt gửi đã hết quyền sở hữu.",
+                ));
+            }
+            assert_eq!(token, "owner");
+            state.row["status"] = json!(status);
+            state.row["receipt_json"] = json!(receipt.to_string());
+            Ok(())
+        }
+    }
+    struct Transport {
+        calls: Arc<Mutex<Vec<Value>>>,
+        body: Value,
+    }
+    impl HttpTransport for Transport {
+        fn send(&self, request: HttpRequest) -> Result<HttpResponse> {
+            let upload = request.url.ends_with("/upload");
+            self.calls
+                .lock()
+                .unwrap()
+                .push(json!(if upload { "upload" } else { "posts" }));
+            Ok(HttpResponse {
+                status: 200,
+                body: serde_json::to_vec(&if upload {
+                    json!({"id":"media","path":"uploaded"})
+                } else {
+                    self.body.clone()
+                })?,
+            })
+        }
+    }
+    fn outcome(result: Result<Value>) -> Value {
+        match result {
+            Ok(receipt) => json!({"ok":true,"receipt":receipt}),
+            Err(error) => json!({"ok":false,"type":match error.kind {
+                ErrorKind::Io => "OSError",
+                ErrorKind::Reconciliation => "ReconciliationRequired",
+                ErrorKind::ReceiptUncertain => "ReceiptUncertain",
+                _ => "ValueError",
+            },"message":error.message}),
+        }
+    }
+    let run = || -> Result<Value> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("fixture.mp4");
+        std::fs::write(&path, b"fixture")?;
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let client = PostizClient::with_transport(
+            "synthetic",
+            "https://fixture.test",
+            Arc::new(Transport {
+                calls: calls.clone(),
+                body: value["body"].clone(),
+            }),
+        )?;
+        let store = Arc::new(Store {
+            state: Mutex::new(State {
+                row: Value::Null,
+                writes: Vec::new(),
+            }),
+            fail_accepted: value["fail_accepted"].as_bool().unwrap_or(false),
+            lose_owner: value["lose_owner"].as_bool().unwrap_or(false),
+        });
+        let request = PublishRequest {
+            asset: json!({"path":path,"sha256":"fixture"}),
+            scheduled_at: "2099-01-01T00:00:00.000Z".to_owned(),
+            integrations: value["expected"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|id| json!({"id":id,"provider":"youtube","settings":{"__type":"youtube"}}))
+                .collect(),
+            caption: "caption".to_owned(),
+            base_url: "https://fixture.test".to_owned(),
+        };
+        let first = outcome(submit_request(
+            store.clone(),
+            &client,
+            &request,
+            &CancelToken::new(),
+            &mut || Ok(()),
+        ));
+        let retry = outcome(submit_request(
+            store.clone(),
+            &client,
+            &request,
+            &CancelToken::new(),
+            &mut || Ok(()),
+        ));
+        let state = store.state.lock().unwrap();
+        let result = json!({"first":first,"retry":retry,"writes":state.writes,"status":state.row["status"],"calls":*calls.lock().unwrap()});
+        Ok(result)
+    };
+    run().map_err(|error| failed("RuntimeError", error.message, json!([])))
 }

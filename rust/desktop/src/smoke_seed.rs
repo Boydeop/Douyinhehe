@@ -91,6 +91,7 @@ pub fn font_bytes() -> Result<Option<Vec<u8>>> {
         PathBuf::from("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
         windows.join("Fonts/msyh.ttc"),
         windows.join("Fonts/simsun.ttc"),
+        crate::operations::tools_dir().join("../fonts/NotoSansCJKsc-Bold.otf"),
     ];
     for path in candidates {
         if path.is_file() {

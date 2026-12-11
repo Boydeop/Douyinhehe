@@ -1,0 +1,31 @@
+[package]
+name = "douyin_f2_worker"
+version = "3.8.1-rc.1"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "DouyinF2Worker"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+dunce = "1"
+sha2 = "0.10"
+num-bigint = "0.4"
+douyin_domain = { path = "../domain" }
+clap = { version = "4", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+url = "2"
+walkdir = "2"
+
+[workspace]
+
+[features]
+test-fixtures = []
+
+[[bin]]
+name = "F2FixtureEngine"
+path = "tests/support/engine.rs"
+required-features = ["test-fixtures"]

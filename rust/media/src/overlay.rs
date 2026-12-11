@@ -35,6 +35,11 @@ thread_local! {static FONT:RefCell<Option<FontSystem>>=const {RefCell::new(None)
 fn font_error(error: impl std::fmt::Display) -> MediaError {
     MediaError::runtime(format!("Không nạp được font CTA: {error}"))
 }
+pub(crate) fn bundled_cjk_font() -> Option<PathBuf> {
+    let app = std::env::current_exe().ok()?;
+    let file = app.parent()?.join("fonts/NotoSansCJKsc-Bold.otf");
+    file.is_file().then_some(file)
+}
 fn default_font() -> Result<PathBuf> {
     let options = [
         "C:/Windows/Fonts/arialbd.ttf",
@@ -48,9 +53,11 @@ fn default_font() -> Result<PathBuf> {
             return Ok(PathBuf::from(file));
         }
     }
-    Err(MediaError::runtime(
-        "Không tìm thấy font chữ để xuất CTA; hãy cài font hoặc cấu hình DOUYINHEHE_FONT.",
-    ))
+    bundled_cjk_font().ok_or_else(|| {
+        MediaError::runtime(
+            "Không tìm thấy font chữ để xuất CTA; hãy cài font hoặc cấu hình DOUYINHEHE_FONT.",
+        )
+    })
 }
 fn with_face<T>(size: u32, action: impl FnOnce(&Face, &[u8]) -> Result<T>) -> Result<T> {
     with_face_for(size, None, action)

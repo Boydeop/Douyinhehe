@@ -55,6 +55,29 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             task,
         ),
         "save_screenshot" => crate::smoke_seed::save_screenshot(payload),
+        "ffmpeg_check" => {
+            let context = context(task)?;
+            let mut versions = serde_json::Map::new();
+            for (name, program) in [("ffmpeg", context.ffmpeg), ("ffprobe", context.ffprobe)] {
+                let mut spec = douyin_runtime::process::ProcessSpec::new(program);
+                spec.args.push("-version".into());
+                spec.timeout = std::time::Duration::from_secs(15);
+                let output = douyin_runtime::process::run_process(&spec, &task.cancel, None)?;
+                if output.status != 0 {
+                    bail!("{name}: {}", String::from_utf8_lossy(&output.stderr));
+                }
+                versions.insert(
+                    name.into(),
+                    json!(
+                        String::from_utf8_lossy(&output.stdout)
+                            .lines()
+                            .next()
+                            .unwrap_or("")
+                    ),
+                );
+            }
+            Ok(Value::Object(versions))
+        }
         "initialize" => {
             let _ = store()?;
             let mut preferences = Preferences::load()?;
@@ -65,23 +88,8 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             }
             let root = douyin_storage::user_data_dir();
             let mut result = json!({"preferences":preferences,"root":root});
-            let windows = std::env::var_os("WINDIR")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("C:/Windows"));
-            let candidates = [
-                tools_dir().join("fonts/NotoSansCJK-Regular.ttc"),
-                tools_dir().join("../fonts/NotoSansCJK-Regular.ttc"),
-                PathBuf::from("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
-                windows.join("Fonts/msyh.ttc"),
-                windows.join("Fonts/simsun.ttc"),
-            ];
-            for font in candidates {
-                if font.is_file() && std::fs::metadata(&font)?.len() < 40_000_000 {
-                    result["font"] = json!(
-                        base64::engine::general_purpose::STANDARD.encode(std::fs::read(font)?)
-                    );
-                    break;
-                }
+            if let Some(font) = crate::smoke_seed::font_bytes()? {
+                result["font"] = json!(base64::engine::general_purpose::STANDARD.encode(font));
             }
             Ok(result)
         }
@@ -98,9 +106,47 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             Ok(json!({"files":result}))
         }
         "dialog" => {
-            let dialog =
+            let key = payload["key"].as_str().unwrap_or("");
+            let mut dialog =
                 rfd::FileDialog::new().set_title(payload["title"].as_str().unwrap_or("Chọn tệp"));
             let kind = payload["kind"].as_str().unwrap_or("file");
+            dialog = match key {
+                "open_project" | "save_project" => dialog
+                    .add_filter("Douyinhehe project", &["json"])
+                    .set_file_name("project.dhproject.json"),
+                "translate.dest" => dialog
+                    .add_filter("SubRip subtitles", &["srt"])
+                    .set_file_name("translated.vi.srt"),
+                "voice.dest" => dialog
+                    .add_filter("WAV audio", &["wav"])
+                    .set_file_name("narration.wav"),
+                "logs.dest" => dialog
+                    .add_filter("JSON lines log", &["jsonl"])
+                    .set_file_name("douyinhehe-log.jsonl"),
+                "batch.manifest" => dialog
+                    .add_filter("Manifest CSV / JSON", &["csv", "json"])
+                    .set_file_name("manifest.csv"),
+                "import" => {
+                    dialog.add_filter("Video", &["mp4", "mov", "mkv", "avi", "webm", "m4v"])
+                }
+                _ => dialog,
+            };
+            let current = forms.text(key);
+            if !current.is_empty() {
+                let current = Path::new(current);
+                if kind == "folder" {
+                    dialog = dialog.set_directory(current);
+                } else {
+                    if let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) {
+                        dialog = dialog.set_directory(parent);
+                    }
+                    if kind == "save"
+                        && let Some(name) = current.file_name()
+                    {
+                        dialog = dialog.set_file_name(name.to_string_lossy());
+                    }
+                }
+            }
             let files = match kind {
                 "folder" => dialog.pick_folder().into_iter().collect::<Vec<_>>(),
                 "save" => dialog.save_file().into_iter().collect(),
@@ -186,9 +232,8 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
         }
         "download" => {
             let ctx = context(task)?;
-            let engines = douyin_media::downloader::DownloadEngines::discover(
-                &douyin_storage::user_data_dir().join("tools"),
-            );
+            let engines =
+                douyin_media::downloader::DownloadEngines::discover(&writable_tools_dir());
             let urls = douyin_media::downloader::parse_douyin_urls(forms.text("download.urls"))?;
             let store = store()?;
             let mut files = Vec::new();
@@ -256,9 +301,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             let ctx = context(task)?;
             Ok(douyin_media::downloader::health(
                 &ctx,
-                &douyin_media::downloader::DownloadEngines::discover(
-                    &douyin_storage::user_data_dir().join("tools"),
-                ),
+                &douyin_media::downloader::DownloadEngines::discover(&writable_tools_dir()),
             ))
         }
         "save_project" => {
@@ -279,7 +322,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                     .context("Missing project filename")?,
             );
             let document = projects::load_project_with_validator(path, |value| {
-                let state: ClipEdit = serde_json::from_value(value.clone())?;
+                let state = ClipEdit::from_project_value(value)?;
                 state.preset().validate()?;
                 Ok(())
             })?;
@@ -320,8 +363,9 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                 let preset = clip.edit.preset();
                 preset.validate()?;
                 if let Some(subtitle) = &preset.subtitle {
-                    let captions =
-                        douyin_domain::subtitles::parse_srt(&std::fs::read_to_string(subtitle)?)?;
+                    let captions = douyin_domain::subtitles::parse_srt_file_text(
+                        &std::fs::read_to_string(subtitle)?,
+                    )?;
                     let issues = douyin_domain::subtitles::audit_captions(&captions, 42, 17.0)?;
                     if issues.iter().any(|issue| issue.severity == "error") {
                         bail!("SRT có timecode không hợp lệ. Sửa phụ đề trước khi xuất.");
@@ -443,7 +487,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
         )?),
         "srt_qc" => {
             let contents = std::fs::read_to_string(path(forms, "translate.src"))?;
-            let captions = douyin_domain::subtitles::parse_srt(&contents)?;
+            let captions = douyin_domain::subtitles::parse_srt_file_text(&contents)?;
             let issues = douyin_domain::subtitles::audit_captions(&captions, 42, 17.0)?;
             Ok(
                 json!({"captions":captions,"issues":issues,"text":douyin_domain::subtitles::format_srt(&captions)}),
@@ -471,7 +515,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                 bail!("Phải dùng file SRT đích khác file nguồn.");
             }
             let source = std::fs::read_to_string(path(forms, "translate.src"))?;
-            let captions = douyin_domain::subtitles::parse_srt(&source)?;
+            let captions = douyin_domain::subtitles::parse_srt_file_text(&source)?;
             let captions: Vec<_> = captions
                 .into_iter()
                 .map(|c| douyin_integrations::gemini::Caption {
@@ -593,7 +637,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
         }
         "download_update" => Ok(douyin_media::downloader_update::update_ytdlp(
             &context(task)?,
-            &douyin_storage::user_data_dir().join("tools"),
+            &writable_tools_dir(),
             payload["confirmed"] == true,
         )?),
         "voices" => Ok(serde_json::to_value(douyin_media::tts::system_voices()?)?),
@@ -680,20 +724,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
                 &client,
                 &request,
                 &task.cancel,
-                &mut || {
-                    asset
-                        .verify_with(&|| {
-                            task.check()?;
-                            Ok(())
-                        })
-                        .map_err(|e| {
-                            if task.cancel.is_cancelled() {
-                                douyin_integrations::Error::cancelled()
-                            } else {
-                                douyin_integrations::Error::validation(e.to_string())
-                            }
-                        })
-                },
+                &mut || verify_publish_asset(&asset, &task.cancel),
             )?;
             Ok(result)
         }
@@ -880,15 +911,6 @@ fn validate_reconcile(row: &Value) -> Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn credential_names_preserve_existing_keyring_entries() {
-        assert_eq!(super::GEMINI_SECRET, "gemini");
-        assert_eq!(super::POSTIZ_SECRET, "postiz");
-    }
-}
-
 fn validate_target(forms: &Forms, key: &str, extension: &str, message: &str) -> Result<()> {
     let raw = forms.text(key);
     if raw.trim().is_empty()
@@ -900,4 +922,28 @@ fn validate_target(forms: &Forms, key: &str, extension: &str, message: &str) -> 
         bail!("{message}");
     }
     Ok(())
+}
+
+pub(crate) fn writable_tools_dir() -> PathBuf {
+    douyin_storage::user_data_dir().join("tools")
+}
+pub(crate) fn verify_publish_asset(
+    asset: &AssetRef,
+    cancel: &douyin_runtime::CancelToken,
+) -> douyin_integrations::Result<()> {
+    asset
+        .verify_with(&|| {
+            cancel.check()?;
+            Ok(())
+        })
+        .map_err(douyin_integrations::classify_asset_error)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn credential_names_preserve_existing_keyring_entries() {
+        assert_eq!(super::GEMINI_SECRET, "gemini");
+        assert_eq!(super::POSTIZ_SECRET, "postiz");
+    }
 }

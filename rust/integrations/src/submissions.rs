@@ -153,6 +153,7 @@ pub fn submit_request(
         .ok_or_else(|| Error::validation("Submission không có owner token."))?
         .to_owned();
     let mut receipt = json!({"submission_id":submission["id"],"scheduled_at":request.scheduled_at,"target_count":request.integrations.len(),"provider_ids":[],"provider_posts":[],"media":null});
+    let mut remote_accepted = false;
     let result = (|| {
         verify_asset()?;
         if !store.heartbeat_submission(&id, &token)? {
@@ -184,7 +185,7 @@ pub fn submit_request(
             }
             Ok(())
         };
-        client.schedule(
+        let result = client.schedule(
             Path::new(path),
             scheduled,
             &request.integrations,
@@ -192,16 +193,19 @@ pub fn submit_request(
             cancel,
             &mut uploaded,
             &mut verify,
-        )
+        )?;
+        drop(_lease);
+        remote_accepted = true;
+        receipt["provider_ids"] = json!(result.provider_ids);
+        receipt["provider_posts"] = json!(result.provider_posts);
+        receipt["status"] = json!("accepted");
+        // Persistence belongs inside the guarded operation too: a transient
+        // accepted-write failure must retain the remote evidence as unknown.
+        store.update_submission(&id, "accepted", &receipt, "", &token)?;
+        Ok(())
     })();
     match result {
-        Ok(result) => {
-            receipt["provider_ids"] = json!(result.provider_ids);
-            receipt["provider_posts"] = json!(result.provider_posts);
-            receipt["status"] = json!("accepted");
-            store.update_submission(&id, "accepted", &receipt, "", &token)?;
-            Ok(receipt)
-        }
+        Ok(()) => Ok(receipt),
         Err(error) => {
             if error.kind == ErrorKind::ReceiptUncertain {
                 receipt["provider_ids"] = json!(
@@ -213,7 +217,9 @@ pub fn submit_request(
                 );
                 receipt["provider_posts"] = json!(error.partial_posts);
             }
-            let status = if error.kind == ErrorKind::Cancelled {
+            let status = if remote_accepted {
+                "unknown"
+            } else if error.kind == ErrorKind::Cancelled {
                 "not_sent"
             } else if error.definitive() {
                 "rejected"
@@ -314,7 +320,11 @@ pub fn submit_captured(
     cancel: &CancelToken,
 ) -> Result<Value> {
     let asset: douyin_storage::assets::AssetRef = serde_json::from_value(request.asset.clone())?;
-    let mut verify = || asset.verify().map_err(crate::storage_error);
+    let mut verify = || {
+        asset
+            .verify_with(&|| cancel.check().map_err(anyhow::Error::from))
+            .map_err(crate::classify_asset_error)
+    };
     submit_request(store, client, request, cancel, &mut verify)
 }
 

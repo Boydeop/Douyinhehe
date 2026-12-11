@@ -6,3 +6,6 @@ rust/tooling/*.patch -whitespace
 *.rs text eol=lf
 *.toml text eol=lf
 *.yml text eol=lf
+
+# Preserve upstream font licensing verbatim.
+rust/reference/media/fonts/LICENSE.txt -whitespace

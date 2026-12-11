@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             scale: '1'
           - os: windows-latest
             scale: '1'
@@ -40,16 +40,37 @@ jobs:
           workspaces: |
             rust/runtime -> ../../rust-target
             rust/desktop-spike -> ../../rust-target
-          key: native-playback-${{ matrix.os }}
+          key: native-playback-llvm19-v2-${{ matrix.os }}
       - name: Linux runtime and native window dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libclang-dev libxkbcommon-dev libegl1-mesa-dev xvfb
+          sudo apt-get install -y ffmpeg clang-19 libclang-19-dev llvm-19-dev libxkbcommon-dev libegl1-mesa-dev xvfb
+          clang-19 --version
+          llvm-config-19 --version
+          resource_dir="$(clang-19 -print-resource-dir)"
+          test -f "$resource_dir/include/stddef.h"
+          # Bindgen and the C compiler must agree on target/header layout.
+          # An unpinned libclang generated opaque ma_device/ma_context records
+          # in the first Ubuntu run, which cannot satisfy the safe Rust wrapper.
+          {
+            echo 'LIBCLANG_PATH=/usr/lib/llvm-19/lib'
+            echo 'LLVM_CONFIG_PATH=/usr/bin/llvm-config-19'
+            echo 'CC=clang-19'
+            echo 'CXX=clang++-19'
+            echo "BINDGEN_EXTRA_CLANG_ARGS=-resource-dir=$resource_dir --target=$(clang-19 -dumpmachine)"
+          } >> "$GITHUB_ENV"
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
       - name: Windows native media tools
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          choco install llvm --version=19.1.7 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'LLVM installation failed' }
+          & 'C:\Program Files\LLVM\bin\clang.exe' --version
           choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
           if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
           $env:LIBCLANG_PATH = 'C:\Program Files\LLVM\bin'

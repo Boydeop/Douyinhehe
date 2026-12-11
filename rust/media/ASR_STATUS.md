@@ -128,6 +128,39 @@ bit identity is not claimed. Exact application SRT equivalence on model/audio
 recordings remains the acceptance boundary; observed output differences are
 blockers and must not be hidden by tolerances or alternate transcription engines.
 
+### Actual official-model CI blocker and controlled diagnostic
+
+Runner execution `48701649007` fetched the official pinned Tiny model through the
+native downloader and built the real CPU backend. All four Silero cases and the
+short/silence SRT cases passed. Pauses and long audio **failed exact SRT parity**:
+pauses should return the original no-speech ValueError, but native produced text;
+the long clip's final text and end timestamp differed (69.120 vs 69.160 seconds).
+Those are unresolved blockers, not accepted differences. The original stays on
+CTranslate2 4.9.1; native's 4.9.2 source and RUY kernel require diagnosis against
+the original wheel's MKL build.
+
+The local pauses feature probe has identical VAD chunks and shape (80 × 3942),
+but 178589 of 315360 float32 cells differ. Maximum absolute difference is
+2.384185791015625e-7, mean 5.6874466268983604e-8. These numbers describe a diagnostic,
+not an equivalence tolerance. The Hann window is bit-identical in a direct local
+formula probe; scalar matrix accumulation, FFT implementation and NumPy SIMD
+logarithm remain distinct arithmetic paths.
+
+`asr_feature_compare.py --original-report ...` now additionally feeds the original
+pre-encoder tensor to the native backend, with recorded seed/threads, to distinguish
+feature arithmetic from decoding/backend differences. `asr_oracle --features-input`
+is an explicit diagnostic boundary; application transcription always computes its
+own features. Original and native attempts record token IDs, scores, no-speech
+probability and temperature without altering return data. CI still fails ordinary
+parity, preserves both reports, and emits bounded diagnostic annotations on failed
+cases. No Python feature extractor is called by the product.
+
+After these diagnostics, native build and seven algorithm contracts pass locally;
+the model-dimension contract now rejects overflowing derived sizes with ValueError
+before allocating. A fresh VAD run on pauses also passes unchanged. The actual
+official-model SRT failure still needs a successful runner comparison before ASR
+can be accepted.
+
 Feature extraction reads the same supported `preprocessor_config.json` fields
 (feature size, sample rate, FFT, hop and chunk length), with the original defaults
 and malformed-JSON fallback. Missing tokenizer files use the original OpenAI

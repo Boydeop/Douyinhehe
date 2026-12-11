@@ -14,6 +14,8 @@ def contract(value: dict) -> dict:
             result = validate_postiz_url(value['value'])
         elif operation == 'receipt':
             result = parse_created_posts(value['body'], set(value['expected']))
+        elif operation == 'submission':
+            result = _submission(value)
         elif operation == 'gemini':
             result = _gemini(value)
         elif operation == 'form':
@@ -80,3 +82,57 @@ def _gemini(value):
                 context=value.get('context',''), review=value.get('review',False))
         captions = [{'start_end':row.start_end,'text':row.text} for row in parse_srt(target.read_text())]
         return {'captions':captions,'calls':calls,'cache':store.values}
+
+
+def _submission(value):
+    """Fault the store boundary while running the unchanged submission function."""
+    import json
+    from types import SimpleNamespace
+    from pathlib import Path
+    from douyinhehe.submissions import submit_request
+    from douyinhehe.postiz_contracts import parse_created_posts
+    from douyinhehe.submissions import ReconciliationRequired
+
+    class Store:
+        def __init__(self):
+            self.row = None
+            self.writes = []
+        def begin_submission(self, key, request):
+            if self.row is not None:
+                return self.row.copy(), False
+            self.row = {'id':'submission','owner_token':'owner','status':'sending','receipt_json':'{}'}
+            return self.row.copy(), True
+        def heartbeat_submission(self, identifier, token):
+            return token == 'owner'
+        def update_submission(self, identifier, status, receipt, error='', *, owner_token):
+            self.writes.append({'id':identifier,'status':status,'receipt':json.loads(json.dumps(receipt)),
+                                'error':error,'owner_token':owner_token})
+            if status == 'accepted' and value.get('fail_accepted', False):
+                raise OSError('database is locked')
+            if status == 'unknown' and value.get('lose_owner', False):
+                raise ReconciliationRequired('Lượt gửi đã hết quyền sở hữu.')
+            assert owner_token == 'owner'
+            self.row.update(status=status, receipt_json=json.dumps(receipt))
+
+    calls = []
+    class Client:
+        def schedule(self, *args, on_uploaded, verify_asset):
+            calls.append('upload')
+            on_uploaded({'id':'media','path':'uploaded'})
+            verify_asset()
+            calls.append('posts')
+            posts = parse_created_posts(value['body'], set(value['expected']))
+            return {'provider_ids':[row['post_id'] for row in posts], 'provider_posts':posts}
+    request = SimpleNamespace(key='fixture-key', to_dict=lambda: {},
+        asset=SimpleNamespace(path=Path('fixture.mp4'), verify=lambda: None),
+        scheduled_at='2099-01-01T00:00:00.000Z',
+        integrations=[{'id':identifier} for identifier in value['expected']], caption='caption')
+    store = Store()
+    def attempt():
+        try:
+            return {'ok':True,'receipt':submit_request(store, Client(), request)}
+        except Exception as error:
+            return {'ok':False,'type':type(error).__name__,'message':str(error)}
+    first = attempt()
+    retry = attempt()
+    return {'first':first,'retry':retry,'writes':store.writes,'status':store.row['status'],'calls':calls}

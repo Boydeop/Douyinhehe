@@ -27,6 +27,20 @@ fn native<T>(value: douyin_media::Result<T>) -> Result<T, String> {
 }
 /// Port of the JSON-safe, unchanged media behavior boundary.
 pub fn media_contract(payload: Value) -> Result<Value, String> {
+    if !payload.is_object() {
+        let kind = match &payload {
+            Value::Null => "NoneType",
+            Value::Bool(_) => "bool",
+            Value::Number(n) if n.is_f64() => "float",
+            Value::Number(_) => "int",
+            Value::String(_) => "str",
+            Value::Array(_) => "list",
+            Value::Object(_) => "dict",
+        };
+        return Err(format!(
+            "AttributeError: '{kind}' object has no attribute 'get'"
+        ));
+    }
     let op = payload.get("op").and_then(Value::as_str).unwrap_or("");
     match op {
         "geometry" => Ok(native(VideoGeometry::from_metadata(required(

@@ -42,11 +42,36 @@ def main():
     from faster_whisper.vad import SileroVADModel
     from douyinhehe.resources import configure_threads
     from douyinhehe.subtitles import transcribe_to_srt,_whisper_model
+    from faster_whisper.transcribe import WhisperModel
+    original_generate=WhisperModel.generate_with_fallback
+    decode_trace=[]
+    class ModelTrace:
+        def __init__(self,model):self.model=model
+        def __getattr__(self,name):return getattr(self.model,name)
+        def generate(self,*positional,**keywords):
+            results=self.model.generate(*positional,**keywords)
+            decode_trace.append({'stage':'attempt','options':keywords,'prompt':positional[1],
+                'results':[{'tokens':result.sequences_ids[0],'score':result.scores[0],
+                    'no_speech_prob':result.no_speech_prob} for result in results]})
+            return results
+    def generate_trace(self,*positional,**keywords):
+        native=self.model
+        self.model=ModelTrace(native)
+        try:
+            result=original_generate(self,*positional,**keywords)
+            decode_trace.append({'stage':'window','tokens':result[0].sequences_ids[0],
+                'avg_logprob':result[1],'temperature':result[2],'compression_ratio':result[3],
+                'no_speech_prob':result[0].no_speech_prob})
+            return result
+        finally:self.model=native
+    WhisperModel.generate_with_fallback=generate_trace
     configure_threads(args.threads)
     # Explicit model injection assures the exact same VAD asset on both sides.
     vad.get_vad_model=lambda:SileroVADModel(str(args.vad_model.resolve()))
     outcomes=[]
+    traces=[]
     for index in range(2):
+        decode_trace.clear()
         _whisper_model.cache_clear()
         ctranslate2.set_random_seed(args.seed)
         target=args.output_dir/f"python-{index}.srt"
@@ -60,7 +85,9 @@ def main():
                 outcomes.append({"status":"ok","bytes":target.read_bytes().hex()})
         except Exception as error:
             outcomes.append({"status":"error","kind":type(error).__name__,"message":str(error),"target_exists":target.exists()})
+        traces.append(list(decode_trace))
     report={"schema":"douyinhehe/asr-parity@1","mode":"vad" if args.vad_only else "asr","python_packages":{name:importlib.metadata.version(name) for name in ("faster-whisper","ctranslate2","onnxruntime","av")},"audio_sha256":digest(args.audio),"model_sha256":digest(args.model_dir/"model.bin") if args.model_dir else None,"tokenizer_sha256":digest(args.model_dir/"tokenizer.json") if args.model_dir else None,"vad_sha256":digest(args.vad_model),"device":args.device,"threads":args.threads,"seed":args.seed,"original_stable":outcomes[0]==outcomes[1],"original":outcomes}
+    report['original_decode_trace']=traces
     if not report["original_stable"]:
         report["status"]="blocked: original is unstable"
     else:
@@ -69,7 +96,7 @@ def main():
         if args.vad_only:command.extend(["--mode","vad"])
         elif args.model_dir:command.extend(["--model-dir",str(args.model_dir.resolve())])
         if args.runtime:command.extend(["--runtime",str(args.runtime.resolve())])
-        process=subprocess.run(command,text=True,capture_output=True,timeout=1800)
+        process=subprocess.run(command,text=True,capture_output=True,timeout=1800,env=os.environ|{'DOUYIN_ASR_DIAGNOSTIC_TRACE':'1'})
         (args.output_dir/"native-stdout.txt").write_text(process.stdout,encoding="utf-8")
         (args.output_dir/"native-stderr.txt").write_text(process.stderr,encoding="utf-8")
         lines=[line for line in process.stdout.splitlines() if line.startswith("{")]
@@ -77,6 +104,7 @@ def main():
         if native["status"]=="ok" and not args.vad_only:native={"status":"ok","bytes":target.read_bytes().hex()}
         elif native["status"]=="error":native={key:native[key] for key in ("status","kind","message")}|{"target_exists":target.exists()}
         report["native"]=native
+        report['native_decode_trace']=[json.loads(line[len('ASR_DIAGNOSTIC '):]) for line in process.stderr.splitlines() if line.startswith('ASR_DIAGNOSTIC ')]
         report["exact_match"]=native==outcomes[0]
         report["status"]="pass" if report["exact_match"] else "fail"
     output=args.output_dir/"asr-parity.json"

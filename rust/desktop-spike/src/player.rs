@@ -32,6 +32,8 @@ pub struct MediaInfo {
     pub duration: f64,
     pub has_audio: bool,
     pub rotation_ccw: f64,
+    /// Verified shared geometry supplied by the full application.
+    pub normalization_filter: Option<String>,
 }
 
 impl MediaInfo {
@@ -58,6 +60,10 @@ impl MediaInfo {
             );
         }
         let meta: Value = serde_json::from_slice(&output.stdout)?;
+        Self::from_metadata(path, &meta)
+    }
+
+    pub fn from_metadata(path: &Path, meta: &Value) -> Result<Self> {
         let streams = meta["streams"].as_array().context("Missing streams")?;
         let video = streams
             .iter()
@@ -87,6 +93,7 @@ impl MediaInfo {
             duration,
             has_audio: streams.iter().any(|stream| stream["codec_type"] == "audio"),
             rotation_ccw: rotation.rem_euclid(360.0),
+            normalization_filter: None,
         })
     }
 
@@ -100,8 +107,12 @@ impl MediaInfo {
                 format!(",rotate=-{value}*PI/180:ow=rotw(-{value}*PI/180):oh=roth(-{value}*PI/180)")
             }
         };
+        let normalization = self
+            .normalization_filter
+            .clone()
+            .unwrap_or_else(|| format!("scale=iw*sar:ih,setsar=1{rotation}"));
         format!(
-            "scale=iw*sar:ih,setsar=1{rotation},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,fps={FPS}"
+            "{normalization},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,fps={FPS}"
         )
     }
 }
@@ -532,7 +543,13 @@ impl Player {
     }
 
     pub fn open(&mut self, path: &Path) -> Result<()> {
+        self.close();
         let info = MediaInfo::probe(path, &self.ffprobe)?;
+        self.open_probed(info)
+    }
+
+    /// Opens already-probed metadata without blocking on another probe.
+    pub fn open_probed(&mut self, info: MediaInfo) -> Result<()> {
         self.close();
         let session = Session::start(&info, &self.ffmpeg, 0.0, self.mode)?;
         self.info = Some(info);

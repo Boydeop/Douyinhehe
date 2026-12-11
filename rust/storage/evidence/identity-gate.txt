@@ -1,21 +1,117 @@
-comparison: exact
-pass  fmt         formatted
-pass  clippy      no warnings
-pass  cargo test  passed
-pass  unsafe      no unsafe code
-pass  lockfile    Cargo.lock matches Cargo.toml
-pass  ported      nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`
-pass  size        49 lines of Rust for 9 lines of Python (5.4x)
-pass  literals    no recorded values written into the port
-pass  runtime     no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_storage` (../storage) is read like the port
-pass  spawns      the port starts no other program
-pass  tests       2 tests, 2 assertions, none removed since the last passing gate
-pass  error cases the original fails on purpose nowhere
-pass  panics      no unwrap, expect or panic where the original returns an error
-pass  build       built /workspace/Douyinhehe/rust/storage-identity-rs/python/storage_identity_rs
-pass  recording   224 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 224 and dropped 0
-pass  coverage    the recorded cases ran 5 of the original's 5 lines (100%)
-pass  api         exports identity
-pass  behavior    224/224 recorded cases match
-pass  held-out    nothing new to try (0.0s): every input it generated is already in the recording, so only the recorded cases were checked
-Gate passed.
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-11T07:49:57Z",
+  "port": "6cb94c73ef78f37c",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 224,
+    "total": 224
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "49 lines of Rust for 9 lines of Python (5.4x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_storage` (../storage) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 2 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built /workspace/Douyinhehe/rust/storage-identity-rs/python/storage_identity_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "224 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 224 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 5 of the original's 5 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports identity"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "224/224 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "nothing new to try (0.0s): every input it generated is already in the recording, so only the recorded cases were checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}

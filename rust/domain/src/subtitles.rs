@@ -91,10 +91,17 @@ pub fn format_srt(captions: &[Caption]) -> String {
         + "\n"
 }
 
+/// The original UTF-8-sig file reader uses Python universal-newline mode. Keep
+/// that file boundary distinct from parse_srt's direct-text behavior.
+pub fn parse_srt_file_text(value: &str) -> Result<Vec<Caption>> {
+    let value = value.strip_prefix('\u{feff}').unwrap_or(value);
+    parse_srt(&value.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
 pub fn read_srt(path: &std::path::Path) -> Result<Vec<Caption>> {
     let value = std::fs::read_to_string(path)
         .map_err(|error| DomainError::new("OSError", error.to_string()))?;
-    parse_srt(value.strip_prefix('\u{feff}').unwrap_or(&value))
+    parse_srt_file_text(&value)
 }
 
 pub fn audit_srt(
@@ -308,6 +315,29 @@ mod tests {
         assert_eq!(clipped[0].start_end, "00:00:00,000 --> 00:00:01,000");
         assert_eq!(clipped[1].start_end, "00:00:02,000 --> 00:00:02,500");
         assert_eq!(format_srt(&[]), "\n");
+        Ok(())
+    }
+
+    #[test]
+    fn file_reader_normalizes_cr_only_without_changing_direct_text_parser() -> Result<()> {
+        let source = "\u{feff}1\r00:00:00,000 --> 00:00:01,000\rTiếng Việt\r中文\r";
+        let captions = parse_srt_file_text(source)?;
+        assert_eq!(captions[0].text, "Tiếng Việt\n中文");
+        assert!(parse_srt(source).is_err());
+        assert!(parse_srt_file_text(&("\u{feff}".to_owned() + source)).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn reads_actual_cr_only_file_and_rejects_double_bom()
+    -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("Phụ đề.srt");
+        let text = "\u{feff}1\r00:00:00,000 --> 00:00:01,000\rTiếng Việt\r中文\r";
+        std::fs::write(&path, text)?;
+        assert_eq!(read_srt(&path)?[0].text, "Tiếng Việt\n中文");
+        std::fs::write(&path, "\u{feff}".to_owned() + text)?;
+        assert!(read_srt(&path).is_err());
         Ok(())
     }
     #[test]

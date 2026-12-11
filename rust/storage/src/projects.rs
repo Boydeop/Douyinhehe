@@ -75,7 +75,7 @@ pub fn load_project_with_validator(
         if !seen.insert(identity) {
             return Err(DataError::value("Project chứa video trùng.").into());
         }
-        let mut state = clip["state"].clone();
+        let mut state = normalize_clip_state(&clip["state"])?;
         for name in ["voice_asset", "subtitle_asset"] {
             if !state[name].is_null() {
                 let asset = AssetRef::from_json(&state[name])?;
@@ -89,12 +89,191 @@ pub fn load_project_with_validator(
     let output_folder = match value.get("output_folder") {
         None => String::new(),
         Some(Value::String(v)) => v.clone(),
-        Some(v) => v.to_string(),
+        Some(v) => crate::python_values::string(v)?,
     };
     Ok(ProjectDocument {
         clips: result,
         output_folder,
     })
+}
+
+/// Normalize the original ClipEditState.from_mapping conversions before a typed
+/// GUI decode. Required fields do not gain serde defaults; unknown fields are
+/// omitted as the source dataclass constructor did. Media preset/layout validation
+/// remains the caller's final check after immutable asset verification.
+pub fn normalize_clip_state(state: &Value) -> Result<Value> {
+    use crate::python_values;
+    let required = |key: &str| -> Result<&Value> {
+        let object = state.as_object().ok_or_else(|| DataError {
+            kind: "TypeError",
+            message: match state {
+                Value::Array(_) => "list indices must be integers or slices, not str".into(),
+                Value::String(_) => "string indices must be integers, not 'str'".into(),
+                _ => format!(
+                    "'{}' object is not subscriptable",
+                    python_values::type_name(state)
+                ),
+            },
+        })?;
+        object.get(key).ok_or_else(|| {
+            DataError {
+                kind: "KeyError",
+                message: format!("'{key}'"),
+            }
+            .into()
+        })
+    };
+    let size = required("output_size")?;
+    if !size.as_array().is_some_and(|size|size.len()==2&&size.iter().all(|number|matches!(number,Value::Number(n) if !n.to_string().contains(['.','e','E'])))){
+        return Err(DataError::value("Khung hình video không hợp lệ.").into());
+    }
+    let mut output = json!({"output_size":size,"fit_mode":required("fit_mode")?,"mask_mode":required("mask_mode")?});
+    let mut numeric = Vec::new();
+    for key in [
+        "brightness",
+        "contrast",
+        "saturation",
+        "trim_start",
+        "trim_end",
+    ] {
+        numeric.push((key, python_values::float(required(key)?)?));
+    }
+    let raw = required("masks")?;
+    let parsed = if !python_values::truth(raw) {
+        json!([])
+    } else if let Some(value) = raw.as_str() {
+        serde_json::from_str::<Value>(value).map_err(|error| DataError {
+            kind: "JSONDecodeError",
+            message: error.to_string(),
+        })?
+    } else {
+        raw.clone()
+    };
+    let masks = parsed
+        .as_array()
+        .filter(|masks| masks.len() <= 12)
+        .ok_or_else(|| DataError::value("Mỗi video chỉ hỗ trợ tối đa 12 vùng che."))?;
+    let mut normalized = Vec::new();
+    for mask in masks {
+        let object = mask.as_object().ok_or_else(|| DataError {
+            kind: "TypeError",
+            message: format!(
+                "douyinhehe.studio_engine.MaskRegion() argument after ** must be a mapping, not {}",
+                python_values::type_name(mask)
+            ),
+        })?;
+        if let Some(key) = object
+            .keys()
+            .find(|key| !matches!(key.as_str(), "x" | "y" | "width" | "height" | "mode"))
+        {
+            return Err(DataError {
+                kind: "TypeError",
+                message: format!(
+                    "MaskRegion.__init__() got an unexpected keyword argument '{key}'"
+                ),
+            }
+            .into());
+        }
+        let missing: Vec<_> = ["x", "y", "width", "height"]
+            .into_iter()
+            .filter(|key| !object.contains_key(*key))
+            .map(|key| format!("'{key}'"))
+            .collect();
+        if !missing.is_empty() {
+            let detail = match missing.len() {
+                1 => missing[0].clone(),
+                2 => missing.join(" and "),
+                _ => format!(
+                    "{}, and {}",
+                    missing[..missing.len() - 1].join(", "),
+                    missing[missing.len() - 1]
+                ),
+            };
+            return Err(DataError {
+                kind: "TypeError",
+                message: format!(
+                    "MaskRegion.__init__() missing {} required positional argument{}: {}",
+                    missing.len(),
+                    if missing.len() == 1 { "" } else { "s" },
+                    detail
+                ),
+            }
+            .into());
+        }
+        let mut region = json!({});
+        let mut values = Vec::new();
+        for key in ["x", "y", "width", "height"] {
+            let value = object.get(key).ok_or_else(|| DataError {
+                kind: "TypeError",
+                message: format!("MaskRegion.__init__() missing required argument: '{key}'"),
+            })?;
+            if !matches!(value, Value::Number(_) | Value::Bool(_)) {
+                return Err(DataError::value("Tọa độ vùng che cần nằm trong [0,1].").into());
+            }
+            let number = python_values::float(value)?;
+            if !(0.0..=1.0).contains(&number) {
+                return Err(DataError::value("Tọa độ vùng che cần nằm trong [0,1].").into());
+            }
+            values.push(number);
+            region[key] = value.clone();
+        }
+        if values[2] < 0.005
+            || values[3] < 0.005
+            || values[0] + values[2] > 1.00001
+            || values[1] + values[3] > 1.00001
+        {
+            return Err(DataError::value("Vùng che quá nhỏ hoặc nằm ngoài khung.").into());
+        }
+        let mode = object.get("mode").cloned().unwrap_or_else(|| json!("blur"));
+        if !matches!(mode.as_str(), Some("blur" | "solid")) {
+            return Err(DataError::value("Kiểu che phải là blur hoặc solid.").into());
+        }
+        region["mode"] = mode;
+        normalized.push(region);
+    }
+    output["masks"] = Value::Array(normalized);
+    for key in ["cta", "source_url", "subtitle", "voice"] {
+        output[key] = Value::String(python_values::string(required(key)?)?);
+    }
+    for (key, number) in numeric {
+        let message = match key {
+            "brightness" | "contrast" => "Thông số sáng/tương phản vượt giới hạn.",
+            "saturation" => "Độ bão hòa màu vượt giới hạn.",
+            "trim_start" => "Mốc bắt đầu phải trong 0 đến 36000 giây.",
+            _ => "Mốc kết thúc cần lớn hơn mốc bắt đầu.",
+        };
+        let number =
+            serde_json::Number::from_f64(number).ok_or_else(|| DataError::value(message))?;
+        output[key] = Value::Number(number);
+    }
+    for key in ["subtitle_asset", "voice_asset"] {
+        output[key] = state
+            .get(key)
+            .filter(|value| python_values::truth(value))
+            .cloned()
+            .unwrap_or(Value::Null);
+    }
+    let mut ordered = serde_json::Map::new();
+    for key in [
+        "output_size",
+        "fit_mode",
+        "mask_mode",
+        "brightness",
+        "contrast",
+        "saturation",
+        "trim_start",
+        "trim_end",
+        "masks",
+        "cta",
+        "source_url",
+        "subtitle",
+        "voice",
+        "subtitle_asset",
+        "voice_asset",
+    ] {
+        ordered.insert(key.into(), output[key].take());
+    }
+    Ok(Value::Object(ordered))
 }
 
 /// Format-level validation independent of rendering; complete CTA font/layout

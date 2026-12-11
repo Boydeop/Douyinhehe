@@ -65,6 +65,23 @@ impl Default for ClipEdit {
     }
 }
 impl ClipEdit {
+    pub fn from_project_value(value: &Value) -> anyhow::Result<Self> {
+        let mut value = douyin_storage::projects::normalize_clip_state(value)?;
+        let empty = value["masks"].as_array().is_some_and(Vec::is_empty);
+        if empty && !matches!(value["mask_mode"].as_str(), Some("blur" | "solid")) {
+            value["mask_mode"] = json!("blur");
+        }
+        if let Some(masks) = value["masks"].as_array_mut() {
+            for mask in masks {
+                for key in ["x", "y", "width", "height"] {
+                    if let Some(boolean) = mask[key].as_bool() {
+                        mask[key] = json!(if boolean { 1.0 } else { 0.0 });
+                    }
+                }
+            }
+        }
+        Ok(serde_json::from_value(value)?)
+    }
     pub fn preset(&self) -> EditPreset {
         EditPreset {
             width: self.output_size[0],
@@ -100,6 +117,38 @@ pub struct Clip {
     pub path: PathBuf,
     pub edit: ClipEdit,
     pub revision: u64,
+    #[serde(skip)]
+    pub raw_mask_values: Option<Vec<Value>>,
+    #[serde(skip)]
+    pub raw_mask_mode: Option<Value>,
+}
+impl Clip {
+    pub fn project_state(&self) -> Value {
+        let mut value = json!(self.edit);
+        if let Some(mode) = &self.raw_mask_mode
+            && self.edit.masks.is_empty()
+        {
+            value["mask_mode"] = mode.clone();
+        }
+        if let Some(previous) = &self.raw_mask_values
+            && let Some(current) = value["masks"].as_array_mut()
+        {
+            for (index, mask) in current.iter_mut().enumerate() {
+                if let Some(original) = previous.get(index) {
+                    let same = ["x", "y", "width", "height"].into_iter().all(|key| {
+                        let old = original[key]
+                            .as_f64()
+                            .or_else(|| original[key].as_bool().map(|b| if b { 1.0 } else { 0.0 }));
+                        old == mask[key].as_f64()
+                    });
+                    if same && mask["mode"] == original["mode"] {
+                        *mask = original.clone();
+                    }
+                }
+            }
+        }
+        value
+    }
 }
 
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -229,7 +278,7 @@ impl EditorModel {
         v
     }
     pub fn payload(&self) -> Value {
-        json!({"clips":self.clips.iter().map(|c|json!({"path":c.path,"state":c.edit})).collect::<Vec<_>>(),"output_folder":self.output})
+        json!({"clips":self.clips.iter().map(|c|json!({"path":c.path,"state":c.project_state()})).collect::<Vec<_>>(),"output_folder":self.output})
     }
     pub fn dirty(&mut self) -> bool {
         let p = self.payload();
@@ -249,6 +298,8 @@ impl EditorModel {
                     path: path.clone(),
                     edit: ClipEdit::default(),
                     revision: 0,
+                    raw_mask_values: None,
+                    raw_mask_mode: None,
                 });
                 self.next_id += 1;
             }
@@ -261,20 +312,34 @@ impl EditorModel {
         let clips: Vec<_> = document
             .clips
             .into_iter()
-            .map(|(path, state)| Ok((path, serde_json::from_value::<ClipEdit>(state)?)))
+            .map(|(path, state)| {
+                let edit = ClipEdit::from_project_value(&state)?;
+                let raw_masks = state["masks"].as_array().cloned();
+                let raw_mode = (edit.masks.is_empty()
+                    && !matches!(state["mask_mode"].as_str(), Some("blur" | "solid")))
+                .then(|| state["mask_mode"].clone());
+                Ok((path, edit, raw_masks, raw_mode))
+            })
             .collect::<anyhow::Result<_>>()?;
         self.clips.clear();
-        for (path, edit) in clips {
+        for (path, edit, raw_mask_values, raw_mask_mode) in clips {
             self.clips.push(Clip {
                 id: self.next_id,
                 path,
                 edit,
                 revision: 0,
+                raw_mask_values,
+                raw_mask_mode,
             });
             self.next_id += 1;
         }
         self.selected = (!self.clips.is_empty()).then_some(0);
-        self.output = document.output_folder;
+        if let Some(clip) = self.selected_clip_mut() {
+            clip.raw_mask_mode = None;
+        }
+        if !document.output_folder.is_empty() {
+            self.output = document.output_folder;
+        }
         self.project_path = Some(path);
         self.versions = ProjectVersions::new(self.payload());
         self.mask_frame = None;
@@ -292,6 +357,8 @@ pub struct UiState {
     pub editor: EditorModel,
     pub tables: Tables,
     pub channels: Vec<ChannelForm>,
+    pub channels_busy: bool,
+    pub publication_busy: bool,
     pub results: BTreeMap<String, String>,
     pub report_source: String,
     pub report_status: String,
@@ -331,6 +398,8 @@ impl UiState {
             forms,
             tables: HashMap::new(),
             channels: Vec::new(),
+            channels_busy: false,
+            publication_busy: false,
             results: BTreeMap::new(),
             report_source: "Chưa có báo cáo đang xem".into(),
             report_status: "Chưa chọn CSV".into(),

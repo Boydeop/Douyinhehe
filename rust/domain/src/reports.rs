@@ -9,7 +9,8 @@ use num_bigint::BigInt;
 use num_traits::{Signed, Zero};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Number, Value};
-use std::{collections::BTreeMap, num::NonZeroU64, path::Path, str::FromStr};
+use std::{collections::BTreeMap, num::NonZeroU64, path::Path, str::FromStr, sync::OnceLock};
+use unicode_general_category::{GeneralCategory, get_general_category};
 
 mod integer_json {
     use super::*;
@@ -70,6 +71,40 @@ struct Money {
 
 fn decimal_precision() -> Result<NonZeroU64> {
     NonZeroU64::new(28).ok_or_else(|| DomainError::new("RuntimeError", "invalid decimal context"))
+}
+
+fn decimal_parse_error(signal: &str) -> DomainError {
+    DomainError::new(
+        "decimal.InvalidOperation",
+        format!("[<class 'decimal.{signal}'>]"),
+    )
+}
+
+/// Decimal() validates against libmpdec's 64-bit constructor limits, which are
+/// wider than the arithmetic context but narrower than BigDecimal's i64 scale.
+/// Reject before with_precision_round can overflow its scale adjustment.
+fn parse_decimal(value: &str) -> Result<BigDecimal> {
+    let number = BigDecimal::from_str(value).map_err(|_| {
+        static SYNTAX: OnceLock<std::result::Result<regex::Regex, String>> = OnceLock::new();
+        let syntax = SYNTAX.get_or_init(|| {
+            regex::Regex::new(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+                .map_err(|error| error.to_string())
+        });
+        match syntax {
+            Ok(syntax) if syntax.is_match(value) => decimal_parse_error("InvalidOperation"),
+            Ok(_) => decimal_parse_error("ConversionSyntax"),
+            Err(error) => DomainError::new("RuntimeError", error),
+        }
+    })?;
+    // Python 3.12/libmpdec on the application's x64 targets.
+    const MAX_EMAX: i128 = 999_999_999_999_999_999;
+    const MIN_ETINY: i128 = -1_999_999_999_999_999_997;
+    let exponent = -i128::from(number.as_bigint_and_exponent().1);
+    let adjusted = exponent + i128::from(number.digits()) - 1;
+    if exponent < MIN_ETINY || adjusted > MAX_EMAX {
+        return Err(decimal_parse_error("InvalidOperation"));
+    }
+    Ok(number)
 }
 
 fn context_round(value: &BigDecimal) -> Result<BigDecimal> {
@@ -217,12 +252,7 @@ impl Money {
                 "hoa hồng cần hữu hạn và không vượt 10^18 đơn vị",
             ));
         }
-        let number = BigDecimal::from_str(&normalized).map_err(|_| {
-            DomainError::new(
-                "decimal.InvalidOperation",
-                "[<class 'decimal.ConversionSyntax'>]",
-            )
-        })?;
+        let number = parse_decimal(&normalized)?;
         let absolute = context_round(&number.abs())?;
         if absolute > 1_000_000_000_000_000_000u64 {
             return Err(DomainError::value(
@@ -268,7 +298,28 @@ fn repr(value: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if c.is_control() => out.push_str(&format!("\\x{:02x}", c as u32)),
+            c if c != ' '
+                && matches!(
+                    get_general_category(c),
+                    GeneralCategory::Control
+                        | GeneralCategory::Format
+                        | GeneralCategory::Surrogate
+                        | GeneralCategory::PrivateUse
+                        | GeneralCategory::Unassigned
+                        | GeneralCategory::LineSeparator
+                        | GeneralCategory::ParagraphSeparator
+                        | GeneralCategory::SpaceSeparator
+                ) =>
+            {
+                let point = c as u32;
+                if point <= 0xff {
+                    out.push_str(&format!("\\x{point:02x}"));
+                } else if point <= 0xffff {
+                    out.push_str(&format!("\\u{point:04x}"));
+                } else {
+                    out.push_str(&format!("\\U{point:08x}"));
+                }
+            }
             c => out.push(c),
         }
     }
@@ -353,16 +404,18 @@ pub fn parse_report_with_cancel<F: FnMut() -> Result<()>>(
     if value.len() > 10_000_000 {
         return Err(DomainError::value("Chọn CSV báo cáo hợp lệ, tối đa 10 MB."));
     }
-    let value = value.strip_prefix('\u{feff}').unwrap_or(value);
+    let first_record = value.strip_prefix('\u{feff}').unwrap_or(value);
     // Rust csv skips blank records; Python DictReader takes the first record as
     // its header, even when empty. Preserve rejection instead of repairing it.
-    if value.starts_with(['\r', '\n']) {
+    if first_record.starts_with(['\r', '\n']) {
         return Err(DomainError::value(
             "CSV thiếu một trong các cột: campaign, clicks, commission, orders, platform, video_id, views",
         ));
     }
     let mut reader = csv::ReaderBuilder::new()
         .flexible(true)
+        // csv already consumes one UTF-8 BOM, as Python's utf-8-sig decoder
+        // does. Passing a pre-stripped buffer would incorrectly consume two.
         .from_reader(value.as_bytes());
     let headers = reader
         .headers()
@@ -614,6 +667,64 @@ mod tests {
         assert_eq!(report.commission, "0.00");
         Ok(())
     }
+
+    #[test]
+    fn rejects_out_of_range_constructor_exponents_without_panicking() {
+        for text in [
+            "1e-9223372036854775807",
+            "1e-9223372036854775806",
+            "1e-9223372036854775781",
+            "1e9223372036854775806",
+            "0e-9223372036854775807",
+            "1e-1999999999999999998",
+            "1e1000000000000000000",
+            "12345e999999999999999999",
+        ] {
+            let csv = HEADER.to_owned() + "A,v,p,1,1,1," + text + "\n";
+            assert_eq!(
+                parse_report(&csv, 100)
+                    .err()
+                    .map(|error| (error.kind, error.message)),
+                Some((
+                    "ValueError".into(),
+                    "Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>]".into()
+                )),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn preserves_valid_constructor_extremes_and_arithmetic_overflow_distinction() -> Result<()> {
+        for text in [
+            "1e-1999999999999999997",
+            "0e-1999999999999999997",
+            "0e999999999999999999",
+            "0.00000e1000000000000000000",
+        ] {
+            let csv = HEADER.to_owned() + "A,v,p,1,1,1," + text + "\n";
+            assert_eq!(
+                parse_report(&csv, 100)?.rows[0].commission,
+                "0.00",
+                "{text}"
+            );
+        }
+        let csv = HEADER.to_owned() + "A,v,p,1,1,1,1e999999999999999999\n";
+        assert_eq!(
+            parse_report(&csv, 100).err().map(|error| error.kind),
+            Some("decimal.Overflow".into())
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn consumes_only_one_bom_and_preserves_unused_extra_columns() -> Result<()> {
+        let csv = "\u{feff}\u{feff}".to_owned() + HEADER + "A,v,p,1,1,1,0\n";
+        assert_eq!(parse_report(&csv,100).err().map(|error|error.message),Some("CSV thiếu một trong các cột: campaign, clicks, commission, orders, platform, video_id, views".into()));
+        let csv = "\u{feff}\u{feff}extra,".to_owned() + HEADER + "ignored,A,v,p,1,1,1,0\n";
+        assert_eq!(parse_report(&csv, 100)?.rows.len(), 1);
+        Ok(())
+    }
     #[test]
     fn invalid_finite_money_and_limit_keep_original_categories() {
         assert_eq!(
@@ -674,6 +785,25 @@ mod tests {
             "1.000000000000000000000000001"
         );
         Ok(())
+    }
+
+    #[test]
+    fn invalid_integer_repr_escapes_nonprintable_unicode_like_python() {
+        for (input, expected) in [
+            ("\u{200b}", "'\\u200b'"),
+            ("\u{a0}x\u{a0}", "'\\xa0x\\xa0'"),
+            ("\u{2028}x\u{2028}", "'\\u2028x\\u2028'"),
+            ("\u{378}", "'\\u0378'"),
+            ("\u{e000}", "'\\ue000'"),
+            ("\u{e0001}", "'\\U000e0001'"),
+        ] {
+            assert_eq!(
+                parse_integer(input).err().map(|error| error.message),
+                Some(format!(
+                    "invalid literal for int() with base 10: {expected}"
+                ))
+            );
+        }
     }
 
     #[test]

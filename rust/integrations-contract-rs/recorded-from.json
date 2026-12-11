@@ -1,27 +1,27 @@
 {
   "unit": "integrations_oracle.py",
   "files": 1,
-  "fingerprint": "85df00acbbbecfe9",
+  "fingerprint": "785fecd207123499",
   "loosened": {
     "float_tolerance": null,
     "ignore_key_order": false,
     "messages": true
   },
-  "cases": 51,
-  "cases_hash": "67f7a48cf599b964",
+  "cases": 63,
+  "cases_hash": "10c10d0f17024445",
   "coverage": {
-    "lines": 69,
-    "reached": 69,
+    "lines": 120,
+    "reached": 120,
     "files": [
       {
         "file": "integrations_oracle.py",
-        "lines": 69,
-        "reached": 69,
+        "lines": 120,
+        "reached": 120,
         "missed": ""
       }
     ]
   },
-  "generated": 51,
+  "generated": 63,
   "dropped": 0,
   "inapplicable": 0
 }

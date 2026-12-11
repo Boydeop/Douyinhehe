@@ -15,11 +15,17 @@ preset/CTA-layout validation without creating a storage/media dependency cycle.
 
 ## Verified
 
-- 13 Rust tests passed: 12 native contracts plus one differential test checking
+- 15 Rust tests passed: 12 native contracts plus three differential tests checking
   ten captured original Store scenarios. Schema/data/ownership/retry/recovery/
   durable uncertainty/search, atomic assets/projects, cancellation/mutation during
   hashing and Python numeric equality are covered. Run `cargo test --manifest-path
   rust/storage/Cargo.toml`.
+- Project conversion compares 44 original-computed cases: missing required keys,
+  numeric strings/Unicode digits/booleans, falsy/JSON masks, constructor errors,
+  Python string conversions and unknown fields. The additional AssetRef fixture
+  compares 46 original cases including integer version coercion, large integers,
+  path errors and non-expanded tilde paths. Relative results rebase only the
+  recorded process cwd prefix. Assets remain verified separately by the loader.
 - `cargo clippy --manifest-path rust/storage/Cargo.toml --all-targets -- -D warnings`
   passed.
 - `rust/storage-identity-rs` compares a transparent `json.dumps(sort_keys=True,
@@ -27,9 +33,15 @@ preset/CTA-layout validation without creating a storage/media dependency cycle.
   differences/tolerances/dropped cases. Cases cover exponent thresholds, nested
   nullable settings, insertion/sort order, Unicode, negative zero and large ints.
   Its gate generated no additional held-out cases, so it proves the recordings.
-- Benchmark including the comparison bridge: Python 11,447 ns/call; Rust 10,481
-  ns/call; approximately 1.1x, classified as a tie by the tool. No overall app speed
-  claim follows from that microbenchmark.
+- `rust/storage-project-rs` passes a separate normal exact gate, **53/53**, with
+  messages and key order checked, 100% adapter line coverage and no accepted,
+  tolerated or dropped differences. Only the comparison bridge restores the
+  dataclass's `output_size`/`masks` tuples; product project files use JSON arrays.
+  Its generator also found no new held-out inputs. Its bridge benchmark is slower
+  than Python (approximately 0.41x); this is correctness evidence, not a speedup.
+- Fresh benchmark including the comparison bridge: Python 12,634 ns/call; Rust
+  17,438 ns/call; approximately 0.72x. This checkpoint does not claim an overall
+  app speed improvement from the serializer microbenchmark.
 - Store scenario normalization removes only generated identifiers and clock/lease
   values; business fields, statuses, sorting, payload text and attempts remain.
   Captured fixtures can be regenerated with `PYTHONPATH=src .venv/bin/python

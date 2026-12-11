@@ -136,6 +136,7 @@ pub fn table(
         .id_salt(("table", key))
         .show(ui, |ui| {
             let mut builder = egui_extras::TableBuilder::new(ui)
+                .id_salt(("data-table", key))
                 .striped(true)
                 .resizable(true)
                 .max_scroll_height(330.0)
@@ -590,7 +591,12 @@ fn editor_inspector(right: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
                     }
                 });
             egui::ComboBox::from_id_salt("fit")
-                .selected_text(&clip.edit.fit_mode)
+                .selected_text(match clip.edit.fit_mode.as_str() {
+                    "crop" => "Cắt vừa khung",
+                    "pad" => "Giữ toàn cảnh / viền đen",
+                    "blur" => "Nền mờ",
+                    value => value,
+                })
                 .show_ui(right, |ui| {
                     for (label, key) in [
                         ("Cắt vừa khung", "crop"),
@@ -624,6 +630,7 @@ fn editor_inspector(right: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
             }
             if old_geometry != (clip.edit.output_size, clip.edit.fit_mode.clone()) {
                 clip.edit.masks.clear();
+                clip.raw_mask_values = None;
                 action(a, "invalidate_frame", Value::Null);
             }
         }
@@ -632,7 +639,11 @@ fn editor_inspector(right: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
                 "Tạm dừng và kéo chuột trên khung hình để chọn vùng che. Chuột phải hoàn tác.",
             );
             egui::ComboBox::from_id_salt("mask-mode")
-                .selected_text(&clip.edit.mask_mode)
+                .selected_text(if clip.edit.mask_mode == "solid" {
+                    "Che kín"
+                } else {
+                    "Làm mờ vùng chọn"
+                })
                 .show_ui(right, |ui| {
                     ui.selectable_value(&mut clip.edit.mask_mode, "blur".into(), "Làm mờ");
                     ui.selectable_value(&mut clip.edit.mask_mode, "solid".into(), "Che kín");
@@ -641,6 +652,7 @@ fn editor_inspector(right: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
             button(right, "Tự nhận diện chữ Trung tại khung này", a, "ocr");
             if right.button("Xóa tất cả vùng che").clicked() {
                 clip.edit.masks.clear();
+                clip.raw_mask_values = None;
             }
             button(right, "Quay về trình phát", a, "return_playback");
             right.label(format!("{} / 12 vùng che", clip.edit.masks.len()));
@@ -1003,11 +1015,13 @@ fn publish(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
         "Nội dung / nguồn / công khai affiliate",
         4,
     );
-    ui.horizontal_wrapped(|ui| {
-        button(ui, "Xem kênh đã kết nối", a, "channels");
-        if ui.button("Nạp lại cấu hình từ Postiz").clicked() {
-            action(a, "channels", json!({"refresh":true}));
-        }
+    ui.add_enabled_ui(!s.channels_busy, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            button(ui, "Xem kênh đã kết nối", a, "channels");
+            if ui.button("Nạp lại cấu hình từ Postiz").clicked() {
+                action(a, "channels", json!({"refresh":true}));
+            }
+        });
     });
     for (index, channel) in s.channels.iter_mut().enumerate() {
         channel_form(ui, index, channel);
@@ -1033,7 +1047,9 @@ fn publish(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
         "publish.review",
         "Tôi đã rà soát quyền đăng, nguồn, link affiliate và thông số từng kênh",
     );
-    button(ui, "Xem lại và lên lịch", a, "prepare_publish");
+    ui.add_enabled_ui(!s.publication_busy, |ui| {
+        button(ui, "Xem lại và lên lịch", a, "prepare_publish")
+    });
     output(ui, s, "publish");
     title(ui, "Receipt và đối soát");
     combo(
@@ -1221,10 +1237,12 @@ fn settings(ui: &mut Ui, s: &mut UiState, a: &mut Vec<Action>) {
         a,
     );
     ui.horizontal_wrapped(|ui| {
+        button(ui, "Kiểm tra FFmpeg / FFprobe", a, "ffmpeg_check");
         button(ui, "Kiểm tra OCR offline", a, "ocr_check");
         button(ui, "Chẩn đoán downloader", a, "download_health");
         button(ui, "Cập nhật yt-dlp chính thức", a, "download_update");
     });
+    output(ui, s, "ffmpeg_check");
     output(ui, s, "ocr_check");
     output(ui, s, "download_health");
     output(ui, s, "download_update");

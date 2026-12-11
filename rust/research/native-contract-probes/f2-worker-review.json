@@ -1,0 +1,104 @@
+{
+  "matched": 9,
+  "results": [
+    {
+      "mode": "one",
+      "count": "0",
+      "matched": true,
+      "provider_args": [
+        "dy",
+        "--mode",
+        "one",
+        "--url",
+        "https://www.douyin.com/user/review",
+        "--path",
+        "<session>"
+      ],
+      "manifest": "{\"version\": 1, \"files\": [\"视频.mp4\", \"视频.mp4\", \"频道/第二😀.mp4\"]}"
+    },
+    {
+      "mode": "one",
+      "count": "50",
+      "matched": true,
+      "provider_args": [
+        "dy",
+        "--mode",
+        "one",
+        "--url",
+        "https://www.douyin.com/user/review",
+        "--path",
+        "<session>"
+      ],
+      "manifest": "{\"version\": 1, \"files\": [\"视频.mp4\", \"视频.mp4\", \"频道/第二😀.mp4\"]}"
+    },
+    {
+      "mode": "post",
+      "count": "0",
+      "matched": true,
+      "provider_args": [
+        "dy",
+        "--mode",
+        "post",
+        "--url",
+        "https://www.douyin.com/user/review",
+        "--path",
+        "<session>"
+      ],
+      "manifest": "{\"version\": 1, \"files\": [\"视频.mp4\", \"视频.mp4\", \"频道/第二😀.mp4\"]}"
+    },
+    {
+      "mode": "post",
+      "count": "5_0",
+      "matched": true,
+      "provider_args": [
+        "dy",
+        "--mode",
+        "post",
+        "--url",
+        "https://www.douyin.com/user/review",
+        "--path",
+        "<session>",
+        "--max-counts",
+        "50"
+      ],
+      "manifest": "{\"version\": 1, \"files\": [\"视频.mp4\", \"视频.mp4\", \"频道/第二😀.mp4\"]}"
+    },
+    {
+      "mode": "post",
+      "count": "٠٥",
+      "matched": true,
+      "provider_args": [
+        "dy",
+        "--mode",
+        "post",
+        "--url",
+        "https://www.douyin.com/user/review",
+        "--path",
+        "<session>",
+        "--max-counts",
+        "5"
+      ],
+      "manifest": "{\"version\": 1, \"files\": [\"视频.mp4\", \"视频.mp4\", \"频道/第二😀.mp4\"]}"
+    },
+    {
+      "url": "http://douyin.com/user/x",
+      "mode": "post",
+      "rejected_before_provider": true
+    },
+    {
+      "url": "https://name@douyin.com/user/x",
+      "mode": "post",
+      "rejected_before_provider": true
+    },
+    {
+      "url": "https://evil.test/user/x",
+      "mode": "one",
+      "rejected_before_provider": true
+    },
+    {
+      "url": "https://douyin.com/video/1",
+      "mode": "post",
+      "rejected_before_provider": true
+    }
+  ]
+}

@@ -1,19 +1,19 @@
 {
-  "total": 1141,
-  "passed": 1141,
+  "total": 1228,
+  "passed": 1228,
   "failed": 0,
   "missing": [],
   "mismatches": [],
   "trend": {
     "passed": [
-      1141
+      1228
     ],
-    "total": 1141,
+    "total": 1228,
     "stalled": false
   },
   "schema": "rust-anything/diff@1",
-  "at": "2026-12-11T02:50:21Z",
-  "port": "5fe1e847e33b649c",
+  "at": "2026-12-11T07:47:27Z",
+  "port": "78e348fdbeea1caa",
   "comparison": {
     "float_tolerance": null,
     "ignore_key_order": false,
@@ -25,8 +25,8 @@
   "recording": {
     "problems": [],
     "notes": [],
-    "cases": 1141,
-    "generated": 1141,
+    "cases": 1228,
+    "generated": 1228,
     "dropped": 0,
     "legacy": false
   }

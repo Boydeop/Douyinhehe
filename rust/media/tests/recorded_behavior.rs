@@ -16,6 +16,10 @@ fn geometry_layout_and_commands_match_unchanged_python_recordings() {
         .collect::<Vec<_>>();
     assert_eq!(cases.len(), 244);
     let mut child = Command::new(env!("CARGO_BIN_EXE_media_oracle"))
+        .env(
+            "DOUYINHEHE_FONT",
+            root.join("../reference/media/fonts/DejaVuSans.ttf"),
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

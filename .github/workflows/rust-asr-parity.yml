@@ -2,6 +2,13 @@ name: Rust native ASR parity
 on:
   push:
     branches: [rewrite/rust-feature-parity]
+    paths:
+      - 'rust/media/**'
+      - 'rust/domain/**'
+      - 'rust/storage/**'
+      - 'rust/runtime/**'
+      - 'rust/reference/asr*'
+      - '.github/workflows/rust-asr-parity.yml'
   workflow_dispatch:
 concurrency:
   group: rust-asr-${{ github.ref }}
@@ -27,9 +34,12 @@ jobs:
         with:
           python-version: '3.12'
       - uses: Swatinem/rust-cache@v2
+        env:
+          CACHE_ON_FAILURE: 'true'
         with:
           workspaces: rust/media -> ../../asr-target
           key: native-ctranslate2-ruy-asr
+          save-if: ${{ always() }}
       - name: Native build and synthetic Mandarin dependencies
         run: |
           sudo apt-get update
@@ -125,6 +135,16 @@ jobs:
                       '--threads', '2', '--seed', '42', '--output-dir', str(folder)]
                   if mode == 'vad': command.append('--vad-only')
                   outcome = subprocess.run(command, check=False, timeout=1800)
+                  if mode == 'asr' and outcome.returncode:
+                      diagnostic = [sys.executable, 'rust/reference/asr_feature_compare.py',
+                          '--rust-binary', str(Path(os.environ['CARGO_TARGET_DIR']) / 'debug/asr_oracle'),
+                          '--model-dir', os.environ['ASR_MODEL_DIR'], '--audio', f'asr-evidence/audio/{name}.wav',
+                          '--vad-model', os.environ['ASR_VAD_MODEL'], '--runtime', os.environ['ASR_ORT_LIBRARY'],
+                          '--output-dir', str(Path('asr-evidence/diagnostic') / name),
+                          '--original-report', str(folder / 'asr-parity.json')]
+                      diagnostic_result = subprocess.run(diagnostic, check=False, timeout=1800)
+                      if diagnostic_result.returncode:
+                          print(f'::warning title=ASR diagnostic failed::{name}: diagnostic exit {diagnostic_result.returncode}; ordinary parity remains failed')
                   results.append({'mode': mode, 'audio': name, 'returncode': outcome.returncode})
                   if outcome.returncode: failures.append(f'{mode}/{name}')
           Path('asr-evidence/summary.json').write_text(json.dumps({'cases': results, 'failures': failures}, indent=2))

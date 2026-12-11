@@ -40,3 +40,15 @@
 {"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"n": {"type": "integer"}}, "required": ["n"]}, "values": {"n": -2.5}}]}
 {"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string", "enum": ["one", "two"]}}, "required": ["title"]}, "values": {"title": "other"}}]}
 {"fn": "contract", "args": [{"op": "unknown"}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", 123]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", true, 1]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", 1.0, 1]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [], "expected": [["x"]]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [], "expected": [{"x": "y"}]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", null]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": " a "}], "expected": [" a "]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", "a"]}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a"], "body": [{"postId": "remote-p", "integration": "a"}], "fail_accepted": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a", "b"], "body": [{"postId": "remote-p", "integration": "a"}, {"postId": "remote-q", "integration": "b"}], "fail_accepted": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a"], "body": [{"postId": "remote-p", "integration": "a"}], "fail_accepted": true, "lose_owner": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a", "b"], "body": [{"postId": "remote-p", "integration": "a"}], "lose_owner": true}]}

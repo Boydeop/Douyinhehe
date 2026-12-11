@@ -1,8 +1,9 @@
 use crate::{
     DataError,
-    files::{absolute_path, file_sha256_with},
+    files::{absolute_path, canonical_path, file_sha256_with},
 };
 use anyhow::{Context, Result};
+use num_bigint::BigInt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -11,16 +12,31 @@ use std::{
 };
 use uuid::Uuid;
 
-fn one() -> u32 {
-    1
+fn serialize_version<S: serde::Serializer>(
+    value: &BigInt,
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    value
+        .to_string()
+        .parse::<serde_json::Number>()
+        .map_err(serde::ser::Error::custom)?
+        .serialize(serializer)
 }
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct AssetRef {
     pub id: String,
     pub path: PathBuf,
     pub sha256: String,
-    #[serde(default = "one")]
-    pub version: u32,
+    #[serde(serialize_with = "serialize_version")]
+    pub version: BigInt,
+}
+impl<'de> Deserialize<'de> for AssetRef {
+    fn deserialize<D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> std::result::Result<Self, D::Error> {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        Self::from_json(&value).map_err(serde::de::Error::custom)
+    }
 }
 impl AssetRef {
     pub fn inspect(path: impl AsRef<Path>, version: u32) -> Result<Self> {
@@ -31,7 +47,7 @@ impl AssetRef {
         version: u32,
         check: &dyn Fn() -> Result<()>,
     ) -> Result<Self> {
-        let path = absolute_path(path.as_ref())?;
+        let path = canonical_path(path.as_ref())?;
         let sha256 = file_sha256_with(&path, check, &mut |_, _| {})?;
         let name = path
             .to_str()
@@ -44,7 +60,7 @@ impl AssetRef {
             id,
             path,
             sha256,
-            version,
+            version: BigInt::from(version),
         })
     }
     pub fn verify(&self) -> Result<()> {
@@ -61,20 +77,36 @@ impl AssetRef {
         Ok(())
     }
     pub fn from_json(value: &serde_json::Value) -> Result<Self> {
-        let mut asset: Self = serde_json::from_value(value.clone())?;
-        if asset.sha256.len() != 64
-            || !asset
-                .sha256
+        let field = |key: &str| crate::python_values::required(value, key);
+        let digest = crate::python_values::string(field("sha256")?)?;
+        if digest.len() != 64
+            || !digest
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         {
             return Err(DataError::value("SHA-256 của asset không hợp lệ.").into());
         }
-        if asset.version < 1 {
+        let version = crate::python_values::integer(
+            value.get("version").unwrap_or(&serde_json::Value::from(1)),
+        )?;
+        if version < BigInt::from(1) {
             return Err(DataError::value("Phiên bản asset không hợp lệ.").into());
         }
-        asset.path = absolute_path(&asset.path)?;
-        Ok(asset)
+        let id = crate::python_values::string(field("id")?)?;
+        let raw = field("path")?;
+        let path = raw.as_str().ok_or_else(|| DataError {
+            kind: "TypeError",
+            message: format!(
+                "argument should be a str or an os.PathLike object where __fspath__ returns a str, not '{}'",
+                crate::python_values::type_name(raw)
+            ),
+        })?;
+        Ok(Self {
+            id,
+            path: canonical_path(Path::new(path))?,
+            sha256: digest,
+            version,
+        })
     }
     pub fn to_json(&self) -> Result<serde_json::Value> {
         Ok(serde_json::to_value(self)?)

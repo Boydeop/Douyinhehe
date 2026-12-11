@@ -4,7 +4,10 @@ on:
     branches: [rewrite/rust-feature-parity]
     paths:
       - 'rust/media/**'
+      - 'rust/reference/media*'
       - 'rust/reference/media/**'
+      - 'rust/reference/ocr*'
+      - 'rust/assets/**'
       - 'rust/domain/**'
       - 'rust/runtime/**'
       - 'rust/storage/**'
@@ -46,7 +49,7 @@ jobs:
         run: bash rust/media/ci/build-opencv.sh "$GITHUB_WORKSPACE/.native/opencv"
       - name: Install the unchanged reference engine and bundled model assets
         run: |
-          python -m pip install --disable-pip-version-check -e '.[ocr]' rapidocr==3.10.0 onnxruntime==1.32.0 opencv-python-headless==5.1.0.95 Pillow==12.3.0 numpy==2.5.5
+          python -m pip install --disable-pip-version-check -e '.[ocr]' rapidocr==3.10.0 onnxruntime==1.32.0 opencv-python-headless==5.1.0.95 Pillow==12.3.0 numpy==2.5.5 pyclipper==1.4.0 shapely==2.2.0
       - name: Configure native library and model discovery
         shell: bash
         run: |
@@ -64,13 +67,15 @@ jobs:
               stream.write(f'DOUYINHEHE_TEST_OCR_MODELS={models}\nORT_DYLIB_PATH={runtime}\n')
           PY
       - name: Build the actual native OCR application boundary
-        run: cargo build --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures --bin media_oracle
+        run: bash rust/tooling/ci-command.sh cargo build --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures --bin media_oracle
       - name: Compare every immutable case with both original runs and Rust
         run: python rust/media/ci/verify-ocr.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/comparison.json
+      - name: Compare original platform font measurement and full CTA layout
+        run: python rust/media/ci/verify-layout.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/layout-platform.json
       - name: Native tests including real FFmpeg and offline OCR
-        run: cargo test --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures
+        run: bash rust/tooling/ci-command.sh cargo test --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures
       - name: Rust checks with the native OCR feature enabled
-        run: cargo clippy --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures --all-targets -- -D warnings
+        run: bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures --all-targets -- -D warnings
       - name: Collect native engine provenance
         if: always()
         run: |

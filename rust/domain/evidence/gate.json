@@ -1,12 +1,12 @@
 {
   "schema": "rust-anything/gate@1",
-  "at": "2026-12-11T02:44:50Z",
-  "port": "5fe1e847e33b649c",
+  "at": "2026-12-11T07:43:11Z",
+  "port": "78e348fdbeea1caa",
   "passed": true,
   "failed": [],
   "behavior": {
-    "matched": 1141,
-    "total": 1141
+    "matched": 1228,
+    "total": 1228
   },
   "checks": [
     {
@@ -82,7 +82,7 @@
     {
       "name": "recording",
       "passed": true,
-      "detail": "1141 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 1141 and dropped 0"
+      "detail": "1228 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 1228 and dropped 0"
     },
     {
       "name": "coverage",
@@ -97,12 +97,12 @@
     {
       "name": "behavior",
       "passed": true,
-      "detail": "1141/1141 recorded cases match"
+      "detail": "1228/1228 recorded cases match"
     },
     {
       "name": "held-out",
       "passed": true,
-      "detail": "42 fresh and 50 perturbed inputs match the original (seed 408621005, 0.5s)"
+      "detail": "43 fresh and 50 perturbed inputs match the original (seed 620298367, 0.5s)"
     }
   ],
   "comparison": {

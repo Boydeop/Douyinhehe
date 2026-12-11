@@ -130,10 +130,8 @@ impl GeminiClient {
     ) -> Result<PathBuf> {
         self.validate_options(options)?;
         let source_text = std::fs::read_to_string(source)?;
-        let captions = douyin_domain::subtitles::parse_srt(
-            source_text.strip_prefix('\u{feff}').unwrap_or(&source_text),
-        )
-        .map_err(|e| Error::validation(e.message))?;
+        let captions = douyin_domain::subtitles::parse_srt_file_text(&source_text)
+            .map_err(|e| Error::validation(e.message))?;
         let translated = self.translate(&captions, cache, options, cancel)?;
         check_cancelled(cancel)?;
         douyin_storage::files::atomic_write_text(

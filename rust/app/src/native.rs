@@ -108,7 +108,7 @@ fn parse(args: &[OsString]) -> std::result::Result<Action, String> {
                 .collect();
             if matches.len() > 1 {
                 return Err(format!(
-                    "ambiguous option: {name} could match {}",
+                    "ambiguous option: {arg} could match {}",
                     matches
                         .iter()
                         .map(|(_, flag)| **flag)
@@ -198,8 +198,8 @@ fn execute(action: Action) -> Result<()> {
 }
 
 pub fn self_test() -> Result<()> {
-    let ctx = MediaContext::discover()?;
-    for (name, program) in [("ffmpeg", ctx.ffmpeg), ("ffprobe", ctx.ffprobe)] {
+    for name in ["ffmpeg", "ffprobe"] {
+        let program = douyin_media::render::find_binary(name)?;
         let output = run_process(
             &ProcessSpec {
                 program,
@@ -220,7 +220,8 @@ pub fn self_test() -> Result<()> {
 }
 
 pub fn packaged_render_smoke_test() -> Result<()> {
-    let ctx = MediaContext::discover()?;
+    let ffmpeg = douyin_media::render::find_binary("ffmpeg")?;
+    let cancel = CancelToken::new();
     let folder = tempfile::Builder::new()
         .prefix("douyinhehe-studio-smoke-")
         .tempdir()?;
@@ -247,18 +248,19 @@ pub fn packaged_render_smoke_test() -> Result<()> {
     .collect();
     let created = run_process(
         &ProcessSpec {
-            program: ctx.ffmpeg.clone(),
+            program: ffmpeg,
             args,
             stdin: None,
             timeout: Duration::from_secs(40),
             max_capture: 1024 * 1024,
         },
-        &ctx.cancel,
+        &cancel,
         None,
     )?;
     if created.status != 0 {
         bail!("Không tạo được video kiểm thử FFmpeg.");
     }
+    let ctx = MediaContext::discover()?;
     let preset = EditPreset {
         width: 360,
         height: 640,
@@ -328,16 +330,27 @@ fn ocr_self_test() -> Result<()> {
     bail!("Development build excludes OCR/ASR. Build the product with --features native-models.")
 }
 
+fn ascii_json_pretty(value: &serde_json::Value) -> Result<String> {
+    let json = serde_json::to_string_pretty(value)?;
+    let mut output = String::new();
+    for ch in json.chars() {
+        if ch.is_ascii() && ch != '\u{7f}' {
+            output.push(ch);
+        } else {
+            for unit in ch.encode_utf16(&mut [0; 2]) {
+                output.push_str(&format!("\\u{unit:04x}"));
+            }
+        }
+    }
+    Ok(output)
+}
+
 fn doctor() -> Result<()> {
     let ctx = MediaContext::discover()?;
     let engines =
         douyin_media::downloader::DownloadEngines::discover(&user_data_dir().join("tools"));
-    println!(
-        "{}",
-        serde_json::to_string_pretty(
-            &serde_json::json!({ "yt_dlp": douyin_media::downloader::downloader_status(&ctx, &engines), "ocr": douyin_media::models::check_ocr_assets(&douyin_media::models::discover_ocr_models(None)), "ffmpeg": ctx.ffmpeg, "ffprobe": ctx.ffprobe })
-        )?
-    );
+    let payload = serde_json::json!({ "yt_dlp": douyin_media::downloader::downloader_status(&ctx, &engines), "ocr": douyin_media::models::check_ocr_assets(&douyin_media::models::discover_ocr_models(None)), "ffmpeg": ctx.ffmpeg, "ffprobe": ctx.ffprobe });
+    println!("{}", ascii_json_pretty(&payload)?);
     Ok(())
 }
 
@@ -370,12 +383,23 @@ mod tests {
     }
     #[test]
     fn argparse_value_repr() {
+        assert_eq!(
+            ascii_json_pretty(&serde_json::json!({"label":"中😀\u{7f}"})).ok(),
+            Some("{\n  \"label\": \"\\u4e2d\\ud83d\\ude00\\u007f\"\n}".into())
+        );
         assert_eq!(python_repr("it's"), "\"it's\"");
         assert_eq!(python_repr("a\n\u{200b}"), "'a\\n\\u200b'");
         assert_eq!(python_repr("中😀"), "'中😀'");
     }
     #[test]
     fn original_argument_errors() {
+        assert_eq!(
+            parse(&args(&["--=x", "--version"])),
+            Err(format!(
+                "ambiguous option: --=x could match {}",
+                FLAGS.join(", ")
+            ))
+        );
         assert_eq!(
             parse(&args(&["--version=yes"])),
             Err("argument --version: ignored explicit argument 'yes'".into())

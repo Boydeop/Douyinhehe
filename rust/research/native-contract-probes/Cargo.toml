@@ -1,0 +1,13 @@
+[package]
+name="native-review-probe"
+version="0.1.0"
+edition="2024"
+[dependencies]
+douyin_integrations={path="/workspace/Douyinhehe/rust/integrations"}
+douyin_media={path="/workspace/Douyinhehe/rust/media"}
+serde_json="1"
+chrono="0.4"
+
+[[bin]]
+name="native-review-probe"
+path="native.rs"

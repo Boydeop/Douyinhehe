@@ -245,3 +245,27 @@ fn cta_keeps_combining_text_and_full_length() {
             .all(|l| l.bounds.0 >= 0 && l.bounds.2 <= 360 && l.bounds.3 <= 640)
     );
 }
+
+#[test]
+fn fractional_trim_preserves_the_original_ffmpeg_scientific_arguments() {
+    // Verified against unchanged media.build_edit_command: both values are 1e-07.
+    let preset = EditPreset {
+        trim_start: 1e-7,
+        trim_end: Some(2e-7),
+        ..Default::default()
+    };
+    let ctx = MediaContext::discover().unwrap();
+    let args = render::build_edit_command(
+        &ctx,
+        Path::new("source.mp4"),
+        Path::new("output.mp4"),
+        Path::new("overlay.png"),
+        &preset,
+        None,
+    )
+    .unwrap();
+    for flag in ["-ss", "-t"] {
+        let pair = args.windows(2).find(|pair| pair[0] == flag).unwrap();
+        assert_eq!(pair[1], "1e-07");
+    }
+}

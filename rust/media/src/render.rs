@@ -348,7 +348,7 @@ fn py_float(value: f64) -> String {
     if let Some((a, b)) = s.split_once('e')
         && let Ok(n) = b.parse::<i32>()
     {
-        return format!("{a}e{}{n:02}", if n >= 0 { "+" } else { "" });
+        return format!("{a}e{}{:02}", if n >= 0 { "+" } else { "-" }, n.abs());
     }
     s
 }

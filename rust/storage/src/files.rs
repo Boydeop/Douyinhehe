@@ -22,7 +22,16 @@ pub struct FileIdentity {
 }
 
 pub fn absolute_path(path: &Path) -> Result<PathBuf> {
-    let expanded = if let Ok(value) = path.to_str().ok_or(()) {
+    resolve_path(path, true)
+}
+
+/// pathlib.Path.resolve without expanduser, used by existing asset identities.
+pub fn canonical_path(path: &Path) -> Result<PathBuf> {
+    resolve_path(path, false)
+}
+
+fn resolve_path(path: &Path, expand_user: bool) -> Result<PathBuf> {
+    let expanded = if let Some(value) = path.to_str().filter(|_| expand_user) {
         if value == "~" || value.starts_with("~/") || value.starts_with("~\\") {
             let home = env::var_os("HOME")
                 .or_else(|| env::var_os("USERPROFILE"))
@@ -143,7 +152,7 @@ pub fn file_sha256_with(
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<String> {
     check()?;
-    let path = absolute_path(path)?;
+    let path = canonical_path(path)?;
     let before = file_identity(&path)?;
     let key = (path.clone(), before.clone());
     let cache = HASH_CACHE.get_or_init(|| Mutex::new(VecDeque::new()));

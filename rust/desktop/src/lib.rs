@@ -6,6 +6,7 @@ mod native_smoke;
 mod operations;
 mod pages;
 mod playback;
+mod search;
 mod smoke_seed;
 mod theme;
 
@@ -282,13 +283,13 @@ impl DesktopApp {
             "import_dialog"=>{self.submit("dialog",json!({"key":"import","kind":"files","title":"Nhập video"}),Some("dialog:import".into()));}
             "import_files"=>{self.submit("import",payload,None);}
             "import_download"=>{let table=self.ui.tables.get("downloads").context("Chưa tải lịch sử")?;let row=table.selected.and_then(|i|table.rows.get(i)).context("Chọn một video đã tải")?;let path=row["downloaded_file"].as_str().filter(|s|!s.is_empty()).context("Nguồn chưa có tệp tải")?;self.submit("import",json!({"files":[path]}),None);self.ui.page=2;}
-            "select_clip"=>{self.ui.editor.selected=Some(payload.as_u64().context("Missing clip")?as usize);self.open_current();}
+            "select_clip"=>{self.ui.editor.selected=Some(payload.as_u64().context("Missing clip")?as usize);if let Some(clip)=self.ui.editor.selected_clip_mut(){clip.raw_mask_mode=None;}self.open_current();}
             "remove_clip"=>{if let Some(index)=self.ui.editor.selected{let id=self.ui.editor.clips[index].id;self.ui.editor.clips.remove(index);self.invalidate_asset(id,"voice");self.invalidate_asset(id,"subtitle");self.ui.editor.selected=(!self.ui.editor.clips.is_empty()).then_some(index.min(self.ui.editor.clips.len().saturating_sub(1)));self.open_current();}}
             "clear_clips"=>{self.ui.editor.clips.clear();self.ui.editor.selected=None;self.open_current();}
             "play_pause"=>self.playback.play(!self.ui.playback_playing),"seek"=>self.playback.seek(payload.as_f64().context("Missing seek")?),"volume"=>self.playback.volume(payload.as_f64().context("Missing volume")?as f32),
             "mark_in"|"mark_out"=>{let seconds=self.ui.playback_position;if let Some(clip)=self.ui.editor.selected_clip_mut(){if action.name=="mark_in"{clip.edit.trim_start=seconds;}else{clip.edit.trim_end=seconds;}clip.revision+=1;}}
             "original"=>self.open_current(),"return_playback"=>self.ui.editor.masks_visible=false,
-            "invalidate_frame"=>{self.cta_due=Some(Instant::now());self.begin("mask_frame");self.ui.mask_texture=None;self.ui.editor.mask_frame=None;self.ui.editor.masks_visible=false;self.ui.editor.status="Đã đổi khung / căn ảnh; vùng che cũ đã xóa. Nạp lại khung trước khi khoanh vùng.".into();}
+            "invalidate_frame"=>{self.cta_due=Some(Instant::now());if let Some(clip)=self.ui.editor.selected_clip_mut(){clip.raw_mask_values=None;}self.begin("mask_frame");self.ui.mask_texture=None;self.ui.editor.mask_frame=None;self.ui.editor.masks_visible=false;self.ui.editor.status="Đã đổi khung / căn ảnh; vùng che cũ đã xóa. Nạp lại khung trước khi khoanh vùng.".into();}
             "mask_frame"=>{self.playback.play(false);let clip=self.ui.editor.selected_clip().context("Chọn video trước")?.clone();self.ui.editor.status="Đang tải khung hình để khoanh vùng…".into();self.submit("mask_frame",json!({"clip":clip,"seconds":self.ui.playback_position}),None);}
             "add_mask"=>{let numbers=payload.as_array().context("Invalid mask")?;let(x,y,w,h)=(numbers[0].as_f64().unwrap_or(0.0),numbers[1].as_f64().unwrap_or(0.0),numbers[2].as_f64().unwrap_or(0.0),numbers[3].as_f64().unwrap_or(0.0));if w>0.01&&h>0.005&&let Some(clip)=self.ui.editor.selected_clip_mut()&&clip.edit.masks.len()<12{clip.edit.masks.push(douyin_media::MaskRegion{x,y,width:w,height:h,mode:clip.edit.mask_mode.clone()});clip.revision+=1;}}
             "ocr"=>{let clip=self.ui.editor.selected_clip().context("Chọn video trước")?.clone();let frame=self.ui.editor.mask_frame.as_ref().context("Nạp khung vùng che trước khi OCR.")?;if frame.clip_id!=clip.id||frame.geometry!=(clip.edit.output_size,clip.edit.fit_mode.clone()){anyhow::bail!("Khung vùng che không còn khớp cấu hình clip.");}let frame_token=frame.token;self.submit("ocr",json!({"clip_id":clip.id,"revision":clip.revision,"frame_token":frame_token,"path":self.ui.mask_path}),None);}
@@ -307,8 +308,8 @@ impl DesktopApp {
             "transcribe"=>{self.submit("transcribe",json!({"version":1}),Some(format!("asr:{}",self.ui.forms.text("subtitle.file"))));}
             "translate"|"voice"=>{let kind=if action.name=="voice"{"voice"}else{"subtitle"};let target=self.captured_asset_target(kind);let key=target["clip_id"].as_u64().map(|id|Self::asset_key(id,kind));self.submit(&action.name,target,key);}
             "channels"=>{if !self.pending.values().any(|pending|pending.name=="channels"){self.submit("channels",payload,None);}}
-            "prepare_publish"=>{let targets=if self.ui.forms.flag("publish.advanced"){serde_json::from_str(self.ui.forms.text("publish.targets"))?}else{self.selected_channels()?};self.submit("prepare_publish",json!({"targets":targets}),None);}
-            "reconcile"|"confirm_not_sent"=>{let table=self.ui.tables.get("receipts").context("Chưa có receipt")?;let row=table.selected.and_then(|i|table.rows.get(i)).context("Chọn receipt cần đối soát")?.clone();if action.name=="confirm_not_sent"{self.modal=Some(Modal::Confirm{message:"Chỉ xác nhận sau khi đã kiểm tra Postiz và chắc chắn chưa tạo bài. Đây là bước cho phép gửi một yêu cầu mới.".into(),action:Action::new("mark_not_sent",row)});}else{self.submit("reconcile",row,None);}}
+            "prepare_publish"=>{if self.publication_busy(){return Ok(());}let targets=if self.ui.forms.flag("publish.advanced"){serde_json::from_str(self.ui.forms.text("publish.targets"))?}else{self.selected_channels()?};self.submit("prepare_publish",json!({"targets":targets}),None);}
+            "reconcile"|"confirm_not_sent"=>{if action.name=="confirm_not_sent"&&self.publication_busy(){anyhow::bail!("Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.");}let table=self.ui.tables.get("receipts").context("Chưa có receipt")?;let row=table.selected.and_then(|i|table.rows.get(i)).context("Chọn receipt cần đối soát")?.clone();if action.name=="confirm_not_sent"{self.modal=Some(Modal::Confirm{message:"Chỉ xác nhận sau khi đã kiểm tra Postiz và chắc chắn chưa tạo bài. Đây là bước cho phép gửi một yêu cầu mới.".into(),action:Action::new("mark_not_sent",row)});}else{self.submit("reconcile",row,None);}}
             "download_update"=>self.modal=Some(Modal::Confirm{message:"Tải và cập nhật yt-dlp.exe từ GitHub chính thức, kiểm tra chữ ký SHA-256 trước khi cài?".into(),action:Action::new("download_update_confirmed",json!({"confirmed":true}))}),
             "download_update_confirmed"=>{self.submit("download_update",payload,None);},
             "confirm_scrub"=>self.modal=Some(Modal::Confirm{message:"Xóa metadata riêng tư trong thư viện? Video và project được giữ nguyên.".into(),action:Action::new("privacy_scrub",Value::Null)}),
@@ -320,6 +321,12 @@ impl DesktopApp {
         Ok(())
     }
 
+    fn publication_busy(&self) -> bool {
+        self.pending
+            .values()
+            .any(|p| matches!(p.name.as_str(), "prepare_publish" | "publish"))
+            || matches!(self.modal, Some(Modal::Publish(_)))
+    }
     fn selected_channels(&self) -> Result<Value> {
         let channels: Vec<_> = self
             .ui
@@ -742,6 +749,7 @@ impl DesktopApp {
                     let regions: Vec<douyin_media::MaskRegion> =
                         serde_json::from_value(value["regions"].clone())?;
                     clip.edit.masks = regions;
+                    clip.raw_mask_values = None;
                     clip.revision += 1;
                 }
             }
@@ -1231,12 +1239,20 @@ impl DesktopApp {
             Modal::Publish(_) => "Xác nhận lịch đăng",
             Modal::Confirm { .. } => "Xác nhận",
         };
-        egui::Modal::new(egui::Id::new("review-modal")).show(ctx,|ui|{ui.set_max_width(620.0);ui.heading(title);match &modal{Modal::Dirty{..}=>{ui.label("Lưu project trước khi tiếp tục? Nếu có chỉnh sửa mới trong lúc lưu, ứng dụng sẽ yêu cầu quyết định lại.");ui.horizontal(|ui|{if ui.button("Lưu").clicked(){choice=1;}
-if ui.button("Bỏ thay đổi").clicked(){choice=2;}
-if ui.button("Hủy").clicked(){choice=3;}});},Modal::CancelJobs{..}=>{ui.label("Hủy các tác vụ và đóng sau khi xử lý dừng an toàn?");ui.horizontal(|ui|{if ui.button("Hủy tác vụ và đóng").clicked(){choice=1;}
-if ui.button("Tiếp tục làm việc").clicked(){choice=3;}});},Modal::Publish(envelope)=>{let request=&envelope["request"];ui.label(format!("Video: {}\nLịch: {}\n{} kênh\nNội dung: {}",request["asset"]["path"].as_str().unwrap_or(""),request["scheduled_at"].as_str().unwrap_or(""),request["integrations"].as_array().map_or(0,Vec::len),request["caption"].as_str().unwrap_or("")));ui.label("Kênh đích và cấu hình sẽ gửi:");egui::ScrollArea::vertical().id_salt("publish-review-settings").max_height(250.0).show(ui,|ui|{ui.monospace(envelope["review_details"].as_str().unwrap_or(""));});ui.label("API sẽ upload và tạo lịch thực sau khi xác nhận.");ui.horizontal(|ui|{if ui.button("Xác nhận và lên lịch").clicked(){choice=1;}
-if ui.button("Hủy").clicked(){choice=3;}});},Modal::Confirm{message,..}=>{ui.label(message);ui.horizontal(|ui|{if ui.button("Xác nhận").clicked(){choice=1;}
-if ui.button("Hủy").clicked(){choice=3;}});}}});
+        egui::Modal::new(egui::Id::new("review-modal")).show(ctx,|ui|{
+            ui.set_max_width((ctx.content_rect().width()-40.0).clamp(280.0,620.0));ui.heading(title);
+            match &modal{
+                Modal::Dirty{..}=>{ui.label("Lưu project trước khi tiếp tục? Nếu có chỉnh sửa mới trong lúc lưu, ứng dụng sẽ yêu cầu quyết định lại.");ui.horizontal_wrapped(|ui|{if ui.button("Lưu").clicked(){choice=1;}
+                    if ui.button("Bỏ thay đổi").clicked(){choice=2;}
+                    if ui.button("Hủy").clicked(){choice=3;}});}
+                Modal::CancelJobs{..}=>{ui.label("Hủy các tác vụ và đóng sau khi xử lý dừng an toàn?");ui.horizontal_wrapped(|ui|{if ui.button("Hủy tác vụ và đóng").clicked(){choice=1;}
+                    if ui.button("Tiếp tục làm việc").clicked(){choice=3;}});}
+                Modal::Publish(envelope)=>{let request=&envelope["request"];ui.label(format!("Lịch: {} · {} kênh",request["scheduled_at"].as_str().unwrap_or(""),request["integrations"].as_array().map_or(0,Vec::len)));let review=format!("Video: {}\n\nNội dung:\n{}\n\nKênh đích và cấu hình sẽ gửi:\n{}",request["asset"]["path"].as_str().unwrap_or(""),request["caption"].as_str().unwrap_or(""),envelope["review_details"].as_str().unwrap_or(""));egui::ScrollArea::both().id_salt("publish-review-settings").max_height((ctx.content_rect().height()-220.0).clamp(100.0,380.0)).show(ui,|ui|{ui.monospace(review);});ui.label("API sẽ upload và tạo lịch thực sau khi xác nhận.");ui.horizontal_wrapped(|ui|{if ui.button("Xác nhận và lên lịch").clicked(){choice=1;}
+                    if ui.button("Hủy").clicked(){choice=3;}});}
+                Modal::Confirm{message,..}=>{egui::ScrollArea::vertical().id_salt("confirmation-details").max_height((ctx.content_rect().height()-180.0).clamp(100.0,400.0)).show(ui,|ui|{ui.label(message);});ui.horizontal_wrapped(|ui|{if ui.button("Xác nhận").clicked(){choice=1;}
+                    if ui.button("Hủy").clicked(){choice=3;}});}
+            }
+        });
         self.resolve_modal(choice, modal, ctx);
     }
     fn resolve_modal(&mut self, choice: i32, modal: Modal, ctx: &egui::Context) {
@@ -1314,6 +1330,8 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
             let position = ctx.input(|i| i.viewport().outer_rect).map(|r| r.min);
             self.ui.forms.text.insert("window.geometry".into(),json!({"width":rect.width(),"height":rect.height(),"x":position.map(|p|p.x),"y":position.map(|p|p.y)}).to_string());
         }
+        self.ui.channels_busy = self.pending.values().any(|p| p.name == "channels");
+        self.ui.publication_busy = self.publication_busy();
         theme::apply(ctx, self.ui.forms.flag("appearance.light"));
         let mut actions = Vec::new();
         for event in ctx.input(|i| i.events.clone()) {
@@ -1353,13 +1371,15 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
                         .hint_text("Tìm chức năng · Ctrl+K")
                         .id(egui::Id::new("page-search")),
                 );
-                if search.lost_focus()
-                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
-                    && let Some(page) = PAGES.iter().position(|name| {
-                        name.to_lowercase().contains(&self.ui.search.to_lowercase())
-                    })
-                {
-                    actions.push(Action::new("navigate", json!(page)));
+                if search.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
+                    match search::navigate(&self.ui.search) {
+                        Ok((_, Some(page))) => actions.push(Action::new("navigate", json!(page))),
+                        Ok((query, None)) if !query.is_empty() => {
+                            self.log(format!("Không tìm thấy chức năng: {query}"))
+                        }
+                        Ok(_) => {}
+                        Err(error) => self.alert(error.to_string()),
+                    }
                 }
                 if ui
                     .button(if self.ui.forms.flag("appearance.light") {
@@ -1471,6 +1491,9 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
         }
         self.previous_filters = filters;
         let shortcuts = ctx.input(|i| {
+            if self.modal.is_some() || self.ui.alert.is_some() {
+                return (None, false, false);
+            }
             let mut page = None;
             for (key, index) in [
                 (egui::Key::Num1, 1),
@@ -1513,7 +1536,7 @@ if ui.button("Hủy").clicked(){choice=3;}});}}});
         ctx.request_repaint_after(Duration::from_millis(if self.ui.playback_playing {
             16
         } else {
-            50
+            30
         }));
     }
 }
@@ -1579,11 +1602,6 @@ pub fn smoke_test() -> Result<()> {
             }
         }
     }
-    println!(
-        "Rust desktop smoke: {} pages × 2 themes; pixels_per_point={:.3}",
-        PAGES.len(),
-        ctx.pixels_per_point()
-    );
     Ok(())
 }
 

@@ -673,3 +673,224 @@ fn srt_translation_publishes_atomically_and_preserves_target_on_quota() {
         "retained after cancel"
     );
 }
+
+#[test]
+fn srt_file_translation_normalizes_cr_and_consumes_exactly_one_bom() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("Trung CR.srt");
+    let target = dir.path().join("Việt CR.srt");
+    let calls = Arc::new(AtomicUsize::new(0));
+    let observed = calls.clone();
+    let client = GeminiClient::with_transport(
+        "synthetic",
+        Arc::new(Transport(move |_| {
+            observed.fetch_add(1, Ordering::SeqCst);
+            Ok(response(
+                json!({"candidates":[{"content":{"parts":[{"text":"[\"Tiếng Việt\"]"}]}}]}),
+            ))
+        })),
+    )
+    .unwrap();
+    let mut opts = options();
+    opts.review = false;
+    let body = "\u{feff}1\r00:00:00,000 --> 00:00:01,000\r中文\r字幕\r";
+    std::fs::write(&source, body).unwrap();
+    client
+        .translate_file(
+            &source,
+            &target,
+            &Cache::default(),
+            &opts,
+            &CancelToken::new(),
+        )
+        .unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&target).unwrap(),
+        "1\n00:00:00,000 --> 00:00:01,000\nTiếng Việt\n"
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    std::fs::write(&source, "\u{feff}".to_owned() + body).unwrap();
+    std::fs::write(&target, "preserved on invalid source").unwrap();
+    let error = client
+        .translate_file(
+            &source,
+            &target,
+            &Cache::default(),
+            &opts,
+            &CancelToken::new(),
+        )
+        .unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Validation);
+    assert_eq!(
+        std::fs::read_to_string(&target).unwrap(),
+        "preserved on invalid source"
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn every_original_publishing_target_is_required_and_error_categories_survive() {
+    use douyin_integrations::submissions::submit_captured;
+    let golden: Value =
+        serde_json::from_str(include_str!("fixtures/original-publishing.json")).unwrap();
+    for case in golden["cases"].as_array().unwrap() {
+        let dir = tempfile::tempdir().unwrap();
+        let video = dir.path().join("fixture.mp4");
+        std::fs::write(&video, b"original-publishing-fixture").unwrap();
+        let configurations = case["ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|id| json!({"id":id,"provider":"youtube","settings":{"__type":"youtube"}}))
+            .collect::<Vec<_>>();
+        let scheduled = chrono::DateTime::parse_from_rfc3339("2099-01-01T00:00:00+00:00")
+            .unwrap()
+            .with_timezone(&Utc);
+        let request = PublishRequest::capture_file(
+            &video,
+            scheduled,
+            &configurations,
+            "Nguồn fixture",
+            "https://fixture.postiz.test",
+            None,
+            &CancelToken::new(),
+        )
+        .unwrap();
+        assert_eq!(
+            request.key().unwrap(),
+            case["request_key"],
+            "{} identity",
+            case["name"]
+        );
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let payloads = Arc::new(Mutex::new(Vec::new()));
+        let saved_calls = calls.clone();
+        let saved_payloads = payloads.clone();
+        let body = case["body"].clone();
+        let client = PostizClient::with_transport(
+            "synthetic",
+            "https://fixture.postiz.test",
+            Arc::new(Transport(move |request: HttpRequest| {
+                let path = url::Url::parse(&request.url).unwrap().path().to_owned();
+                saved_calls.lock().unwrap().push(path.clone());
+                if path.ends_with("/upload") {
+                    return Ok(response(json!({"id":"media","path":"uploaded"})));
+                }
+                let RequestBody::Json(payload) = request.body else {
+                    panic!("posts must contain JSON")
+                };
+                saved_payloads.lock().unwrap().push(payload);
+                Ok(response(body.clone()))
+            })),
+        )
+        .unwrap();
+        let store = Arc::new(douyin_storage::Store::open(dir.path().join("state.db")).unwrap());
+        let cancel = CancelToken::new();
+        if case["cancelled"] == true {
+            cancel.cancel();
+        }
+        let result = submit_captured(store.clone(), &client, &request, &cancel);
+        let expected = &case["outcome"];
+        match result {
+            Ok(receipt) => {
+                assert_eq!(expected["ok"], true, "{} unexpected success", case["name"]);
+                assert_eq!(receipt["provider_posts"], expected["provider_posts"]);
+            }
+            Err(error) => {
+                assert_eq!(
+                    expected["ok"], false,
+                    "{} unexpected failure {error}",
+                    case["name"]
+                );
+                let class = match error.kind {
+                    ErrorKind::Type => "TypeError",
+                    ErrorKind::Validation => "ValueError",
+                    ErrorKind::ReceiptUncertain => "ReceiptUncertain",
+                    ErrorKind::Cancelled => "CancelledError",
+                    _ => "other",
+                };
+                assert_eq!(
+                    class,
+                    expected["kind"].as_str().unwrap(),
+                    "{} error class",
+                    case["name"]
+                );
+                assert_eq!(
+                    error.message, expected["message"],
+                    "{} message",
+                    case["name"]
+                );
+                assert_eq!(
+                    json!(error.partial_posts),
+                    expected["posts"],
+                    "{} partial evidence",
+                    case["name"]
+                );
+            }
+        }
+        assert_eq!(
+            json!(*calls.lock().unwrap()),
+            case["calls"],
+            "{} call paths",
+            case["name"]
+        );
+        assert_eq!(
+            json!(*payloads.lock().unwrap()),
+            case["post_payloads"],
+            "{} payloads",
+            case["name"]
+        );
+        let row = store.submissions(1, 0, "", "").unwrap().remove(0);
+        assert_eq!(
+            row["status"], case["status"],
+            "{} ledger status",
+            case["name"]
+        );
+        let receipt: Value = serde_json::from_str(row["receipt_json"].as_str().unwrap()).unwrap();
+        assert_eq!(receipt["media"], case["receipt_media"]);
+        assert_eq!(receipt["provider_posts"], case["receipt_posts"]);
+    }
+}
+
+#[test]
+fn asset_cancellation_and_io_do_not_become_definitive_rejection() {
+    let cancelled = douyin_integrations::classify_asset_error(anyhow::Error::new(
+        douyin_runtime::RuntimeError::Cancelled { partial: None },
+    ));
+    assert_eq!(cancelled.kind, ErrorKind::Cancelled);
+    assert!(!cancelled.definitive());
+    let missing = douyin_integrations::classify_asset_error(anyhow::Error::new(
+        std::io::Error::new(std::io::ErrorKind::NotFound, "missing"),
+    ));
+    assert_eq!(missing.kind, ErrorKind::Io);
+    assert!(!missing.definitive());
+    let changed = douyin_integrations::classify_asset_error(anyhow::Error::new(
+        douyin_storage::DataError::value("changed"),
+    ));
+    assert_eq!(changed.kind, ErrorKind::Validation);
+    assert!(changed.definitive());
+}
+
+#[test]
+fn remote_receipts_survive_accepted_write_failure_and_never_bypass_owner_fence() {
+    let fixtures: Value =
+        serde_json::from_str(include_str!("fixtures/original-receipt-persistence.json")).unwrap();
+    for case in fixtures["cases"].as_array().unwrap() {
+        let actual = douyin_integrations::recording::contract(case["input"].clone());
+        assert_eq!(actual, case["expected"], "input: {}", case["input"]);
+        let result = &actual["value"];
+        assert_eq!(result["calls"], json!(["upload", "posts"]));
+        assert_eq!(result["retry"]["type"], "ReconciliationRequired");
+        let writes = result["writes"].as_array().unwrap();
+        let last = writes.last().unwrap();
+        assert_eq!(last["status"], "unknown");
+        assert_eq!(last["owner_token"], "owner");
+        assert_eq!(last["receipt"]["provider_ids"][0], "remote-p");
+        assert_eq!(last["receipt"]["provider_posts"][0]["integration_id"], "a");
+        assert!(
+            writes
+                .iter()
+                .all(|row| row["status"] != "rejected" && row["status"] != "not_sent")
+        );
+    }
+}

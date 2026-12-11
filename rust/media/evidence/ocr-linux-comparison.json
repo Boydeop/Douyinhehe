@@ -1,0 +1,1128 @@
+{
+  "commit": "27639c20c94de3c427e8716c24490326766c0e89",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "versions": {
+    "rapidocr": "3.10.0",
+    "onnxruntime": "1.32.0",
+    "opencv-python-headless": "5.1.0.95",
+    "Pillow": "12.3.0",
+    "numpy": "2.5.5",
+    "pyclipper": "1.4.0",
+    "shapely": "2.2.0"
+  },
+  "models_sha256": {
+    "PP-OCRv6_det_small.onnx": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+    "ch_ppocr_mobile_v2.0_cls_mobile.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+    "PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+  },
+  "runtime_sha256": "6c1585d1bbf45b0712ea4a21b705c5fcb4ba04ff2e30f1fbf81a49faf658638f",
+  "native_binary_sha256": "13b0187ddc2b2a072bb34526a3ccdde611182ae32c2de290752aca65c47b508f",
+  "corpus_sha256": "3193c9382f5311e0a6ada6ad08f516605a2d87586467b5627bba49f328c22bca",
+  "cases": [
+    {
+      "file": "chinese.png",
+      "sha256": "e21fd38e4a5a0c1a949e5046495b043732a3f6e613d045f5e392b5c59577bc2a",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              6.0,
+              45.0
+            ],
+            [
+              457.0,
+              46.0
+            ],
+            [
+              457.0,
+              200.0
+            ],
+            [
+              6.0,
+              198.0
+            ]
+          ],
+          "text": "厨房收纳",
+          "confidence": 0.99806
+        },
+        {
+          "corners": [
+            [
+              407.0,
+              45.0
+            ],
+            [
+              862.0,
+              46.0
+            ],
+            [
+              862.0,
+              201.0
+            ],
+            [
+              407.0,
+              200.0
+            ]
+          ],
+          "text": "家居好物",
+          "confidence": 0.99998
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              6.0,
+              45.0
+            ],
+            [
+              457.0,
+              46.0
+            ],
+            [
+              457.0,
+              200.0
+            ],
+            [
+              6.0,
+              198.0
+            ]
+          ],
+          "text": "厨房收纳",
+          "confidence": 0.99806
+        },
+        {
+          "corners": [
+            [
+              407.0,
+              45.0
+            ],
+            [
+              862.0,
+              46.0
+            ],
+            [
+              862.0,
+              201.0
+            ],
+            [
+              407.0,
+              200.0
+            ]
+          ],
+          "text": "家居好物",
+          "confidence": 0.99998
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                6.0,
+                45.0
+              ],
+              [
+                457.0,
+                46.0
+              ],
+              [
+                457.0,
+                200.0
+              ],
+              [
+                6.0,
+                198.0
+              ]
+            ],
+            "text": "厨房收纳",
+            "confidence": 0.99806
+          },
+          {
+            "corners": [
+              [
+                407.0,
+                45.0
+              ],
+              [
+                862.0,
+                46.0
+              ],
+              [
+                862.0,
+                201.0
+              ],
+              [
+                407.0,
+                200.0
+              ]
+            ],
+            "text": "家居好物",
+            "confidence": 0.99998
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "blank.png",
+      "sha256": "646b3611731d1e90f4105891e9653edf20f78967b78277f1aeb12fb63b26b69b",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [],
+      "original": [],
+      "native": {
+        "ok": []
+      },
+      "passed": true
+    },
+    {
+      "file": "latin.png",
+      "sha256": "c2cc3ed3a58582e7908906c466466c95939312677aeb09e1223c961a26bd48e1",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              12.0,
+              53.0
+            ],
+            [
+              485.0,
+              52.0
+            ],
+            [
+              485.0,
+              159.0
+            ],
+            [
+              12.0,
+              161.0
+            ]
+          ],
+          "text": "Hello world",
+          "confidence": 0.99995
+        },
+        {
+          "corners": [
+            [
+              454.0,
+              45.0
+            ],
+            [
+              721.0,
+              48.0
+            ],
+            [
+              719.0,
+              160.0
+            ],
+            [
+              452.0,
+              156.0
+            ]
+          ],
+          "text": "12345",
+          "confidence": 0.99999
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              12.0,
+              53.0
+            ],
+            [
+              485.0,
+              52.0
+            ],
+            [
+              485.0,
+              159.0
+            ],
+            [
+              12.0,
+              161.0
+            ]
+          ],
+          "text": "Hello world",
+          "confidence": 0.99995
+        },
+        {
+          "corners": [
+            [
+              454.0,
+              45.0
+            ],
+            [
+              721.0,
+              48.0
+            ],
+            [
+              719.0,
+              160.0
+            ],
+            [
+              452.0,
+              156.0
+            ]
+          ],
+          "text": "12345",
+          "confidence": 0.99999
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                12.0,
+                53.0
+              ],
+              [
+                485.0,
+                52.0
+              ],
+              [
+                485.0,
+                159.0
+              ],
+              [
+                12.0,
+                161.0
+              ]
+            ],
+            "text": "Hello world",
+            "confidence": 0.99995
+          },
+          {
+            "corners": [
+              [
+                454.0,
+                45.0
+              ],
+              [
+                721.0,
+                48.0
+              ],
+              [
+                719.0,
+                160.0
+              ],
+              [
+                452.0,
+                156.0
+              ]
+            ],
+            "text": "12345",
+            "confidence": 0.99999
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "mixed.png",
+      "sha256": "3d7627776a788cf961206520caec5d6f571c7f7968f157a91121283b92ec83e3",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              7.0,
+              42.0
+            ],
+            [
+              283.0,
+              42.0
+            ],
+            [
+              283.0,
+              122.0
+            ],
+            [
+              7.0,
+              122.0
+            ]
+          ],
+          "text": "厨房好物",
+          "confidence": 0.99985
+        },
+        {
+          "corners": [
+            [
+              21.0,
+              191.0
+            ],
+            [
+              472.0,
+              191.0
+            ],
+            [
+              472.0,
+              273.0
+            ],
+            [
+              21.0,
+              273.0
+            ]
+          ],
+          "text": "中文字幕 hello",
+          "confidence": 0.99073
+        },
+        {
+          "corners": [
+            [
+              70.0,
+              361.0
+            ],
+            [
+              476.0,
+              363.0
+            ],
+            [
+              476.0,
+              444.0
+            ],
+            [
+              70.0,
+              442.0
+            ]
+          ],
+          "text": "新款家居产品",
+          "confidence": 0.99998
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              7.0,
+              42.0
+            ],
+            [
+              283.0,
+              42.0
+            ],
+            [
+              283.0,
+              122.0
+            ],
+            [
+              7.0,
+              122.0
+            ]
+          ],
+          "text": "厨房好物",
+          "confidence": 0.99985
+        },
+        {
+          "corners": [
+            [
+              21.0,
+              191.0
+            ],
+            [
+              472.0,
+              191.0
+            ],
+            [
+              472.0,
+              273.0
+            ],
+            [
+              21.0,
+              273.0
+            ]
+          ],
+          "text": "中文字幕 hello",
+          "confidence": 0.99073
+        },
+        {
+          "corners": [
+            [
+              70.0,
+              361.0
+            ],
+            [
+              476.0,
+              363.0
+            ],
+            [
+              476.0,
+              444.0
+            ],
+            [
+              70.0,
+              442.0
+            ]
+          ],
+          "text": "新款家居产品",
+          "confidence": 0.99998
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                7.0,
+                42.0
+              ],
+              [
+                283.0,
+                42.0
+              ],
+              [
+                283.0,
+                122.0
+              ],
+              [
+                7.0,
+                122.0
+              ]
+            ],
+            "text": "厨房好物",
+            "confidence": 0.99985
+          },
+          {
+            "corners": [
+              [
+                21.0,
+                191.0
+              ],
+              [
+                472.0,
+                191.0
+              ],
+              [
+                472.0,
+                273.0
+              ],
+              [
+                21.0,
+                273.0
+              ]
+            ],
+            "text": "中文字幕 hello",
+            "confidence": 0.99073
+          },
+          {
+            "corners": [
+              [
+                70.0,
+                361.0
+              ],
+              [
+                476.0,
+                363.0
+              ],
+              [
+                476.0,
+                444.0
+              ],
+              [
+                70.0,
+                442.0
+              ]
+            ],
+            "text": "新款家居产品",
+            "confidence": 0.99998
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "small.png",
+      "sha256": "ab9ce34db47a055753bc7723d11e4c41349bf3a1a30b51cf57a9cfa093e42f89",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              0.0,
+              83.0
+            ],
+            [
+              171.0,
+              82.0
+            ],
+            [
+              171.0,
+              119.0
+            ],
+            [
+              0.0,
+              120.0
+            ]
+          ],
+          "text": "厨房收纳好物",
+          "confidence": 0.99856
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              0.0,
+              83.0
+            ],
+            [
+              171.0,
+              82.0
+            ],
+            [
+              171.0,
+              119.0
+            ],
+            [
+              0.0,
+              120.0
+            ]
+          ],
+          "text": "厨房收纳好物",
+          "confidence": 0.99856
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                0.0,
+                83.0
+              ],
+              [
+                171.0,
+                82.0
+              ],
+              [
+                171.0,
+                119.0
+              ],
+              [
+                0.0,
+                120.0
+              ]
+            ],
+            "text": "厨房收纳好物",
+            "confidence": 0.99856
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "corners.png",
+      "sha256": "b37bdf2ac6ddb110a11946b94caef1a46edaa9b8d4912f118ae7bf7adf482050",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              0.0,
+              9.0
+            ],
+            [
+              150.0,
+              8.0
+            ],
+            [
+              151.0,
+              104.0
+            ],
+            [
+              0.0,
+              105.0
+            ]
+          ],
+          "text": "厨房",
+          "confidence": 0.99971
+        },
+        {
+          "corners": [
+            [
+              406.0,
+              306.0
+            ],
+            [
+              572.0,
+              306.0
+            ],
+            [
+              572.0,
+              399.0
+            ],
+            [
+              406.0,
+              399.0
+            ]
+          ],
+          "text": "好物",
+          "confidence": 0.99998
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              0.0,
+              9.0
+            ],
+            [
+              150.0,
+              8.0
+            ],
+            [
+              151.0,
+              104.0
+            ],
+            [
+              0.0,
+              105.0
+            ]
+          ],
+          "text": "厨房",
+          "confidence": 0.99971
+        },
+        {
+          "corners": [
+            [
+              406.0,
+              306.0
+            ],
+            [
+              572.0,
+              306.0
+            ],
+            [
+              572.0,
+              399.0
+            ],
+            [
+              406.0,
+              399.0
+            ]
+          ],
+          "text": "好物",
+          "confidence": 0.99998
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                0.0,
+                9.0
+              ],
+              [
+                150.0,
+                8.0
+              ],
+              [
+                151.0,
+                104.0
+              ],
+              [
+                0.0,
+                105.0
+              ]
+            ],
+            "text": "厨房",
+            "confidence": 0.99971
+          },
+          {
+            "corners": [
+              [
+                406.0,
+                306.0
+              ],
+              [
+                572.0,
+                306.0
+              ],
+              [
+                572.0,
+                399.0
+              ],
+              [
+                406.0,
+                399.0
+              ]
+            ],
+            "text": "好物",
+            "confidence": 0.99998
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "rotated180.png",
+      "sha256": "b5c27ecaeab3cbe130079593e7089964d465eee52a88522a76af725c5e31b5ca",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              151.0,
+              131.0
+            ],
+            [
+              715.0,
+              131.0
+            ],
+            [
+              715.0,
+              226.0
+            ],
+            [
+              151.0,
+              226.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.96431
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              151.0,
+              131.0
+            ],
+            [
+              715.0,
+              131.0
+            ],
+            [
+              715.0,
+              226.0
+            ],
+            [
+              151.0,
+              226.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.96431
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                151.0,
+                131.0
+              ],
+              [
+                715.0,
+                131.0
+              ],
+              [
+                715.0,
+                226.0
+              ],
+              [
+                151.0,
+                226.0
+              ]
+            ],
+            "text": "厨房收纳 家居好物",
+            "confidence": 0.96431
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "rotated90.png",
+      "sha256": "45f8418c9bb8cbaf1d6f4e8f2dd1fba3923d000d6dd7d1b6ddf2930d181377ab",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              92.0,
+              151.0
+            ],
+            [
+              191.0,
+              151.0
+            ],
+            [
+              191.0,
+              719.0
+            ],
+            [
+              92.0,
+              719.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.97674
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              92.0,
+              151.0
+            ],
+            [
+              191.0,
+              151.0
+            ],
+            [
+              191.0,
+              719.0
+            ],
+            [
+              92.0,
+              719.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.97674
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                92.0,
+                151.0
+              ],
+              [
+                191.0,
+                151.0
+              ],
+              [
+                191.0,
+                719.0
+              ],
+              [
+                92.0,
+                719.0
+              ]
+            ],
+            "text": "厨房收纳 家居好物",
+            "confidence": 0.97674
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "narrow.png",
+      "sha256": "5e1024fb5c0155c532c930cc8bb634a8c0ba378e55e4b403e7faa4528f79ed67",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              0.0,
+              10.0
+            ],
+            [
+              470.0,
+              9.0
+            ],
+            [
+              470.0,
+              90.0
+            ],
+            [
+              0.0,
+              90.0
+            ]
+          ],
+          "text": "厨房收纳家居好物",
+          "confidence": 0.9972
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              0.0,
+              10.0
+            ],
+            [
+              470.0,
+              9.0
+            ],
+            [
+              470.0,
+              90.0
+            ],
+            [
+              0.0,
+              90.0
+            ]
+          ],
+          "text": "厨房收纳家居好物",
+          "confidence": 0.9972
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                0.0,
+                10.0
+              ],
+              [
+                470.0,
+                9.0
+              ],
+              [
+                470.0,
+                90.0
+              ],
+              [
+                0.0,
+                90.0
+              ]
+            ],
+            "text": "厨房收纳家居好物",
+            "confidence": 0.9972
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "file": "grey.png",
+      "sha256": "17593baa9f39293ed9122d576217ce5142d947576e9f10cb932b6614f5aec38b",
+      "original_stable": true,
+      "original_matches_recording": true,
+      "original_masks_match_recording": true,
+      "native_matches_recording": true,
+      "native_matches_original": true,
+      "expected": [
+        {
+          "corners": [
+            [
+              8.0,
+              98.0
+            ],
+            [
+              566.0,
+              95.0
+            ],
+            [
+              566.0,
+              186.0
+            ],
+            [
+              8.0,
+              189.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.96681
+        }
+      ],
+      "original": [
+        {
+          "corners": [
+            [
+              8.0,
+              98.0
+            ],
+            [
+              566.0,
+              95.0
+            ],
+            [
+              566.0,
+              186.0
+            ],
+            [
+              8.0,
+              189.0
+            ]
+          ],
+          "text": "厨房收纳 家居好物",
+          "confidence": 0.96681
+        }
+      ],
+      "native": {
+        "ok": [
+          {
+            "corners": [
+              [
+                8.0,
+                98.0
+              ],
+              [
+                566.0,
+                95.0
+              ],
+              [
+                566.0,
+                186.0
+              ],
+              [
+                8.0,
+                189.0
+              ]
+            ],
+            "text": "厨房收纳 家居好物",
+            "confidence": 0.96681
+          }
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "comparison": "exact; no tolerance, normalization, known differences or skipped cases"
+}

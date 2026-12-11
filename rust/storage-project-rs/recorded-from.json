@@ -1,0 +1,27 @@
+{
+  "unit": "storage_project_oracle.py",
+  "files": 1,
+  "fingerprint": "d774f4eb5b3713a8",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 53,
+  "cases_hash": "93c89576f58c934a",
+  "coverage": {
+    "lines": 4,
+    "reached": 4,
+    "files": [
+      {
+        "file": "storage_project_oracle.py",
+        "lines": 4,
+        "reached": 4,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 53,
+  "dropped": 0,
+  "inapplicable": 0
+}
