@@ -11,7 +11,6 @@ foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LIN
     $environmentBefore[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 Set-StrictMode -Version Latest
-if (-not $IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne [Runtime.InteropServices.Architecture]::X64) { throw 'Build on Windows x64 in a Visual Studio Developer PowerShell.' }
 $Repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $WorkRoot = [IO.Path]::GetFullPath($WorkRoot)
 $OutputRoot = [IO.Path]::GetFullPath($OutputRoot)
@@ -19,7 +18,6 @@ $Bundle = Join-Path $OutputRoot 'DouyinhehePro-Rust'
 $Evidence = Join-Path $OutputRoot 'evidence'
 $Cache = Join-Path $WorkRoot 'downloads'
 @($WorkRoot, $OutputRoot, $Evidence, $Cache) | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
-Start-Transcript -Path (Join-Path $Evidence 'build-transcript.txt') -Force | Out-Null
 function Invoke-Native([string]$File, [string[]]$Arguments) {
     & $File @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$File failed ($LASTEXITCODE): $($Arguments -join ' ')" }
@@ -47,7 +45,11 @@ function Copy-Licenses([string]$From, [string]$To) {
         Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
     }
 }
+$transcriptStarted = $false
 try {
+    if (-not $IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne [Runtime.InteropServices.Architecture]::X64) { throw 'Build on Windows x64 in a Visual Studio Developer PowerShell.' }
+    Start-Transcript -Path (Join-Path $Evidence 'build-transcript.txt') -Force | Out-Null
+    $transcriptStarted = $true
     Set-Location $Repo
     foreach ($command in @('cl.exe','cmake.exe','ninja.exe','dumpbin.exe','cargo.exe','python.exe')) { Get-Command $command -ErrorAction Stop | Out-Null }
     Invoke-Native rustc @('--version')
@@ -283,8 +285,35 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     "$hash  $([IO.Path]::GetFileName($zip))" | Set-Content -Encoding ascii (Join-Path $OutputRoot 'SHA256SUMS.txt')
     Write-Host "Engineering artifact verified: $zip"
     Set-Location $Repo
+} catch {
+    $failure = [ordered]@{
+        message = $_.Exception.Message
+        exception_type = $_.Exception.GetType().FullName
+        category = $_.CategoryInfo.ToString()
+        script_stack = $_.ScriptStackTrace
+        line = $_.InvocationInfo.ScriptLineNumber
+        position = $_.InvocationInfo.PositionMessage
+    }
+    # GitHub logs/artifacts can be unavailable through their Azure redirect.
+    # Mirror bounded diagnostics directly into check annotations and evidence.
+    $json = $failure | ConvertTo-Json -Depth 4 -Compress
+    if ($json.Length -gt 12000) { $json = $json.Substring(0,12000) }
+    $annotation = $json.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+    Write-Host "::error title=Native Windows packaging exception::$annotation"
+    try {
+        $failure | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 (Join-Path $Evidence 'FAILURE.json')
+        $log = Join-Path $Evidence 'build-transcript.txt'
+        $tail = @(if (Test-Path $log) { Get-Content -LiteralPath $log -Tail 70 | ForEach-Object { if ($_.Length -gt 450) { $_.Substring(0,450) } else { $_ } } })
+        $tail | Set-Content -Encoding utf8 (Join-Path $Evidence 'FAILURE_TRANSCRIPT_TAIL.txt')
+        $text = ($tail -join "`n").Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+        Write-Host "::error title=Packaging transcript last 70 lines::$text"
+    } catch {
+        $diagnosticError = $_.Exception.Message.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+        Write-Host "::warning title=Packaging diagnostic capture failed::$diagnosticError"
+    }
+    throw
 } finally {
     foreach ($entry in $environmentBefore.GetEnumerator()) { [Environment]::SetEnvironmentVariable($entry.Key,$entry.Value,'Process') }
     Set-Location $startLocation
-    Stop-Transcript | Out-Null
+    if ($transcriptStarted) { Stop-Transcript | Out-Null }
 }

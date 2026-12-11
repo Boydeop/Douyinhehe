@@ -39,7 +39,7 @@ jobs:
         with:
           workspaces: rust/media -> ../../asr-target
           key: native-ctranslate2-ruy-asr
-          save-if: ${{ always() }}
+          save-if: 'true'
       - name: Native build and synthetic Mandarin dependencies
         run: |
           sudo apt-get update

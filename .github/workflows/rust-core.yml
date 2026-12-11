@@ -1,0 +1,55 @@
+name: Rust core contracts
+on:
+  push:
+    branches: ['rewrite/rust-feature-parity']
+    paths: ['rust/**', '.github/workflows/rust-core.yml']
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust-core.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-core-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/core-target
+      CARGO_BUILD_JOBS: '2'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+      - name: Native storage prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@v2
+        env:
+          CACHE_ON_FAILURE: 'true'
+        with:
+          workspaces: |
+            rust/domain -> ../../core-target
+            rust/storage -> ../../core-target
+            rust/runtime -> ../../core-target
+            rust/integrations -> ../../core-target
+            rust/batch -> ../../core-target
+            rust/f2-worker -> ../../core-target
+          save-if: 'true'
+          key: native-core-v1
+      - name: Format, clippy and actual native contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for crate in domain storage runtime integrations batch f2-worker; do
+            manifest="rust/$crate/Cargo.toml"
+            features=()
+            if [[ "$crate" == f2-worker ]]; then features=(--features test-fixtures); fi
+            bash rust/tooling/ci-command.sh cargo fmt --manifest-path "$manifest" --check
+            bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path "$manifest" "${features[@]}" --all-targets -- -D warnings
+            bash rust/tooling/ci-command.sh cargo test --locked --manifest-path "$manifest" "${features[@]}"
+          done

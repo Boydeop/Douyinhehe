@@ -76,13 +76,33 @@ jobs:
           $env:LIBCLANG_PATH = 'C:\Program Files\LLVM\bin'
           if (-not (Test-Path (Join-Path $env:LIBCLANG_PATH 'libclang.dll'))) { throw 'LLVM/libclang unavailable' }
           "LIBCLANG_PATH=$env:LIBCLANG_PATH" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Runtime format, clippy and contracts
+      - name: Linux runtime format, clippy and contracts
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -e
           bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/runtime/Cargo.toml --check
           bash rust/tooling/ci-command.sh cargo clippy --manifest-path rust/runtime/Cargo.toml --all-targets -- -D warnings
           bash rust/tooling/ci-command.sh cargo test --manifest-path rust/runtime/Cargo.toml
+      - name: Windows runtime format, clippy and contracts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Git Bash prepends Git/usr/bin/link.exe. Keep Windows Rust commands
+          # in PowerShell and explicitly select the installed x64 MSVC linker.
+          if (-not $env:VCToolsInstallDir) { throw 'MSVC developer environment unavailable' }
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = $linker
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$linker" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Using MSVC linker: $linker"
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'rust-playback-evidence'
+          New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          . ./rust/desktop-spike/ci/checked.ps1
+          Invoke-DouyinChecked 'Runtime formatting' { & cargo fmt --manifest-path rust/runtime/Cargo.toml --check } $evidence
+          Invoke-DouyinChecked 'Runtime clippy' { & cargo clippy --manifest-path rust/runtime/Cargo.toml --all-targets -- -D warnings } $evidence
+          Invoke-DouyinChecked 'Runtime contracts' { & cargo test --manifest-path rust/runtime/Cargo.toml } $evidence
       - name: Linux playback format, clippy and real FFmpeg tests
         if: runner.os == 'Linux'
         run: |
