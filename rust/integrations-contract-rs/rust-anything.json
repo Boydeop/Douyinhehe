@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/workspace/Douyinhehe/rust/reference",
+  "unit": "integrations_oracle.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "integrations-contract-rs",
+  "exports": [
+    {
+      "name": "contract",
+      "file": "integrations_oracle.py",
+      "line": 10,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

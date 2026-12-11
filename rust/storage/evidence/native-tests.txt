@@ -1,0 +1,38 @@
+   Compiling douyin_storage v0.1.0 (/workspace/Douyinhehe/rust/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.20s
+     Running unittests src/lib.rs (rust/storage/target/debug/build/douyin_storage/4b086f889c9a5e8b/out/douyin_storage-4b086f889c9a5e8b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/python_store_parity.rs (rust/storage/target/debug/build/douyin_storage/f2c86886d61ccc29/out/python_store_parity-f2c86886d61ccc29)
+
+running 1 test
+test store_matches_ten_recorded_original_scenarios ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+
+     Running tests/storage_contracts.rs (rust/storage/target/debug/build/douyin_storage/1c010e61d6e27ff6/out/storage_contracts-1c010e61d6e27ff6)
+
+running 12 tests
+test canonical_identity_preserves_python_spaces_unicode_and_exponents ... ok
+test expiry_accepts_original_python_iso_calendar_and_week_shapes ... ok
+test atomic_unicode_text_and_qsettings_import_do_not_drop_legacy_keys ... ok
+test project_equality_matches_python_without_losing_large_integer_neighbors ... ok
+test project_snapshot_and_assets_keep_newer_edits_and_old_files ... ok
+test legacy_schema_keeps_records_and_adds_only_missing_columns ... ok
+test hashing_detects_mutation_during_read_and_honors_cancellation ... ok
+test durable_submission_dedup_uncertainty_and_owner_checks_survive_reopen ... ok
+test rights_expiry_hash_and_private_scrub_remain_enforced ... ok
+test render_ownership_recovery_and_retry_are_atomic ... ok
+test two_render_claimants_never_claim_the_same_row ... ok
+test sources_products_cache_and_publications_preserve_behavior ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests douyin_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

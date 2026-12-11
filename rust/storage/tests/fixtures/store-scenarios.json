@@ -1,0 +1,1372 @@
+{
+  "0": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-0",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 100,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "1": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-1",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 101,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "2": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-2",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 102,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "3": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-3",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 103,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "4": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-4",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 104,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "5": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-5",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 105,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "6": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-6",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 106,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "7": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-7",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 107,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "8": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-8",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 108,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  },
+  "9": {
+    "sources": [
+      {
+        "id": 1,
+        "url": "local://视频-9",
+        "commercial": 1,
+        "derivative": 1,
+        "platforms": "youtube",
+        "niche": "Nhà bếp",
+        "score": 88.0,
+        "file_path": "ROOT/video.mp4",
+        "created_at": "TIME"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Giá treo",
+        "niche": "Kitchen",
+        "affiliate_url": "https://shop.test/item?ref=1",
+        "campaign": "C",
+        "clicks": 109,
+        "orders": 5,
+        "revenue": 25000.0,
+        "created_at": "TIME"
+      }
+    ],
+    "cache": [
+      null,
+      "hai"
+    ],
+    "publications": [
+      {
+        "id": 1,
+        "source_id": 1,
+        "platform": "youtube",
+        "scheduled_for": "2030",
+        "provider_id": "provider",
+        "status": "accepted",
+        "created_at": "TIME"
+      }
+    ],
+    "enqueue": [
+      2,
+      1
+    ],
+    "first_claim": {
+      "id": 1,
+      "job_key": "one",
+      "status": "pending",
+      "payload": "{\"file\": \"ROOT/a.mp4\", \"creator\": \"private\", \"evidence\": \"proof\", \"expires_on\": \"2030-01-01\"}",
+      "result_path": "",
+      "error": "",
+      "attempts": 0,
+      "created_at": "TIME",
+      "updated_at": "TIME",
+      "owner_token": "OWNER",
+      "lease_expires": 0.0
+    },
+    "heartbeats": [
+      true,
+      false
+    ],
+    "lost_render": "Render job lease was lost",
+    "retry": [
+      true,
+      false
+    ],
+    "expired_heartbeat": false,
+    "recovered": 1,
+    "queue": [
+      {
+        "id": 2,
+        "job_key": "two",
+        "status": "pending",
+        "payload": {
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 0,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      },
+      {
+        "id": 1,
+        "job_key": "one",
+        "status": "pending",
+        "payload": {
+          "bound": true,
+          "creator": "",
+          "evidence": ""
+        },
+        "result_path": "",
+        "error": "",
+        "attempts": 3,
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "",
+        "lease_expires": 0.0
+      }
+    ],
+    "counts": {
+      "pending": 2
+    },
+    "pending": 2,
+    "submission_created": true,
+    "submission_again": false,
+    "live_submission": "Lượt gửi đang hoạt động. Chờ kết quả trước khi đối soát.",
+    "submission_heartbeat": true,
+    "reopened_again": false,
+    "resent": true,
+    "receipts": [
+      {
+        "id": "SUBMISSION",
+        "request_key": "request",
+        "status": "accepted",
+        "request_json": {
+          "caption": "Nguồn"
+        },
+        "receipt_json": {
+          "provider_ids": [
+            "p"
+          ]
+        },
+        "error": "",
+        "created_at": "TIME",
+        "updated_at": "TIME",
+        "owner_token": "OWNER",
+        "lease_expires": 0.0
+      }
+    ],
+    "literal_search": []
+  }
+}

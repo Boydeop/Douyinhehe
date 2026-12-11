@@ -1,0 +1,3 @@
+
+# Preserve unified-diff context prefixes in the reviewed tool patch.
+rust/tooling/*.patch -whitespace

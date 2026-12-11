@@ -1,0 +1,84 @@
+name: Rust migration checks
+on:
+  push:
+    branches: [rewrite/rust-feature-parity]
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust-parity.yml']
+  workflow_dispatch:
+concurrency:
+  group: rust-migration-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  runtime-and-playback:
+    name: Runtime and native playback (${{ matrix.os }}, ${{ matrix.scale }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            scale: '1'
+          - os: windows-latest
+            scale: '1'
+          - os: windows-latest
+            scale: '1.25'
+          - os: windows-latest
+            scale: '1.5'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-target
+      DOUYINHEHE_UI_SCALE: ${{ matrix.scale }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/runtime -> ../../rust-target
+            rust/desktop-spike -> ../../rust-target
+          key: native-playback-${{ matrix.os }}
+      - name: Linux runtime and native window dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libclang-dev libxkbcommon-dev libegl1-mesa-dev xvfb
+      - name: Windows native media tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+          $env:LIBCLANG_PATH = 'C:\Program Files\LLVM\bin'
+          if (-not (Test-Path (Join-Path $env:LIBCLANG_PATH 'libclang.dll'))) { throw 'LLVM/libclang unavailable' }
+          "LIBCLANG_PATH=$env:LIBCLANG_PATH" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Runtime format, clippy and contracts
+        shell: bash
+        run: |
+          set -e
+          cargo fmt --manifest-path rust/runtime/Cargo.toml --check
+          cargo clippy --manifest-path rust/runtime/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path rust/runtime/Cargo.toml
+      - name: Linux playback format, clippy and real FFmpeg tests
+        if: runner.os == 'Linux'
+        run: |
+          cargo fmt --manifest-path rust/desktop-spike/Cargo.toml --check
+          cargo clippy --manifest-path rust/desktop-spike/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path rust/desktop-spike/Cargo.toml -- --test-threads=1
+      - name: Windows embedded playback window and null-sink smoke
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./rust/desktop-spike/ci/windows-smoke.ps1 -Evidence rust-playback-evidence
+      - name: Preserve playback evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playback-${{ matrix.os }}-${{ matrix.scale }}
+          path: rust-playback-evidence/
+          if-no-files-found: warn
+
+# These are feasibility/runtime gates while the full port is in progress.
+# They do not replace the application parity, model, GUI or cutover gates.

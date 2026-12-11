@@ -1,0 +1,21 @@
+comparison: exact
+pass  fmt         formatted
+pass  clippy      no warnings
+pass  cargo test  passed
+pass  unsafe      no unsafe code
+pass  lockfile    Cargo.lock matches Cargo.toml
+pass  ported      nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`
+pass  size        49 lines of Rust for 9 lines of Python (5.4x)
+pass  literals    no recorded values written into the port
+pass  runtime     no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_storage` (../storage) is read like the port
+pass  spawns      the port starts no other program
+pass  tests       2 tests, 2 assertions, none removed since the last passing gate
+pass  error cases the original fails on purpose nowhere
+pass  panics      no unwrap, expect or panic where the original returns an error
+pass  build       built /workspace/Douyinhehe/rust/storage-identity-rs/python/storage_identity_rs
+pass  recording   224 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 224 and dropped 0
+pass  coverage    the recorded cases ran 5 of the original's 5 lines (100%)
+pass  api         exports identity
+pass  behavior    224/224 recorded cases match
+pass  held-out    nothing new to try (0.0s): every input it generated is already in the recording, so only the recorded cases were checked
+Gate passed.

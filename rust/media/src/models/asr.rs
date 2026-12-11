@@ -1,0 +1,1117 @@
+//! FasterWhisper's default Mandarin pipeline on native CTranslate2 and Silero.
+//! This ports orchestration; it deliberately does not call ct2rs' higher-level
+//! generate_segments, whose windowing/VAD/alignment differs from the reference.
+use crate::{MediaError, Result, render::MediaContext};
+use ct2rs_sys::{
+    ComputeType, Config, Device, StorageView, Whisper, WhisperGenerationResult, WhisperOptions,
+};
+use douyin_runtime::{ProcessSpec, run_process};
+use flate2::{Compression, write::ZlibEncoder};
+use ndarray::{Array2, Array3};
+use ort::{environment::Environment, session::Session, value::Tensor};
+use rustfft::{FftPlanner, num_complex::Complex};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeSet, VecDeque},
+    ffi::OsString,
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    sync::{Mutex, OnceLock},
+    time::Duration,
+};
+
+const RATE: usize = 16000;
+const HOP: usize = 160;
+const FFT: usize = 400;
+const WINDOW: usize = 3000;
+const MAX_TOKENS: usize = 448;
+const TEMPERATURES: [f32; 6] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+
+fn error(value: impl std::fmt::Display) -> MediaError {
+    MediaError::runtime(format!("ASR CTranslate2: {value}"))
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ASRSettings {
+    /// Converted CTranslate2 model folder, including tokenizer.json.
+    pub model_dir: PathBuf,
+    /// Same Silero v6 model used by the pinned FasterWhisper reference.
+    pub vad_model: PathBuf,
+    pub device: String,
+    /// Dynamic ONNX Runtime library, normally bundled beside the executable.
+    pub runtime: Option<PathBuf>,
+}
+
+impl ASRSettings {
+    pub fn new(model_dir: PathBuf, vad_model: PathBuf) -> Self {
+        Self {
+            model_dir,
+            vad_model,
+            device: "cpu".into(),
+            runtime: None,
+        }
+    }
+    pub fn validate(&self) -> Result<()> {
+        for path in [
+            self.model_dir.join("model.bin"),
+            self.model_dir.join("config.json"),
+            self.model_dir.join("tokenizer.json"),
+            self.vad_model.clone(),
+        ] {
+            if !path.is_file() {
+                return Err(MediaError::missing(&path));
+            }
+        }
+        if !matches!(self.device.as_str(), "cpu" | "cuda") {
+            return Err(MediaError::value("Thiết bị ASR phải là cpu hoặc cuda."));
+        }
+        Ok(())
+    }
+}
+
+/// Same public model aliases as FasterWhisper 1.2.1; explicit Hub IDs are allowed.
+pub fn model_repository(name: &str) -> Result<String> {
+    let repository = match name {
+        "tiny.en" => "Systran/faster-whisper-tiny.en",
+        "tiny" => "Systran/faster-whisper-tiny",
+        "base.en" => "Systran/faster-whisper-base.en",
+        "base" => "Systran/faster-whisper-base",
+        "small.en" => "Systran/faster-whisper-small.en",
+        "small" => "Systran/faster-whisper-small",
+        "medium.en" => "Systran/faster-whisper-medium.en",
+        "medium" => "Systran/faster-whisper-medium",
+        "large-v1" => "Systran/faster-whisper-large-v1",
+        "large-v2" => "Systran/faster-whisper-large-v2",
+        "large-v3" | "large" => "Systran/faster-whisper-large-v3",
+        "distil-large-v2" => "Systran/faster-distil-whisper-large-v2",
+        "distil-medium.en" => "Systran/faster-distil-whisper-medium.en",
+        "distil-small.en" => "Systran/faster-distil-whisper-small.en",
+        "distil-large-v3" => "Systran/faster-distil-whisper-large-v3",
+        "distil-large-v3.5" => "distil-whisper/distil-large-v3.5-ct2",
+        "large-v3-turbo" | "turbo" => "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+        value if value.contains('/') => value,
+        _ => return Err(MediaError::value(format!("Invalid model size '{name}'"))),
+    };
+    let parts: Vec<_> = repository.split('/').collect();
+    if parts.len() != 2
+        || parts.iter().any(|part| {
+            part.is_empty()
+                || *part == "."
+                || *part == ".."
+                || !part
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+        })
+    {
+        return Err(MediaError::value("Invalid Hugging Face model repository"));
+    }
+    Ok(repository.into())
+}
+
+pub fn default_model_cache() -> PathBuf {
+    if let Some(path) = std::env::var_os("HF_HUB_CACHE") {
+        return path.into();
+    }
+    if let Some(path) = std::env::var_os("HF_HOME") {
+        return PathBuf::from(path).join("hub");
+    }
+    let root = std::env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            std::env::var_os("HOME")
+                .or_else(|| std::env::var_os("USERPROFILE"))
+                .map(PathBuf::from)
+                .unwrap_or_default()
+                .join(".cache")
+        });
+    root.join("huggingface/hub")
+}
+
+fn cached_model(root: &Path) -> Option<PathBuf> {
+    let revision = std::fs::read_to_string(root.join("refs/main")).ok()?;
+    let revision = revision.trim();
+    if !valid_revision(revision) {
+        return None;
+    }
+    let path = root.join("snapshots").join(revision);
+    if path.join("model.bin").is_file()
+        && path.join("config.json").is_file()
+        && path.join("tokenizer.json").is_file()
+    {
+        Some(path)
+    } else {
+        None
+    }
+}
+
+fn valid_revision(revision: &str) -> bool {
+    revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit())
+}
+fn model_file_allowed(name: &str) -> bool {
+    !name.contains(['/', '\\'])
+        && (matches!(
+            name,
+            "config.json" | "preprocessor_config.json" | "model.bin" | "tokenizer.json"
+        ) || name.starts_with("vocabulary."))
+}
+
+/// Resolve a local folder, existing HF snapshot cache, or download official
+/// converted weights. A single immutable Hub revision is used for every file.
+/// The app never executes Python to manage models. Live Hub access is optional
+/// when a complete cached snapshot is available.
+pub fn resolve_model(
+    ctx: &MediaContext,
+    name: &str,
+    cache: &Path,
+    mut progress: Option<&mut dyn FnMut(&str)>,
+) -> Result<PathBuf> {
+    use sha1::Sha1;
+    use sha2::{Digest, Sha256};
+    let local = Path::new(name);
+    if local.is_dir() {
+        return Ok(douyin_storage::files::absolute_path(local)?);
+    }
+    ctx.check()?;
+    let repository = model_repository(name)?;
+    let root = cache.join(format!("models--{}", repository.replace('/', "--")));
+    let previous = cached_model(&root);
+    let offline = std::env::var("HF_HUB_OFFLINE").is_ok_and(|value| {
+        matches!(
+            value.to_ascii_uppercase().as_str(),
+            "1" | "ON" | "YES" | "TRUE"
+        )
+    });
+    if offline {
+        return previous.ok_or_else(|| error("Model chưa có trong bộ nhớ đệm ngoại tuyến."));
+    }
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(1800))
+        .connect_timeout(Duration::from_secs(30))
+        .build()
+        .map_err(error)?;
+    let auth = std::env::var("HF_TOKEN")
+        .ok()
+        .filter(|token| !token.trim().is_empty());
+    let authorize = |request: reqwest::blocking::RequestBuilder| {
+        if let Some(token) = &auth {
+            request.bearer_auth(token.trim())
+        } else {
+            request
+        }
+    };
+    let metadata = authorize(client.get(format!(
+        "https://huggingface.co/api/models/{repository}/revision/main?blobs=true"
+    )))
+    .send()
+    .and_then(reqwest::blocking::Response::error_for_status)
+    .and_then(reqwest::blocking::Response::json::<serde_json::Value>);
+    let metadata = match metadata {
+        Ok(value) => value,
+        Err(failure) => {
+            if let Some(path) = previous {
+                return Ok(path);
+            } else {
+                return Err(error(failure));
+            }
+        }
+    };
+    ctx.check()?;
+    let revision = metadata["sha"]
+        .as_str()
+        .filter(|revision| valid_revision(revision))
+        .ok_or_else(|| error("Hub returned invalid model revision"))?;
+    let files = metadata["siblings"]
+        .as_array()
+        .ok_or_else(|| error("Hub returned no model files"))?;
+    let snapshot = root.join("snapshots").join(revision);
+    std::fs::create_dir_all(&snapshot)?;
+    for file in files {
+        let name = file["rfilename"]
+            .as_str()
+            .ok_or_else(|| error("Hub model filename invalid"))?;
+        if !model_file_allowed(name) {
+            continue;
+        }
+        let expected_size = file["size"]
+            .as_u64()
+            .or_else(|| file["lfs"]["size"].as_u64())
+            .ok_or_else(|| error("Hub model file size missing"))?;
+        let lfs = file["lfs"]["sha256"]
+            .as_str()
+            .or_else(|| file["lfs"]["oid"].as_str());
+        let git = file["blobId"].as_str();
+        let destination = snapshot.join(name);
+        let matches_existing =
+            if destination.is_file() && std::fs::metadata(&destination)?.len() == expected_size {
+                if let Some(expected) = lfs {
+                    douyin_storage::files::file_sha256_with(
+                        &destination,
+                        &|| ctx.cancel.check().map_err(anyhow::Error::from),
+                        &mut |_, _| {},
+                    )? == expected
+                } else {
+                    false
+                }
+            } else {
+                false
+            };
+        if matches_existing {
+            continue;
+        }
+        ctx.check()?;
+        if let Some(report) = progress.as_mut() {
+            report(&format!("Đang tải model {repository}: {name}"));
+        }
+        let mut response = authorize(client.get(format!(
+            "https://huggingface.co/{repository}/resolve/{revision}/{name}"
+        )))
+        .send()
+        .and_then(reqwest::blocking::Response::error_for_status)
+        .map_err(error)?;
+        let mut staged = tempfile::NamedTempFile::new_in(&snapshot)?;
+        let mut sha256 = Sha256::new();
+        let mut sha1 = Sha1::new();
+        sha1.update(format!("blob {expected_size}\0").as_bytes());
+        let mut count = 0_u64;
+        let mut buffer = vec![0_u8; 1024 * 1024];
+        loop {
+            ctx.check()?;
+            let size = response.read(&mut buffer)?;
+            if size == 0 {
+                break;
+            }
+            count += size as u64;
+            if count > expected_size {
+                return Err(error("Model download exceeds declared size"));
+            }
+            sha256.update(&buffer[..size]);
+            sha1.update(&buffer[..size]);
+            staged.write_all(&buffer[..size])?;
+        }
+        if count != expected_size {
+            return Err(error("Model download incomplete"));
+        }
+        if let Some(expected) = lfs {
+            if hex::encode(sha256.finalize()) != expected {
+                return Err(error("Model SHA-256 mismatch"));
+            }
+        } else if let Some(expected) = git {
+            if hex::encode(sha1.finalize()) != expected {
+                return Err(error("Model Git blob digest mismatch"));
+            }
+        } else {
+            return Err(error("Model file has no verifiable digest"));
+        }
+        staged.as_file().sync_all()?;
+        ctx.check()?;
+        staged
+            .persist(&destination)
+            .map_err(|e| MediaError::from(e.error))?;
+    }
+    for name in ["model.bin", "config.json", "tokenizer.json"] {
+        if !snapshot.join(name).is_file() {
+            return Err(error(format!("Downloaded model missing {name}")));
+        }
+    }
+    douyin_storage::files::atomic_write_text(&root.join("refs/main"), revision)?;
+    Ok(snapshot)
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SpeechChunk {
+    pub start: usize,
+    pub end: usize,
+}
+#[derive(Clone, Debug, PartialEq)]
+struct Segment {
+    start: f64,
+    end: f64,
+    tokens: Vec<usize>,
+}
+
+struct NativeModel {
+    whisper: Whisper,
+    tokenizer: tokenizers::Tokenizer,
+    vad: Session,
+    _environment: Environment,
+    mel_filters: Vec<f32>,
+    n_mels: usize,
+    eot: usize,
+    timestamp_begin: usize,
+    sot_prev: usize,
+    sot_sequence: Vec<usize>,
+    suppress_tokens: Vec<i32>,
+}
+
+fn token(tokenizer: &tokenizers::Tokenizer, name: &str) -> Result<usize> {
+    tokenizer
+        .token_to_id(name)
+        .map(|v| v as usize)
+        .ok_or_else(|| error(format!("Tokenizer thiếu {name}")))
+}
+
+impl NativeModel {
+    fn new(ctx: &MediaContext, settings: &ASRSettings) -> Result<Self> {
+        settings.validate()?;
+        ctx.check()?;
+        let config = Config {
+            device: if settings.device == "cpu" {
+                Device::CPU
+            } else {
+                Device::CUDA
+            },
+            compute_type: if settings.device == "cpu" {
+                ComputeType::INT8
+            } else {
+                ComputeType::FLOAT16
+            },
+            num_threads_per_replica: ctx.threads,
+            ..Config::default()
+        };
+        let whisper = Whisper::new(&settings.model_dir, config).map_err(error)?;
+        let tokenizer = tokenizers::Tokenizer::from_file(settings.model_dir.join("tokenizer.json"))
+            .map_err(error)?;
+        let eot = token(&tokenizer, "<|endoftext|>")?;
+        let timestamp_begin = token(&tokenizer, "<|notimestamps|>")? + 1;
+        let sot_prev = token(&tokenizer, "<|startofprev|>")?;
+        let mut sot_sequence = vec![token(&tokenizer, "<|startoftranscript|>")?];
+        if whisper.is_multilingual() {
+            sot_sequence.push(token(&tokenizer, "<|zh|>")?);
+            sot_sequence.push(token(&tokenizer, "<|transcribe|>")?);
+        }
+        let suppress_tokens = suppressed_tokens(&tokenizer)?;
+        let (environment, vad) = vad_session(&settings.vad_model, settings.runtime.as_deref())?;
+        let n_mels = whisper.n_mels();
+        Ok(Self {
+            whisper,
+            tokenizer,
+            vad,
+            _environment: environment,
+            mel_filters: mel_filters(n_mels),
+            n_mels,
+            eot,
+            timestamp_begin,
+            sot_prev,
+            sot_sequence,
+            suppress_tokens,
+        })
+    }
+
+    fn text(&self, tokens: &[usize]) -> Result<String> {
+        let ids: Vec<u32> = tokens
+            .iter()
+            .filter(|&&t| t < self.eot)
+            .map(|&t| u32::try_from(t).map_err(error))
+            .collect::<Result<_>>()?;
+        self.tokenizer.decode(&ids, true).map_err(error)
+    }
+
+    fn speech_probabilities(&mut self, ctx: &MediaContext, audio: &[f32]) -> Result<Vec<f32>> {
+        Self::speech_probabilities_for(&mut self.vad, ctx, audio)
+    }
+
+    fn speech_probabilities_for(
+        vad: &mut Session,
+        ctx: &MediaContext,
+        audio: &[f32],
+    ) -> Result<Vec<f32>> {
+        // Reference pads a full 512-sample block even when already divisible.
+        let padded = audio.len() + 512 - audio.len() % 512;
+        let blocks = padded / 512;
+        let mut h = Array3::<f32>::zeros((1, 1, 128));
+        let mut c = h.clone();
+        let mut probabilities = Vec::with_capacity(blocks);
+        for first in (0..blocks).step_by(10000) {
+            ctx.check()?;
+            let count = (blocks - first).min(10000);
+            let input = Array2::from_shape_fn((count, 576), |(row, column)| {
+                let block = first + row;
+                if column < 64 {
+                    if block == 0 {
+                        0.0
+                    } else {
+                        audio.get(block * 512 - 64 + column).copied().unwrap_or(0.0)
+                    }
+                } else {
+                    audio.get(block * 512 + column - 64).copied().unwrap_or(0.0)
+                }
+            });
+            let input = Tensor::from_array(input).map_err(error)?;
+            let hv = Tensor::from_array(h.clone()).map_err(error)?;
+            let cv = Tensor::from_array(c.clone()).map_err(error)?;
+            let outputs = vad
+                .run(ort::inputs!["input"=>input,"h"=>hv,"c"=>cv])
+                .map_err(error)?;
+            let (_, output) = outputs[0].try_extract_tensor::<f32>().map_err(error)?;
+            probabilities.extend_from_slice(output);
+            let (_, next_h) = outputs[1].try_extract_tensor::<f32>().map_err(error)?;
+            let (_, next_c) = outputs[2].try_extract_tensor::<f32>().map_err(error)?;
+            h = Array3::from_shape_vec((1, 1, 128), next_h.to_vec()).map_err(error)?;
+            c = Array3::from_shape_vec((1, 1, 128), next_c.to_vec()).map_err(error)?;
+        }
+        if probabilities.len() != blocks {
+            return Err(error("Silero VAD output shape mismatch"));
+        }
+        Ok(probabilities)
+    }
+
+    fn transcribe(
+        &mut self,
+        ctx: &MediaContext,
+        audio: &[f32],
+        progress: &mut Option<&mut dyn FnMut(&str)>,
+    ) -> Result<Vec<(f64, f64, String)>> {
+        let duration = audio.len() as f64 / RATE as f64;
+        let probabilities = self.speech_probabilities(ctx, audio)?;
+        let chunks = speech_chunks(&probabilities, audio.len());
+        let speech: Vec<f32> = chunks
+            .iter()
+            .flat_map(|chunk| audio[chunk.start..chunk.end].iter().copied())
+            .collect();
+        let features = log_mel(&speech, self.n_mels, &self.mel_filters, ctx)?;
+        let content_frames = features.len() / self.n_mels - 1;
+        let mut seek = 0;
+        let mut previous_tokens = Vec::new();
+        let mut prompt_reset_since = 0;
+        let mut captions = Vec::new();
+        while seek < content_frames {
+            ctx.check()?;
+            let segment_size = WINDOW.min(content_frames - seek);
+            let mut segment = vec![0.0_f32; self.n_mels * WINDOW];
+            let frame_count = features.len() / self.n_mels;
+            for mel in 0..self.n_mels {
+                segment[mel * WINDOW..mel * WINDOW + segment_size].copy_from_slice(
+                    &features[mel * frame_count + seek..mel * frame_count + seek + segment_size],
+                );
+            }
+            let storage = StorageView::new(&[1, self.n_mels, WINDOW], &mut segment, Device::CPU)
+                .map_err(error)?;
+            let encoded = self.whisper.encode(&storage, false).map_err(error)?;
+            let mut prompt = Vec::new();
+            let previous = &previous_tokens[prompt_reset_since..];
+            if !previous.is_empty() {
+                prompt.push(self.sot_prev);
+                prompt.extend_from_slice(
+                    &previous[previous.len().saturating_sub(MAX_TOKENS / 2 - 1)..],
+                );
+            }
+            prompt.extend_from_slice(&self.sot_sequence);
+            let (result, avg_logprob, temperature) =
+                self.generate_fallback(ctx, &encoded, &prompt)?;
+            if result.no_speech_prob > 0.6 && avg_logprob <= -1.0 {
+                seek += segment_size;
+                continue;
+            }
+            let tokens = result
+                .sequences_ids
+                .first()
+                .ok_or_else(|| error("Whisper returned no hypothesis"))?;
+            let (segments, next_seek) =
+                split_timestamps(tokens, self.timestamp_begin, seek, segment_size);
+            if next_seek <= seek {
+                return Err(error("Whisper timestamp sequence did not advance"));
+            }
+            seek = next_seek;
+            for segment in segments {
+                let text = self.text(&segment.tokens)?;
+                if segment.start == segment.end || text.trim().is_empty() {
+                    continue;
+                }
+                previous_tokens.extend_from_slice(&segment.tokens);
+                let (start, end) = if chunks.is_empty() {
+                    (segment.start, segment.end)
+                } else {
+                    (
+                        original_time(segment.start, &chunks, false)?,
+                        original_time(segment.end, &chunks, true)?,
+                    )
+                };
+                ctx.check()?;
+                if let Some(report) = progress.as_mut() {
+                    report(&if duration != 0.0 {
+                        format!(
+                            "{}% · nhận dạng",
+                            ((end * 100.0 / duration) as i64).min(100)
+                        )
+                    } else {
+                        format!("Đã nhận dạng đến {end:.1}s")
+                    });
+                }
+                captions.push((start, end, text.trim().to_owned()));
+            }
+            if temperature > 0.5 {
+                prompt_reset_since = previous_tokens.len();
+            }
+        }
+        Ok(captions)
+    }
+
+    fn generate_fallback(
+        &self,
+        ctx: &MediaContext,
+        encoded: &StorageView<'_>,
+        prompt: &[usize],
+    ) -> Result<(WhisperGenerationResult, f64, f32)> {
+        let prompt: Vec<String> = prompt
+            .iter()
+            .map(|&id| {
+                self.tokenizer
+                    .id_to_token(id as u32)
+                    .ok_or_else(|| error(format!("Invalid prompt token {id}")))
+            })
+            .collect::<Result<_>>()?;
+        let mut attempts = Vec::new();
+        for temperature in TEMPERATURES {
+            ctx.check()?;
+            let options = WhisperOptions {
+                beam_size: if temperature > 0.0 { 1 } else { 5 },
+                num_hypotheses: if temperature > 0.0 { 5 } else { 1 },
+                sampling_topk: if temperature > 0.0 { 0 } else { 1 },
+                sampling_temperature: if temperature > 0.0 { temperature } else { 1.0 },
+                return_scores: true,
+                return_no_speech_prob: true,
+                suppress_tokens: self.suppress_tokens.clone(),
+                ..WhisperOptions::default()
+            };
+            let mut results = self
+                .whisper
+                .generate(encoded, &[prompt.clone()], &options)
+                .map_err(error)?;
+            let result = results
+                .pop()
+                .ok_or_else(|| error("Whisper returned no batch"))?;
+            let tokens = result
+                .sequences_ids
+                .first()
+                .ok_or_else(|| error("Whisper returned no hypothesis"))?;
+            let score = *result
+                .scores
+                .first()
+                .ok_or_else(|| error("Whisper returned no score"))?;
+            let avg = f64::from(score) * tokens.len() as f64 / (tokens.len() + 1) as f64;
+            let ratio = compression_ratio(self.text(tokens)?.trim())?;
+            let fallback =
+                (ratio > 2.4 || avg < -1.0) && !(result.no_speech_prob > 0.6 && avg < -1.0);
+            if !fallback {
+                return Ok((result, avg, temperature));
+            }
+            attempts.push((result, avg, ratio));
+        }
+        // After every temperature fails, prefer hypotheses under compression
+        // threshold, then choose the highest average log probability; report the
+        // last attempted temperature for previous-text prompt reset.
+        let below = attempts.iter().any(|(_, _, ratio)| *ratio <= 2.4);
+        let best = attempts
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, _, ratio))| !below || *ratio <= 2.4)
+            .max_by(|a, b| a.1.1.total_cmp(&b.1.1).then_with(|| b.0.cmp(&a.0)))
+            .map(|(i, _)| i)
+            .ok_or_else(|| error("Whisper fallback produced no candidates"))?;
+        let (result, avg, _) = attempts.swap_remove(best);
+        Ok((result, avg, 1.0))
+    }
+}
+
+fn vad_session(model: &Path, runtime: Option<&Path>) -> Result<(Environment, Session)> {
+    let environment = super::onnx_environment(runtime)?;
+    let session = Session::builder(&environment)
+        .map_err(error)?
+        .with_intra_threads(1)
+        .map_err(error)?
+        .with_inter_threads(1)
+        .map_err(error)?
+        .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(false).build()])
+        .map_err(error)?
+        .with_log_level(ort::logging::LogLevel::Fatal)
+        .map_err(error)?
+        .commit_from_file(model)
+        .map_err(error)?;
+    Ok((environment, session))
+}
+
+/// Observable VAD boundary for exact native/original model acceptance before
+/// downloading the much larger Whisper weights; it shares the production path.
+pub fn vad_for_file(
+    ctx: &MediaContext,
+    source: &Path,
+    model: &Path,
+    runtime: Option<&Path>,
+) -> Result<Vec<SpeechChunk>> {
+    let (_environment, mut session) = vad_session(model, runtime)?;
+    let audio = decode_audio(ctx, source)?;
+    let probabilities = NativeModel::speech_probabilities_for(&mut session, ctx, &audio)?;
+    Ok(speech_chunks(&probabilities, audio.len()))
+}
+
+static MODELS: OnceLock<Mutex<VecDeque<((ASRSettings, usize), NativeModel)>>> = OnceLock::new();
+
+/// Transcribes into a completely generated, atomically published SRT. No Python
+/// application or third-party Python ASR executable is invoked.
+pub fn transcribe_to_srt(
+    ctx: &MediaContext,
+    source: &Path,
+    target: &Path,
+    settings: &ASRSettings,
+    mut progress: Option<&mut dyn FnMut(&str)>,
+) -> Result<PathBuf> {
+    let models = MODELS.get_or_init(|| Mutex::new(VecDeque::new()));
+    let mut models = models
+        .lock()
+        .map_err(|_| error("ASR model lock poisoned"))?;
+    ctx.check()?;
+    let key = (settings.clone(), ctx.threads);
+    let index = if let Some(index) = models.iter().position(|(cached, _)| cached == &key) {
+        index
+    } else {
+        let model = NativeModel::new(ctx, settings)?;
+        models.push_back((key, model));
+        models.len() - 1
+    };
+    let Some(entry) = models.remove(index) else {
+        return Err(error("ASR cache entry disappeared"));
+    };
+    models.push_back(entry);
+    while models.len() > 1 {
+        models.pop_front();
+    }
+    let (_, model) = models
+        .back_mut()
+        .ok_or_else(|| error("ASR model cache empty"))?;
+    let audio = decode_audio(ctx, source)?;
+    let captions = model.transcribe(ctx, &audio, &mut progress)?;
+    drop(models);
+    ctx.check()?;
+    if captions.is_empty() {
+        return Err(MediaError::value(
+            "Không nhận dạng được lời nói tiếng Trung.",
+        ));
+    }
+    let mut srt = String::new();
+    for (i, (start, end, text)) in captions.into_iter().enumerate() {
+        if i != 0 {
+            srt.push('\n');
+        }
+        srt.push_str(&format!(
+            "{}\n{} --> {}\n{}\n",
+            i + 1,
+            timestamp(start)?,
+            timestamp(end)?,
+            text
+        ));
+    }
+    douyin_storage::files::atomic_write_text(target, &srt)?;
+    if let Some(report) = progress {
+        report("100% · đã ghi phụ đề");
+    }
+    Ok(target.to_owned())
+}
+
+fn decode_audio(ctx: &MediaContext, source: &Path) -> Result<Vec<f32>> {
+    if !source.is_file() {
+        return Err(MediaError::missing(source));
+    }
+    let directory = tempfile::tempdir()?;
+    let output = directory.path().join("audio.wav");
+    let mut args: Vec<OsString> = [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-threads",
+    ]
+    .into_iter()
+    .map(OsString::from)
+    .collect();
+    args.push(ctx.threads.to_string().into());
+    args.push("-i".into());
+    args.push(source.as_os_str().to_owned());
+    args.extend(
+        [
+            "-map",
+            "0:a:0",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-c:a",
+            "pcm_s16le",
+        ]
+        .into_iter()
+        .map(OsString::from),
+    );
+    args.push(output.clone().into_os_string());
+    let result = run_process(
+        &ProcessSpec {
+            program: ctx.ffmpeg.clone(),
+            args,
+            stdin: None,
+            timeout: Duration::from_secs(3600),
+            max_capture: 1024 * 1024,
+        },
+        &ctx.cancel,
+        None,
+    )?;
+    if result.status != 0 {
+        return Err(error(String::from_utf8_lossy(&result.stderr)));
+    }
+    ctx.check()?;
+    let reader = hound::WavReader::open(output).map_err(error)?;
+    reader
+        .into_samples::<i16>()
+        .map(|sample| {
+            sample
+                .map(|sample| f32::from(sample) / 32768.0)
+                .map_err(error)
+        })
+        .collect()
+}
+
+fn suppressed_tokens(tokenizer: &tokenizers::Tokenizer) -> Result<Vec<i32>> {
+    let encode = |text: &str| -> Result<Vec<u32>> {
+        Ok(tokenizer
+            .encode(text, false)
+            .map_err(error)?
+            .get_ids()
+            .to_vec())
+    };
+    let mut output = BTreeSet::new();
+    for text in [" -", " '"] {
+        output.insert(
+            *encode(text)?
+                .first()
+                .ok_or_else(|| error("Empty suppress token"))? as i32,
+        );
+    }
+    let mut symbols: Vec<String> = "\"#()*+/:;<=>@[\\]^_`{|}~「」『』"
+        .chars()
+        .map(|c| c.to_string())
+        .collect();
+    symbols.extend(
+        "<< >> <<< >>> -- --- -( -[ (' (\" (( )) ((( ))) [[ ]] {{ }} ♪♪ ♪♪♪"
+            .split_whitespace()
+            .map(str::to_owned),
+    );
+    for ch in "♩♪♫♬♭♮♯".chars() {
+        symbols.push(ch.to_string());
+    }
+    for symbol in symbols {
+        for form in [symbol.clone(), format!(" {symbol}")] {
+            let tokens = encode(&form)?;
+            if tokens.len() == 1 || "♩♪♫♬♭♮♯".contains(symbol.as_str()) {
+                output.insert(
+                    *tokens
+                        .first()
+                        .ok_or_else(|| error("Empty suppress token"))? as i32,
+                );
+            }
+        }
+    }
+    for name in [
+        "<|transcribe|>",
+        "<|translate|>",
+        "<|startoftranscript|>",
+        "<|startofprev|>",
+        "<|startoflm|>",
+    ] {
+        output.insert(token(tokenizer, name)? as i32);
+    }
+    let no_speech = tokenizer
+        .token_to_id("<|nospeech|>")
+        .or_else(|| tokenizer.token_to_id("<|nocaptions|>"))
+        .ok_or_else(|| error("Tokenizer thiếu nospeech"))?;
+    output.insert(no_speech as i32);
+    Ok(output.into_iter().collect())
+}
+
+fn compression_ratio(text: &str) -> Result<f64> {
+    let bytes = text.as_bytes();
+    let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+    encoder.write_all(bytes)?;
+    let compressed = encoder.finish()?;
+    Ok(bytes.len() as f64 / compressed.len() as f64)
+}
+
+fn timestamp(seconds: f64) -> Result<String> {
+    let milliseconds =
+        douyin_domain::numbers::round_float(seconds * 1000.0, 0).map_err(error)? as i64;
+    let hours = milliseconds.div_euclid(3600000);
+    let remain = milliseconds.rem_euclid(3600000);
+    let minutes = remain / 60000;
+    let remain = remain % 60000;
+    Ok(format!(
+        "{hours:02}:{minutes:02}:{:02},{:03}",
+        remain / 1000,
+        remain % 1000
+    ))
+}
+
+fn split_timestamps(
+    tokens: &[usize],
+    begin: usize,
+    seek: usize,
+    size: usize,
+) -> (Vec<Segment>, usize) {
+    let offset = seek as f64 * 0.01;
+    let single =
+        tokens.len() >= 2 && tokens[tokens.len() - 2] < begin && tokens[tokens.len() - 1] >= begin;
+    let mut boundaries: Vec<usize> = (1..tokens.len())
+        .filter(|&i| tokens[i] >= begin && tokens[i - 1] >= begin)
+        .collect();
+    if !boundaries.is_empty() {
+        if single {
+            boundaries.push(tokens.len());
+        }
+        let mut last = 0;
+        let mut segments = Vec::new();
+        for end in boundaries {
+            let slice = &tokens[last..end];
+            if let (Some(first), Some(final_token)) = (slice.first(), slice.last()) {
+                segments.push(Segment {
+                    start: offset + (*first as f64 - begin as f64) * 0.02,
+                    end: offset + (*final_token as f64 - begin as f64) * 0.02,
+                    tokens: slice.to_vec(),
+                });
+            }
+            last = end;
+        }
+        let next = if single {
+            seek + size
+        } else {
+            seek + tokens[last - 1].saturating_sub(begin) * 2
+        };
+        (segments, next)
+    } else {
+        let duration = tokens
+            .iter()
+            .rev()
+            .find(|&&token| token >= begin)
+            .filter(|&&token| token != begin)
+            .map(|&token| (token - begin) as f64 * 0.02)
+            .unwrap_or(size as f64 * 0.01);
+        (
+            vec![Segment {
+                start: offset,
+                end: offset + duration,
+                tokens: tokens.to_vec(),
+            }],
+            seek + size,
+        )
+    }
+}
+
+fn original_time(time: f64, chunks: &[SpeechChunk], is_end: bool) -> Result<f64> {
+    let sample = (time * RATE as f64) as usize;
+    let mut previous_end = 0;
+    let mut silence = 0;
+    let mut index = chunks.len().saturating_sub(1);
+    let mut offsets = Vec::new();
+    for (i, chunk) in chunks.iter().enumerate() {
+        silence += chunk.start - previous_end;
+        previous_end = chunk.end;
+        let end = chunk.end - silence;
+        offsets.push(silence);
+        if sample < end || (is_end && sample == end) {
+            index = i;
+            break;
+        }
+    }
+    let silence = offsets
+        .get(index)
+        .ok_or_else(|| error("No speech timestamp map"))?;
+    douyin_domain::numbers::round_float(*silence as f64 / RATE as f64 + time, 2).map_err(error)
+}
+
+/// Silero's default 0.5/0.35 hysteresis, 2s silence and 400ms padding.
+fn speech_chunks(probabilities: &[f32], samples: usize) -> Vec<SpeechChunk> {
+    let mut chunks = Vec::new();
+    let mut start = None;
+    let mut temporary_end = 0;
+    for (i, &probability) in probabilities.iter().enumerate() {
+        let position = i * 512;
+        if probability >= 0.5 && temporary_end != 0 {
+            temporary_end = 0;
+        }
+        if probability >= 0.5 && start.is_none() {
+            start = Some(position);
+            continue;
+        }
+        if probability < 0.35
+            && let Some(begin) = start
+        {
+            if temporary_end == 0 {
+                temporary_end = position;
+            }
+            if position - temporary_end < 32000 {
+                continue;
+            }
+            if temporary_end > begin {
+                chunks.push(SpeechChunk {
+                    start: begin,
+                    end: temporary_end,
+                });
+            }
+            start = None;
+            temporary_end = 0;
+        }
+    }
+    if let Some(begin) = start
+        && samples > begin
+    {
+        chunks.push(SpeechChunk {
+            start: begin,
+            end: samples,
+        });
+    }
+    for i in 0..chunks.len() {
+        if i == 0 {
+            chunks[i].start = chunks[i].start.saturating_sub(6400);
+        }
+        if i + 1 < chunks.len() {
+            let silence = chunks[i + 1].start.saturating_sub(chunks[i].end);
+            if silence < 12800 {
+                chunks[i].end += silence / 2;
+                chunks[i + 1].start = chunks[i + 1].start.saturating_sub(silence / 2);
+            } else {
+                chunks[i].end = (chunks[i].end + 6400).min(samples);
+                chunks[i + 1].start = chunks[i + 1].start.saturating_sub(6400);
+            }
+        } else {
+            chunks[i].end = (chunks[i].end + 6400).min(samples);
+        }
+    }
+    chunks
+}
+
+fn mel_filters(n_mels: usize) -> Vec<f32> {
+    let mut frequencies = Vec::with_capacity(n_mels + 2);
+    for i in 0..n_mels + 2 {
+        let mel = 45.245640471924965 * i as f64 / (n_mels + 1) as f64;
+        frequencies.push(if mel >= 15.0 {
+            1000.0 * ((6.4_f64).ln() / 27.0 * (mel - 15.0)).exp()
+        } else {
+            (200.0 / 3.0) * mel
+        });
+    }
+    let mut filters = vec![0.0_f32; n_mels * (FFT / 2 + 1)];
+    for mel in 0..n_mels {
+        let norm = 2.0 / (frequencies[mel + 2] - frequencies[mel]);
+        for bin in 0..FFT / 2 + 1 {
+            let frequency = bin as f64 * RATE as f64 / FFT as f64;
+            let lower = (frequency - frequencies[mel]) / (frequencies[mel + 1] - frequencies[mel]);
+            let upper =
+                (frequencies[mel + 2] - frequency) / (frequencies[mel + 2] - frequencies[mel + 1]);
+            filters[mel * (FFT / 2 + 1) + bin] = (lower.min(upper).max(0.0) * norm) as f32;
+        }
+    }
+    filters
+}
+
+fn reflected(index: isize, length: usize) -> usize {
+    if length <= 1 {
+        return 0;
+    }
+    let period = 2 * (length - 1) as isize;
+    let point = index.rem_euclid(period);
+    if point < length as isize {
+        point as usize
+    } else {
+        (period - point) as usize
+    }
+}
+
+fn log_mel(audio: &[f32], n_mels: usize, filters: &[f32], ctx: &MediaContext) -> Result<Vec<f32>> {
+    let length = audio.len() + HOP;
+    let frames = length / HOP; // center-pad FFT then drop final frame
+    let mut planner = FftPlanner::<f64>::new();
+    let fft = planner.plan_fft_forward(FFT);
+    let window: Vec<f32> = (0..FFT)
+        .map(|i| (0.5 - 0.5 * (2.0 * std::f64::consts::PI * i as f64 / FFT as f64).cos()) as f32)
+        .collect();
+    let mut input = vec![Complex::new(0.0_f64, 0.0); FFT];
+    let mut result = vec![0.0_f32; n_mels * frames];
+    let mut maximum = f32::NEG_INFINITY;
+    for frame in 0..frames {
+        if frame % 100 == 0 {
+            ctx.check()?;
+        }
+        for i in 0..FFT {
+            let position = reflected((frame * HOP + i) as isize - (FFT / 2) as isize, length);
+            let sample = audio.get(position).copied().unwrap_or(0.0);
+            input[i] = Complex::new(f64::from(sample * window[i]), 0.0);
+        }
+        fft.process(&mut input);
+        let powers: Vec<f32> = input[..=FFT / 2]
+            .iter()
+            .map(|v| {
+                let (re, im) = (v.re as f32, v.im as f32);
+                let magnitude = re.hypot(im);
+                magnitude * magnitude
+            })
+            .collect();
+        for mel in 0..n_mels {
+            let mut sum = 0.0_f32;
+            for bin in 0..=FFT / 2 {
+                sum += filters[mel * (FFT / 2 + 1) + bin] * powers[bin];
+            }
+            let value = sum.max(1e-10).log10();
+            result[mel * frames + frame] = value;
+            maximum = maximum.max(value);
+        }
+    }
+    for value in &mut result {
+        *value = ((*value).max(maximum - 8.0) + 4.0) / 4.0;
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn timestamp_split_keeps_seek_and_last_unfinished_window() {
+        let (s, next) = split_timestamps(&[100, 1, 150, 150, 2, 200], 100, 0, 3000);
+        assert_eq!(next, 3000);
+        assert_eq!(s.len(), 2);
+        assert_eq!((s[0].start, s[0].end), (0.0, 1.0));
+        assert_eq!((s[1].start, s[1].end), (1.0, 2.0));
+    }
+    #[test]
+    fn speech_hysteresis_pads_and_skips_short_gaps() {
+        let mut probs = vec![0.0; 10];
+        probs.extend(vec![0.9; 20]);
+        probs.extend(vec![0.0; 70]);
+        let chunks = speech_chunks(&probs, probs.len() * 512);
+        assert_eq!(
+            chunks,
+            vec![SpeechChunk {
+                start: 0,
+                end: 30 * 512 + 6400
+            }]
+        );
+    }
+    #[test]
+    fn boundary_timestamp_restores_end_to_prior_chunk() -> Result<()> {
+        let chunks = [
+            SpeechChunk {
+                start: 16000,
+                end: 32000,
+            },
+            SpeechChunk {
+                start: 64000,
+                end: 80000,
+            },
+        ];
+        assert_eq!(original_time(1.0, &chunks, true)?, 2.0);
+        assert_eq!(original_time(1.0, &chunks, false)?, 4.0);
+        Ok(())
+    }
+    #[test]
+    fn srt_timestamps_use_python_round_to_even() -> Result<()> {
+        assert_eq!(timestamp(0.0005)?, "00:00:00,000");
+        assert_eq!(timestamp(0.0015)?, "00:00:00,002");
+        assert_eq!(timestamp(3601.234)?, "01:00:01,234");
+        Ok(())
+    }
+}

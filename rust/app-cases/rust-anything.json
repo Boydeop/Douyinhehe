@@ -1,0 +1,15 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "DouyinhehePro",
+  "run": [
+    "sh",
+    "/workspace/Douyinhehe/rust/reference/cli_oracle.sh"
+  ],
+  "timeout_secs": 10,
+  "recorded": [
+    "version",
+    "help",
+    "self-test",
+    "unknown-option"
+  ]
+}

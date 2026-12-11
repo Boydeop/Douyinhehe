@@ -1,0 +1,505 @@
+//! Full-text CTA measurement using the same FreeType fonts/anchor convention as Pillow.
+use crate::{MediaError, Result};
+use freetype::{Face, Library, face::LoadFlag};
+use image::{Rgba, RgbaImage};
+use serde::{Deserialize, Serialize};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
+use unicode_normalization::char::canonical_combining_class;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct TextLine {
+    pub text: String,
+    pub x: i32,
+    pub y: i32,
+    pub bounds: (i32, i32, i32, i32),
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct CTALayout {
+    pub font_size: u32,
+    pub lines: Vec<TextLine>,
+    pub background: Option<(i32, i32, i32, i32)>,
+    pub reduced: bool,
+}
+struct FontSystem {
+    path: PathBuf,
+    data: Arc<Vec<u8>>,
+    library: Library,
+    faces: HashMap<u32, Face>,
+}
+thread_local! {static FONT:RefCell<Option<FontSystem>>=const {RefCell::new(None)};}
+fn font_error(error: impl std::fmt::Display) -> MediaError {
+    MediaError::runtime(format!("Không nạp được font CTA: {error}"))
+}
+fn default_font() -> Result<PathBuf> {
+    let options = [
+        "C:/Windows/Fonts/arialbd.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/msyh.ttc",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "DejaVuSans.ttf",
+    ];
+    for file in options {
+        if Path::new(file).is_file() {
+            return Ok(PathBuf::from(file));
+        }
+    }
+    Err(MediaError::runtime(
+        "Không tìm thấy font chữ để xuất CTA; hãy cài font hoặc cấu hình DOUYINHEHE_FONT.",
+    ))
+}
+fn with_face<T>(size: u32, action: impl FnOnce(&Face, &[u8]) -> Result<T>) -> Result<T> {
+    with_face_for(size, None, action)
+}
+fn with_face_for<T>(
+    size: u32,
+    selected: Option<&Path>,
+    action: impl FnOnce(&Face, &[u8]) -> Result<T>,
+) -> Result<T> {
+    FONT.with(|store| {
+        let mut store = store.borrow_mut();
+        let path = if let Some(path) = selected {
+            path.to_owned()
+        } else {
+            std::env::var_os("DOUYINHEHE_FONT")
+                .map(PathBuf::from)
+                .map(Ok)
+                .unwrap_or_else(default_font)?
+        };
+        if store.as_ref().is_none_or(|s| s.path != path) {
+            let data = Arc::new(std::fs::read(&path)?);
+            let library = Library::init().map_err(font_error)?;
+            *store = Some(FontSystem {
+                path,
+                data,
+                library,
+                faces: HashMap::new(),
+            });
+        }
+        let Some(font) = store.as_mut() else {
+            return Err(font_error("font cache unavailable"));
+        };
+        if !font.faces.contains_key(&size) {
+            let face = font.library.new_face(&font.path, 0).map_err(font_error)?;
+            face.set_pixel_sizes(0, size).map_err(font_error)?;
+            font.faces.insert(size, face);
+        }
+        let Some(face) = font.faces.get(&size) else {
+            return Err(font_error("font face unavailable"));
+        };
+        action(face, &font.data)
+    })
+}
+#[derive(Clone, Copy)]
+struct GlyphPosition {
+    glyph: u32,
+    x: i64,
+    y: i64,
+    advance: i64,
+}
+fn glyphs(text: &str, size: u32, data: &[u8]) -> Result<Vec<GlyphPosition>> {
+    let face =
+        rustybuzz::Face::from_slice(data, 0).ok_or_else(|| font_error("font table invalid"))?;
+    let units = f64::from(face.units_per_em());
+    let scale = f64::from(size) * 64.0 / units;
+    let mut buffer = rustybuzz::UnicodeBuffer::new();
+    buffer.push_str(text);
+    buffer.guess_segment_properties();
+    let output = rustybuzz::shape(&face, &[], buffer);
+    Ok(output
+        .glyph_infos()
+        .iter()
+        .zip(output.glyph_positions())
+        .map(|(g, p)| GlyphPosition {
+            glyph: g.glyph_id,
+            x: (f64::from(p.x_offset) * scale).round_ties_even() as i64,
+            y: (f64::from(p.y_offset) * scale).round_ties_even() as i64,
+            advance: (f64::from(p.x_advance) * scale).round_ties_even() as i64,
+        })
+        .collect())
+}
+fn pixel(value: i64) -> i32 {
+    ((value + 32) & -64) as i32 / 64
+}
+pub fn text_bounds(text: &str, size: u32) -> Result<(i32, i32, i32, i32)> {
+    with_face(size, |face, data| {
+        let glyphs = glyphs(text, size, data)?;
+        let (mut position, mut left, mut right, mut bottom, mut top) =
+            (0_i64, 0_i32, 0_i32, 0_i32, 0_i32);
+        for g in &glyphs {
+            let x = pixel(position + g.x);
+            let y = pixel(g.y);
+            position += g.advance;
+            right = right.max(pixel(position));
+            face.load_glyph(g.glyph, LoadFlag::DEFAULT)
+                .map_err(font_error)?;
+            let glyph = face.glyph().get_glyph().map_err(font_error)?;
+            let bbox = glyph.get_cbox(freetype::ffi::FT_GLYPH_BBOX_PIXELS);
+            left = left.min(bbox.xMin as i32 + x);
+            right = right.max(bbox.xMax as i32 + x);
+            top = top.max(bbox.yMax as i32 + y);
+            bottom = bottom.min(bbox.yMin as i32 + y);
+        }
+        let ascent = if glyphs.is_empty() {
+            0
+        } else {
+            face.size_metrics()
+                .map(|m| pixel(m.ascender))
+                .ok_or_else(|| font_error("size metrics missing"))?
+        };
+        Ok((left, ascent - top, right, ascent - bottom))
+    })
+}
+fn width(text: &str, size: u32) -> Result<i32> {
+    let b = text_bounds(text, size)?;
+    Ok(b.2 - b.0)
+}
+fn wrap(text: &str, size: u32, max_width: i32) -> Result<Vec<String>> {
+    let mut lines = Vec::new();
+    let mut current = String::new();
+    for word in text.split_whitespace() {
+        let candidate = if current.is_empty() {
+            word.to_owned()
+        } else {
+            format!("{current} {word}")
+        };
+        if width(&candidate, size)? <= max_width {
+            current = candidate;
+            continue;
+        }
+        if !current.is_empty() {
+            lines.push(std::mem::take(&mut current));
+        }
+        let mut clusters: Vec<String> = Vec::new();
+        for ch in word.chars() {
+            if canonical_combining_class(ch) != 0 && !clusters.is_empty() {
+                if let Some(last) = clusters.last_mut() {
+                    last.push(ch)
+                }
+            } else {
+                clusters.push(ch.to_string())
+            }
+        }
+        for cluster in clusters {
+            let candidate = format!("{current}{cluster}");
+            if !current.is_empty() && width(&candidate, size)? > max_width {
+                lines.push(std::mem::take(&mut current));
+                current = cluster;
+            } else {
+                current = candidate
+            }
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current)
+    }
+    Ok(lines)
+}
+pub fn layout_cta(
+    text: &str,
+    width: u32,
+    height: u32,
+    requested_size: u32,
+    position: &str,
+) -> Result<CTALayout> {
+    if text.chars().count() > 140 {
+        return Err(MediaError::value("CTA tối đa 140 ký tự."));
+    }
+    if width < 256
+        || height < 256
+        || !(18..=90).contains(&requested_size)
+        || !matches!(position, "bottom" | "center")
+    {
+        return Err(MediaError::value("Khung/kích thước CTA không hợp lệ."));
+    }
+    if text.trim().is_empty() {
+        return Ok(CTALayout {
+            font_size: requested_size,
+            lines: Vec::new(),
+            background: None,
+            reduced: false,
+        });
+    }
+    let pad = 8.max((f64::from(width) * 0.05) as i32);
+    let inset = ((f64::from(width) * 0.02) as i32).clamp(6, 20);
+    let margin = 8.max((f64::from(width.min(height)) * 0.05) as i32);
+    let inner = width as i32 - 2 * (pad + inset);
+    let available = (height / 2) as i32;
+    let mut best = None;
+    let (mut low, mut high) = (10, requested_size);
+    while low <= high {
+        let size = (low + high) / 2;
+        let lines = wrap(text, size, inner)?;
+        let boxes = lines
+            .iter()
+            .map(|s| text_bounds(s, size))
+            .collect::<Result<Vec<_>>>()?;
+        let gap = 2.max((size / 4) as i32);
+        let body = boxes.iter().map(|b| b.3 - b.1).sum::<i32>()
+            + gap * lines.len().saturating_sub(1) as i32;
+        let fits = body + 2 * inset <= available && boxes.iter().all(|b| b.2 - b.0 <= inner);
+        if fits {
+            best = Some((size, lines, boxes, body, gap));
+            low = size + 1;
+        } else {
+            high = size - 1;
+        }
+    }
+    let Some((size, lines, boxes, body, gap)) = best else {
+        return Err(MediaError::value(
+            "CTA không vừa khung. Hãy rút ngắn nội dung hoặc chọn khung lớn hơn.",
+        ));
+    };
+    let panel = body + 2 * inset;
+    let top = if position == "center" {
+        (height as i32 - panel) / 2
+    } else {
+        height as i32 - margin - panel
+    };
+    let mut y = top + inset;
+    let x = pad + inset;
+    let mut positioned = Vec::new();
+    for (text, b) in lines.into_iter().zip(boxes) {
+        let h = b.3 - b.1;
+        positioned.push(TextLine {
+            text,
+            x: x - b.0,
+            y: y - b.1,
+            bounds: (x, y, x + b.2 - b.0, y + h),
+        });
+        y += h + gap;
+    }
+    Ok(CTALayout {
+        font_size: size,
+        lines: positioned,
+        background: Some((pad, top, width as i32 - pad, top + panel)),
+        reduced: size < requested_size,
+    })
+}
+pub fn parse_color(value: &str) -> Result<[u8; 3]> {
+    if value.len() != 7 || !value.starts_with('#') {
+        return Err(MediaError::value("Màu CTA phải ở dạng #RRGGBB."));
+    }
+    let bytes =
+        hex::decode(&value[1..]).map_err(|_| MediaError::value("Màu CTA phải ở dạng #RRGGBB."))?;
+    Ok([bytes[0], bytes[1], bytes[2]])
+}
+fn rounded_rectangle(
+    image: &mut RgbaImage,
+    bounds: (i32, i32, i32, i32),
+    radius: i32,
+    color: Rgba<u8>,
+) {
+    let (x0, y0, x1, y1) = bounds;
+    let radius = radius.max(0).min((x1 - x0) / 2).min((y1 - y0) / 2);
+    for y in y0.max(0)..=y1.min(image.height() as i32 - 1) {
+        for x in x0.max(0)..=x1.min(image.width() as i32 - 1) {
+            let dx = if x < x0 + radius {
+                x0 + radius - x
+            } else if x > x1 - radius {
+                x - (x1 - radius)
+            } else {
+                0
+            };
+            let dy = if y < y0 + radius {
+                y0 + radius - y
+            } else if y > y1 - radius {
+                y - (y1 - radius)
+            } else {
+                0
+            };
+            if dx * dx + dy * dy <= radius * radius {
+                image.put_pixel(x as u32, y as u32, color);
+            }
+        }
+    }
+}
+fn div255(value: u32) -> u8 {
+    let tmp = value + 128;
+    ((tmp + (tmp >> 8)) >> 8) as u8
+}
+pub fn draw_text(
+    image: &mut RgbaImage,
+    text: &str,
+    x: i32,
+    y: i32,
+    size: u32,
+    color: Rgba<u8>,
+) -> Result<()> {
+    draw_text_inner(image, text, x, y, size, color, None)
+}
+pub fn draw_text_with_font(
+    image: &mut RgbaImage,
+    text: &str,
+    x: i32,
+    y: i32,
+    size: u32,
+    color: Rgba<u8>,
+    font: &Path,
+) -> Result<()> {
+    draw_text_inner(image, text, x, y, size, color, Some(font))
+}
+fn draw_text_inner(
+    image: &mut RgbaImage,
+    text: &str,
+    x: i32,
+    y: i32,
+    size: u32,
+    color: Rgba<u8>,
+    font: Option<&Path>,
+) -> Result<()> {
+    with_face_for(size, font, |face, data| {
+        let shaped = glyphs(text, size, data)?;
+        let ascent = face
+            .size_metrics()
+            .map(|m| pixel(m.ascender))
+            .ok_or_else(|| font_error("size metrics missing"))?;
+        let mut position = 0;
+        for g in shaped {
+            let gx = x + pixel(position + g.x);
+            let gy = y + ascent - pixel(g.y);
+            position += g.advance;
+            face.load_glyph(g.glyph, LoadFlag::DEFAULT)
+                .map_err(font_error)?;
+            face.glyph()
+                .render_glyph(freetype::RenderMode::Normal)
+                .map_err(font_error)?;
+            let slot = face.glyph();
+            let bitmap = slot.bitmap();
+            let pixels = bitmap.buffer();
+            let pitch = bitmap.pitch().unsigned_abs() as usize;
+            for row in 0..bitmap.rows() {
+                for col in 0..bitmap.width() {
+                    let px = gx + slot.bitmap_left() + col;
+                    let py = gy - slot.bitmap_top() + row;
+                    if px < 0 || py < 0 || px >= image.width() as i32 || py >= image.height() as i32
+                    {
+                        continue;
+                    }
+                    let offset = row as usize * pitch + col as usize;
+                    if offset >= pixels.len() {
+                        return Err(font_error("glyph bitmap incomplete"));
+                    }
+                    let mask = u32::from(pixels[offset]);
+                    let dst = image.get_pixel_mut(px as u32, py as u32);
+                    for c in 0..4 {
+                        dst[c] =
+                            div255(u32::from(color[c]) * mask + u32::from(dst[c]) * (255 - mask));
+                    }
+                }
+            }
+        }
+        Ok(())
+    })
+}
+pub fn overlay_image(preset: &crate::render::EditPreset) -> Result<RgbaImage> {
+    let mut image = RgbaImage::new(preset.width, preset.height);
+    let layout = layout_cta(
+        &preset.cta,
+        preset.width,
+        preset.height,
+        preset.cta_font_size,
+        &preset.cta_position,
+    )?;
+    if let Some(bg) = layout.background {
+        let color = parse_color(&preset.cta_background)?;
+        rounded_rectangle(
+            &mut image,
+            bg,
+            24.min((bg.3 - bg.1) / 4),
+            Rgba([color[0], color[1], color[2], 180]),
+        );
+        let fg = parse_color(&preset.cta_foreground)?;
+        for line in layout.lines {
+            draw_text(
+                &mut image,
+                &line.text,
+                line.x,
+                line.y,
+                layout.font_size,
+                Rgba([fg[0], fg[1], fg[2], 255]),
+            )?;
+        }
+    }
+    if !preset.original_url.is_empty() {
+        let source = if preset.original_url.starts_with("local://") {
+            "Video tự quay"
+        } else if preset.original_url.contains("douyin.com") {
+            "Nguồn: Douyin"
+        } else {
+            "Nguồn: Video"
+        };
+        let pad = (f64::from(preset.width) * 0.05) as i32;
+        rounded_rectangle(
+            &mut image,
+            (pad, pad, preset.width as i32 - pad, pad + 64),
+            12,
+            Rgba([0, 0, 0, 160]),
+        );
+        draw_text(
+            &mut image,
+            source,
+            pad + 12,
+            pad + 9,
+            29,
+            Rgba([255, 255, 255, 255]),
+        )?;
+    }
+    Ok(image)
+}
+pub fn make_overlay(preset: &crate::render::EditPreset, target: &Path) -> Result<()> {
+    let mut design = preset.clone();
+    if let Some((w, h)) = preset.overlay_size {
+        design.width = w;
+        design.height = h;
+        design.overlay_size = None;
+    }
+    let image = overlay_image(&design)?;
+    let image = if image.dimensions() != (preset.width, preset.height) {
+        image::imageops::resize(
+            &image,
+            preset.width,
+            preset.height,
+            image::imageops::FilterType::Lanczos3,
+        )
+    } else {
+        image
+    };
+    if let Some(parent) = target.parent() {
+        std::fs::create_dir_all(parent)?
+    }
+    image.save(target)?;
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn complete_text_fits() {
+        let text = "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng";
+        let l = layout_cta(text, 360, 640, 90, "bottom").unwrap();
+        let actual = l
+            .lines
+            .iter()
+            .map(|l| {
+                l.text
+                    .chars()
+                    .filter(|c| !c.is_whitespace())
+                    .collect::<String>()
+            })
+            .collect::<String>();
+        assert_eq!(
+            actual,
+            text.chars()
+                .filter(|c| !c.is_whitespace())
+                .collect::<String>()
+        );
+        for line in l.lines {
+            assert!(line.bounds.0 >= 0 && line.bounds.2 <= 360 && line.bounds.3 <= 640)
+        }
+    }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "douyin_batch"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+crossbeam-channel = "0.5"
+csv = "1"
+douyin_runtime = { path = "../runtime" }
+douyin_storage = { path = "../storage" }
+douyin_media = { path = "../media" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+tempfile = "3"
+unicode-general-category = "1"
+
+[dev-dependencies]
+tempfile = "3"

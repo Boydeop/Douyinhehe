@@ -1,6 +1,6 @@
 # Douyinhehe: whole-application Rust migration
 
-Status: planning checkpoint; **no application code has been ported yet**.
+Status: plan approved; first unit and desktop playback proof in progress.
 Reference: `80ede5664f4b3b0d37368019853272dd572626df` on `main`.
 Working branch: `rewrite/rust-feature-parity`.
 
@@ -24,7 +24,7 @@ Prepared on the selected Cloud computer: Rust/Cargo 1.100.1, rustfmt, clippy and
 - Initial `obligations --check`: **916 uncovered obligations + 6 unattested families = 922 blockers**, zero waivers, attestations or bindings. No unit crates/recordings exist yet. [Machine-readable baseline](research/standing-baseline.json).
 - GUI interaction, audio/video playback, installed voices, live services and Windows packaging require additional explicit acceptance evidence beyond the detected obligation registry.
 
-## Proposed architecture (awaiting approval)
+## Approved architecture
 
 One Cargo workspace under `rust/`, a reusable core and a native desktop application. Use `eframe/egui` for Rust UI code, typed application state/actions and immutable job inputs, a bounded background runtime with typed completion messages, and a separate media playback adapter. Preserve native file dialogs, Vietnamese/Chinese text, keyboard shortcuts, both themes and all nine feature pages.
 
@@ -36,7 +36,7 @@ Use SQLite-compatible storage (`rusqlite`), HTTP (`reqwest`), explicit Python-co
 
 | Wave | Existing modules / capability | Rust target and required evidence | Status |
 |---|---|---|---|
-| 0 | `affiliate.py`; core value/error semantics | First bridge: `Metrics` / `as_dict`, temporary `--end-state scaffold`. Record generated and existing-test inputs, valid/invalid counters, zero division, non-finite commission, exact Python rounding and Unicode/error behavior. Pass diff, gate, benchmark and fresh review before claiming completion. | Proposed first unit; not claimed or bridged |
+| 0 | `affiliate.py`; core value/error semantics | First bridge: `Metrics` / `as_dict`, temporary `--end-state scaffold`. Record generated and existing-test inputs, valid/invalid counters, zero division, non-finite commission, exact Python rounding and Unicode/error behavior. Pass diff, gate, benchmark and fresh review before claiming completion. | Claimed by /root; paths rust/affiliate-metrics-rs; cases: counters, validation, rounding, zero denominators; started 2026-12-10 UTC |
 | 1 | `affiliate_reports`, `glossary`, `cta_presets`, subtitle value/parser/QC rules, `video_geometry`, `overlay_layout` | Deterministic domain modules; Unicode code points, ordered outputs, two distinct monetary rounding policies, SAR/rotation and measured full-text CTA fit. Preserve errors and limits, not just happy paths. | Open |
 | 2 | `core`, `credentials`, `file_ops`, `assets`, `projects`, `submissions`, `resources`, `logging_support`, `tasks`, `requests`, `processes` | Existing SQLite/settings/project/cache/secret compatibility; non-overwriting staged publish/rollback; content fingerprints and submission dedup identities; cancellation/partial success and current/saving/saved revisions. Keep duplicate remote-post prevention. | Open |
 | 3 | `media`, `studio_engine`, remaining `editor_ops`, `batch`, `delivery`, `subtitle_qc` rendering | Real FFmpeg preview/export/masks/CTA/SRT/narration, common geometry, per-clip batch edits, manifest CSV/JSON, queue retry/recovery and provenance. Verify decoded pixels/audio/FFprobe output and source integrity. | Open |
@@ -75,4 +75,60 @@ Some waves contain independent modules and may use isolated research/implementat
 
 [DECISIONS.md](DECISIONS.md) distinguishes explicit user requirements from proposed technical choices. [GLOSSARY.md](GLOSSARY.md) standardizes domain names. [HANDOFF.md](HANDOFF.md) records this checkpoint and the next permitted action.
 
-Pending user decisions: external download-engine policy; Rust GUI choice with tested playback gate; approval of this plan/first unit and temporary scaffold end state; whether approved waves may proceed autonomously with progress reports rather than approval after every unit. No equivalence-bar relaxation is proposed.
+User approved existing external engines, egui and autonomous execution of every wave through the decision cards. No equivalence-bar relaxation, waiver, attestation or hand binding was approved. Unexpected behavior differences remain blockers until resolved.
+
+## Active isolated desktop spike claim
+
+- Claimed by `/root/research_rust_desktop` on 2026-12-10 UTC: embedded egui audio/video playback feasibility. Owned paths: `rust/desktop-spike/` only. Cases: actual moving frames with synchronized audio, play/pause, seek, duration, source switch and close/cancel; build and deterministic subprocess/player tests locally, Windows native acceptance explicitly pending. This is a spike, not completion of the desktop wave. `rust/core/` and `rust/app/` are outside this claim.
+
+- Desktop spike local checkpoint by `/root/research_rust_desktop`, 2026-12-10 08:38 UTC: 3 unit + 2 real-media integration tests, clippy and native X11/Mesa window smoke passed; explicit null audio sink only. See `desktop-spike/EVIDENCE.md`. Windows/hardware audio acceptance remains open.
+- Claimed by `/root/research_rust_desktop`, 2026-12-10 08:39 UTC: `rust/desktop/` native egui application library, all nine existing pages and actions, runtime worker dispatch, data/project compatibility and full editor state. May extend playback adapter under `rust/desktop-spike/` for shared volume/control support; no edits to `rust/app/`, Python or other agents' crates. Cases to close: populated pages/theme/DPI, source/report/queue async pages, real playback/IN-OUT, per-clip edits/masks/CTA/subtitle/narration, project dirty save/switch/close, model/download/publish workflows and preferences/secrets. This claim does not mark those obligations complete.
+
+## Active domain port claim
+
+- Claimed by `/root/port_domain` on 2026-12-10 UTC: `rust/domain/`, `rust/affiliate-metrics-rs/src/port.rs`, and supplementary original-input fixtures under `rust/reference/metrics-inputs.jsonl`. First cases: Metrics constructor/error messages, integer/float/bool arithmetic, finite validation, zero denominators and Python rounding. Then reports, glossary/CTA validation, SRT/QC and shared DTOs. Original application sources and generated bridge wrappers are outside this claim. Gate/review evidence will be recorded before any unit is marked complete.
+
+## Active storage implementation claim
+
+- Claimed by `/root/research_rust_contracts` on 2026-12-10 UTC: complete native data/storage primitives. Owned paths: `rust/storage/`, `rust/reference/storage_*`, optional generated `rust/storage-*-rs/`. Cases: old schema opens without loss; every Store operation/transaction and owner lease; Python-compatible submission keys; assets/hash/atomic publication; project snapshots and JSON; OS secret/settings migration. Existing Python files and other Rust crates remain outside this claim. Native Windows keychain acceptance remains pending until tested.
+
+## Active media/models/download implementation claim
+
+- Claimed by `/root/research_rust_media` on 2026-12-10 UTC: owned paths `rust/media/`, `rust/reference/media*`, and `rust/media-*-rs/` only. Cases: faithful geometry/SAR/rotation/filter argv, masks/CTA/SRT/narration, source protection/non-overwriting exports/cancellation, pinned OCR models, native ASR/SAPI/Piper and existing external F2/yt-dlp protocol. No original Python source or other crate edits. Implementation is not marked complete without actual differential/real-engine evidence; inference/runtime blockers remain explicit.
+
+## Active integrations implementation claim
+
+- Claimed by `/root/port_integrations` on 2026-12-10 UTC: `rust/integrations/`, `rust/reference/integrations_*`, and optional `rust/integrations-*-rs/`. Scope: native Postiz HTTP/caching/schema selection, immutable publishing requests and durable orchestration through a storage trait, Gemini translation/review/cache. Cases: auth/path/upload payloads, receipt uncertainty/partial evidence, bounded concurrency, canonical identity, no automatic resend, explicit Free Tier and exact prompts/cache. Existing Python and other Rust crates are outside the claim. Real accounts are never called by tests.
+
+### Claim: /root — runtime / batch / front door
+Paths: `rust/runtime/`, `rust/batch/`, `rust/app/`, `rust/app-cases/`, `rust/reference/cli-*` and runtime/batch oracle helpers. Cases: bounded subprocess I/O and process-tree cancellation, resource isolation/tasks/late results, log redaction, original CLI flags, manifest and queue recovery. Started 2026-12-10 UTC; in progress, no gate claim.
+
+### Claim: /root/review_metrics — separate upstream codec repair
+Paths: `/workspace/scratch/rust-anything-codec-fix/` only, with a repeatable review probe under `/tmp/review_metrics_probe.py`. Scope: distinguish ordinary reserved-key Python dictionaries from transport markers in both recording codec and generated PyO3 conversion; narrow tests. No application implementation changes or generated glue edits. Tool patch must receive fresh independent review before install/regeneration. Started 2026-12-10 UTC.
+
+### Claim: /root — logging comparison boundary
+Paths `rust/runtime-redact-rs/`, `rust/reference/runtime-redact-inputs.jsonl`. Return-only recording covers redaction; log filesystem effects stay explicit native/app tests, not stubbed returns.
+
+## Active ASR implementation claim
+
+- Claimed by `/root/research_rust_contracts` on 2026-12-10 UTC after storage evidence preparation: native FasterWhisper orchestration. Owned paths: `rust/media/src/models/asr.rs`, `rust/media/ASR_STATUS.md` only; Cargo/model module registration belongs to `/root/research_rust_media`. Cases: Mandarin default beam-5, Silero VAD chunking/restored timestamps, feature extraction, fallback/no-speech/prompt state, cancellation/no partial SRT, CPU int8/CUDA float16. Native model inference and Windows deployment remain unverified until actual model/runtime builds run.
+
+### Storage checkpoint (2026-12-10 UTC)
+
+`douyin_storage` now implements every Store SQL operation, legacy column migrations, owner leases, source/product/cache/publication/receipt pages, atomic text/hash/immutable assets, project documents/revisions and preference/credential compatibility adapters. Native checks: 13 tests passed (12 contracts plus one differential test comparing ten isolated original Store scenarios), clippy with warnings denied passed. The serializer comparison adapter `rust/storage-identity-rs` passed exact 224/224 and gate; held-out generated no new cases. No tolerance, waiver or known difference was accepted. This is serializer evidence plus explicit Store fixtures, **not a claim that all stateful Store/GUI behavior has a rust-anything unit gate**. Fresh review and native Windows keychain/settings acceptance remain open. Evidence: `rust/storage/evidence/`; API/status: `rust/storage/README.md`.
+
+
+## Integrations checkpoint
+
+- `/root/port_integrations`: native crate `rust/integrations/` implemented; 13 native integration tests and clippy with warnings denied pass. Temporary comparison bridge `rust/integrations-contract-rs/` passes gate with **51/51 exact** cases, messages enabled, no dropped cases/tolerance/accepted differences; see [evidence](integrations/evidence/gate.json) and [API/limits](integrations/README.md). Original URL/receipt/Qt form/Gemini orchestration is invoked by the transparent oracle; reported source coverage is only that adapter. Fresh independent review and full-app wiring/Windows acceptance remain pending. Do not mark the whole integrations/application wave complete from this checkpoint.
+- The caught synthetic dispatch error in the oracle was refactored to an equivalent direct error DTO; all 51 old/new recording entries are identical, and the original application business source was not changed. No waiver or verdict relaxation was used.
+
+- `/root/port_domain` claim extension (2026-12-10 UTC): `rust/domain-rs/`, `rust/reference/domain_oracle.py`, `rust/reference/domain-inputs.jsonl` for recorded original behavior of native domain operations. Adapter comparison does not close original GUI/class obligations by itself.
+
+### ASR evidence tooling claim extension
+
+Root additionally requested a runnable native binary/original comparison for CI model acceptance. `/root/research_rust_contracts` owns `rust/media/src/bin/asr_oracle.rs` and `rust/reference/asr_parity.py`, plus an optional synthesized-speech fixture generator `rust/reference/asr_audio_fixture.py`. No other agent's Cargo/model module files are edited. The comparison must preserve exact SRT bytes, detect an unstable original by two runs, and must not substitute canned transcript answers.
+
+## Independent runtime / batch review claim
+
+- `/root/port_integrations` performs fresh review against the original runtime/process/batch code. Approved additional owned path: `rust/batch/tests/` only for original-computed golden fixtures and regressions (no batch/runtime implementation edits). Findings/probes are returned to `/root` for fixes; integration implementation ownership remains unchanged.

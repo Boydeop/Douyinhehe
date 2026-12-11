@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-10T13:50:27Z",
+  "port": "cafe98a70f41560a",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 1137,
+    "total": 1137
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "108 lines of Rust for 57 lines of Python (1.9x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_domain` (../domain) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 2 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built /workspace/Douyinhehe/rust/domain-rs/python/domain_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "1137 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 1137 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 56 of the original's 56 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports domain"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "1137/1137 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "41 fresh and 50 perturbed inputs match the original (seed 684834224, 0.9s)"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}
