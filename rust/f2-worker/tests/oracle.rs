@@ -126,7 +126,7 @@ fn capped_scan_leaves_old_manifest_intact() -> Result<()> {
     assert_eq!(error.to_string(), "F2 result exceeds 5000 videos");
     assert_eq!(fs::read(&result)?, b"old manifest");
     let original = oracle(
-        "import runpy,sys,pathlib; m=runpy.run_path(sys.argv[1])\ntry: m['write_results'](pathlib.Path(sys.argv[2]),pathlib.Path(sys.argv[3]))\nexcept ValueError as e: print(str(e))",
+        "import runpy,sys,pathlib; m=runpy.run_path(sys.argv[1])\ntry: m['write_results'](pathlib.Path(sys.argv[2]),pathlib.Path(sys.argv[3]))\nexcept ValueError as e: sys.stdout.buffer.write((str(e)+'\\n').encode('utf-8'))",
         &[&folder, &result],
     )?;
     assert_eq!(original, b"F2 result exceeds 5000 videos\n");
@@ -193,5 +193,95 @@ fn version_metadata_binds_the_actual_provider() -> Result<()> {
     assert_eq!(douyin_f2_worker::provider_version(&engine)?, "0.0.1.7");
     fs::write(&engine, b"changed provider")?;
     assert!(douyin_f2_worker::provider_version(&engine).is_err());
+    Ok(())
+}
+
+#[test]
+fn bracketed_authority_errors_match_stable_original() -> Result<()> {
+    let cases = [
+        "https://[bad/user/a",
+        "https://bad]/user/a",
+        "http://[bad/user/a",
+        "//[bad/user/a",
+        "1https://[bad/user/a",
+        "https://[bad]/user/a",
+        "https://[::bad]/user/a",
+        "https://[127.0.0.1]/user/a",
+        "https://[v1.bad]/user/a",
+        "https://[v.bad]/user/a",
+        "https://[vABC.中]/user/a",
+        "https://[V1.bad]/user/a",
+        "https://[::1%scope]/user/a",
+        "https://[::1%]/user/a",
+        "https://[::1%x%y]/user/a",
+        "https://[127.0.0.1%scope]/user/a",
+        "https://prefix[::1]/user/a",
+        "https://[::1]tail/user/a",
+        "https://[]@douyin.com/user/a",
+        "https://[\u{b}]/user/a",
+        "https://[quote's]/user/a",
+        "https://[quote'\"s]/user/a",
+        "https://[::1]:bad/user/a",
+        "https://[::1]:-1/user/a",
+        "https://[::1]:65536/user/a",
+        "https://[::1]:0/user/a",
+        "https://[::1]:/user/a",
+        "https://::1/user/a",
+        "https://douyin.com:bad:80/user/a",
+    ];
+    let root = tempfile::tempdir()?;
+    let input = root.path().join("ipv6.json");
+    fs::write(&input, serde_json::to_vec(&cases)?)?;
+    let data = oracle(
+        "import runpy,json,sys; m=runpy.run_path(sys.argv[1]); out=[]\ndef call(url,mode):\n try: m['validate_source_url'](url,mode); return None\n except ValueError as e: return str(e)\nfor url in json.load(open(sys.argv[2],encoding='utf-8')):\n for mode in ('one','post'):\n  first,second=call(url,mode),call(url,mode)\n  assert first==second\n  out.append(first)\nprint(json.dumps(out,ensure_ascii=False))",
+        &[&input],
+    )?;
+    let expected: Vec<Option<String>> = serde_json::from_slice(&data)?;
+    let actual: Vec<Option<String>> = cases
+        .iter()
+        .flat_map(|url| {
+            [Mode::One, Mode::Post]
+                .map(|mode| validate_source_url(url, mode).err().map(|e| e.to_string()))
+        })
+        .collect();
+    assert_eq!(actual, expected);
+    Ok(())
+}
+
+#[test]
+fn nfkc_authority_error_order_matches_stable_original() -> Result<()> {
+    let mut cases = Vec::new();
+    for delimiter in ['／', '？', '＃', '＠', '：', '℀'] {
+        for prefix in ["https://", "http://", "//"] {
+            cases.push(format!("{prefix}douyin.com{delimiter}example/user/a"));
+            cases.push(format!("{prefix}name{delimiter}x@douyin.com/user/a"));
+        }
+    }
+    cases.extend(
+        [
+            "https://[bad／/user/a",
+            "https://[bad]／/user/a",
+            "https://ＤＯＵＹＩＮ.com/user/a",
+            "https://dy.com/user/／",
+            "https://name＠x@douyin.com:bad/user/a",
+        ]
+        .map(String::from),
+    );
+    let root = tempfile::tempdir()?;
+    let input = root.path().join("nfkc.json");
+    fs::write(&input, serde_json::to_vec(&cases)?)?;
+    let data = oracle(
+        "import runpy,json,sys; m=runpy.run_path(sys.argv[1]); out=[]\ndef call(url,mode):\n try: m['validate_source_url'](url,mode); return None\n except ValueError as e: return str(e)\nfor url in json.load(open(sys.argv[2],encoding='utf-8')):\n for mode in ('one','post'):\n  first,second=call(url,mode),call(url,mode)\n  assert first==second\n  out.append(first)\nprint(json.dumps(out,ensure_ascii=False))",
+        &[&input],
+    )?;
+    let expected: Vec<Option<String>> = serde_json::from_slice(&data)?;
+    let actual: Vec<Option<String>> = cases
+        .iter()
+        .flat_map(|url| {
+            [Mode::One, Mode::Post]
+                .map(|mode| validate_source_url(url, mode).err().map(|e| e.to_string()))
+        })
+        .collect();
+    assert_eq!(actual, expected);
     Ok(())
 }

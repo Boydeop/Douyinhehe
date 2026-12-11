@@ -181,3 +181,22 @@ fn provider_inherits_worker_process_group() -> Result<()> {
     assert!(!root.path().join("result.json").exists());
     Ok(())
 }
+
+#[test]
+fn malformed_ipv6_is_rejected_before_provider_or_directory_creation() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let folder = root.path().join("unused");
+    let manifest = root.path().join("result.json");
+    let result = Command::new(env!("CARGO_BIN_EXE_DouyinF2Worker"))
+        .args(["--mode", "one", "--url", "https://[bad/user/a", "--path"])
+        .arg(&folder)
+        .arg("--result-file")
+        .arg(&manifest)
+        .env("DOUYINHEHE_F2_ENGINE", "missing-provider")
+        .output()?;
+    assert_eq!(result.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("Invalid IPv6 URL"));
+    assert!(!folder.exists());
+    assert!(!manifest.exists());
+    Ok(())
+}

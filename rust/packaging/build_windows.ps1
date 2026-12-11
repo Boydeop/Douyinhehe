@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $startLocation = Get-Location
 $environmentBefore = @{}
-foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS')) {
+foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CC','CXX')) {
     $environmentBefore[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 Set-StrictMode -Version Latest
@@ -54,6 +54,14 @@ try {
     foreach ($command in @('cl.exe','cmake.exe','ninja.exe','dumpbin.exe','cargo.exe','python.exe')) { Get-Command $command -ErrorAction Stop | Out-Null }
     Invoke-Native rustc @('--version')
     if ((& rustc --version) -notmatch '^rustc 1\.100\.1 ') { throw 'This proof pins Rust 1.100.1.' }
+    # The Windows runner can inherit clang/clang++ in CC/CXX. Pin the actual
+    # requested MSVC compiler for OpenCV and every Cargo cc/cxx/CMake dependency.
+    # LLVM remains the bindgen parser, not the native C++ ABI/compiler selection.
+    if (-not $env:VCToolsInstallDir) { throw 'VCToolsInstallDir is required from the x64 VS Developer environment.' }
+    $msvcCompiler = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/cl.exe'
+    Get-Command $msvcCompiler -ErrorAction Stop | Out-Null
+    $env:CC = $msvcCompiler
+    $env:CXX = $msvcCompiler
     $env:CARGO_TARGET_DIR = Join-Path $WorkRoot 'cargo-target'
     # ct2rs-sys 0.12 builds its static CTranslate2 with /MT. Align Rust and all
     # cc/cxx target glue with that policy; an explicit target keeps proc-macro
@@ -62,14 +70,14 @@ try {
     $env:RUSTFLAGS = (($environmentBefore['RUSTFLAGS'], '-C target-feature=+crt-static') | Where-Object { $_ }) -join ' '
     $target = 'x86_64-pc-windows-msvc'
     $release = Join-Path $env:CARGO_TARGET_DIR "$target/release"
-    @{target=$target;rustflags=$env:RUSTFLAGS;opencv_static_crt_requested=$true;ctranslate2_static_crt=$true;added_linker_mismatch_suppression=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'CRT_POLICY.json')
+    @{target=$target;cc=$msvcCompiler;cxx=$msvcCompiler;rustflags=$env:RUSTFLAGS;opencv_static_crt_requested=$true;ctranslate2_static_crt=$true;added_linker_mismatch_suppression=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'CRT_POLICY.json')
     # Build the pixel-compatible OpenCV engine. Its source pins the IPP archive.
     $opencvArchive = Fetch 'https://github.com/opencv/opencv/archive/refs/tags/5.1.0.tar.gz' (Join-Path $Cache 'opencv-5.1.0.tar.gz') '638c1dae7e37e45afea21aa217dc667ad7cf57acc66cdf652c074f1e0e5ad6d2'
     $opencvSource = Join-Path $WorkRoot 'opencv-5.1.0'
     if (-not (Test-Path $opencvSource)) { Invoke-Native tar @('-xzf',$opencvArchive,'-C',$WorkRoot) }
-    $opencvBuild = Join-Path $WorkRoot 'opencv-build'
-    $opencvInstall = Join-Path $WorkRoot 'opencv-install'
-    Invoke-Native cmake @('-S',$opencvSource,'-B',$opencvBuild,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_INSTALL_PREFIX=$opencvInstall",'-DBUILD_LIST=core,imgproc,geometry','-DBUILD_SHARED_LIBS=ON','-DBUILD_WITH_STATIC_CRT=ON','-DCMAKE_POLICY_DEFAULT_CMP0091:STRING=NEW','-DCMAKE_MSVC_RUNTIME_LIBRARY:STRING=MultiThreaded','-DBUILD_TESTS=OFF','-DBUILD_PERF_TESTS=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_opencv_python3=OFF','-DBUILD_opencv_python2=OFF','-DWITH_IPP=ON','-DWITH_OPENCL=ON','-DWITH_TBB=OFF','-DWITH_FFMPEG=OFF','-DWITH_V4L=OFF','-DWITH_GTK=OFF','-DWITH_QT=OFF','-DCPU_BASELINE=SSE3','-DCPU_DISPATCH=SSE4_1,SSE4_2,AVX,FP16,AVX2,AVX_VNNI,AVX512_SKX,AVX512_CLX')
+    $opencvBuild = Join-Path $WorkRoot 'opencv-build-msvc-static'
+    $opencvInstall = Join-Path $WorkRoot 'opencv-install-msvc-static'
+    Invoke-Native cmake @('-S',$opencvSource,'-B',$opencvBuild,'-G','Ninja',"-DCMAKE_C_COMPILER=$msvcCompiler","-DCMAKE_CXX_COMPILER=$msvcCompiler",'-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_INSTALL_PREFIX=$opencvInstall",'-DBUILD_LIST=core,imgproc,geometry','-DBUILD_SHARED_LIBS=ON','-DBUILD_WITH_STATIC_CRT=ON','-DCMAKE_POLICY_DEFAULT_CMP0091:STRING=NEW','-DCMAKE_MSVC_RUNTIME_LIBRARY:STRING=MultiThreaded','-DBUILD_TESTS=OFF','-DBUILD_PERF_TESTS=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_opencv_python3=OFF','-DBUILD_opencv_python2=OFF','-DWITH_IPP=ON','-DWITH_OPENCL=ON','-DWITH_TBB=OFF','-DWITH_FFMPEG=OFF','-DWITH_V4L=OFF','-DWITH_GTK=OFF','-DWITH_QT=OFF','-DCPU_BASELINE=SSE3','-DCPU_DISPATCH=SSE4_1,SSE4_2,AVX,FP16,AVX2,AVX_VNNI,AVX512_SKX,AVX512_CLX')
     # The OpenCV shared-library branch does not apply BUILD_WITH_STATIC_CRT by
     # itself. CMP0091 NEW + CMAKE_MSVC_RUNTIME_LIBRARY select /MT explicitly.
     $opencvCommands = & ninja -C $opencvBuild -t commands

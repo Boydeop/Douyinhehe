@@ -75,6 +75,93 @@ pub fn parse_counts(source: &str) -> std::result::Result<num_bigint::BigInt, Str
     output.parse().map_err(|_| fail())
 }
 
+fn split_authority(source: &str) -> Option<&str> {
+    let rest = source
+        .split_once(':')
+        .filter(|(scheme, _)| {
+            let mut chars = scheme.chars();
+            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+        })
+        .map_or(source, |(_, rest)| rest);
+    rest.strip_prefix("//")
+        .map(|rest| rest.split(['/', '?', '#']).next().unwrap_or(""))
+}
+
+fn validate_normalized_authority(source: &str) -> Result<()> {
+    use unicode_normalization::UnicodeNormalization;
+    let Some(authority) = split_authority(source) else {
+        return Ok(());
+    };
+    if authority.is_ascii() {
+        return Ok(());
+    }
+    let clean: String = authority
+        .chars()
+        .filter(|c| !matches!(c, '@' | ':' | '#' | '?'))
+        .collect();
+    let normalized: String = clean.nfkc().collect();
+    if clean != normalized && normalized.contains(['/', '?', '#', '@', ':']) {
+        bail!("netloc '{authority}' contains invalid characters under NFKC normalization");
+    }
+    Ok(())
+}
+
+// urllib validates bracketed authorities while splitting, before checking the
+// allowed scheme/host. Preserve that order even for a rejected HTTP/relative URL.
+fn validate_bracketed_authority(source: &str) -> Result<()> {
+    let Some(authority) = split_authority(source) else {
+        return Ok(());
+    };
+    let open = authority.contains('[');
+    let close = authority.contains(']');
+    if open != close {
+        bail!("Invalid IPv6 URL");
+    }
+    if !open {
+        return Ok(());
+    }
+    let host_port = authority.rsplit('@').next().unwrap_or("");
+    let host = if let Some((before, bracketed)) = host_port.split_once('[') {
+        if !before.is_empty() {
+            bail!("Invalid IPv6 URL");
+        }
+        let (host, port) = bracketed.split_once(']').unwrap_or((bracketed, ""));
+        if !port.is_empty() && !port.starts_with(':') {
+            bail!("Invalid IPv6 URL");
+        }
+        host
+    } else {
+        host_port.split(':').next().unwrap_or("")
+    };
+    if let Some(future) = host.strip_prefix('v') {
+        let valid = future.split_once('.').is_some_and(|(version, tail)| {
+            !version.is_empty()
+                && version.bytes().all(|c| c.is_ascii_hexdigit())
+                && !tail.is_empty()
+        });
+        if !valid {
+            bail!("IPvFuture address is invalid");
+        }
+        return Ok(());
+    }
+    let (address, scope) = host
+        .split_once('%')
+        .map_or((host, None), |(a, s)| (a, Some(s)));
+    match address.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V6(_)) if scope.is_none_or(|s| !s.is_empty() && !s.contains('%')) => {
+            Ok(())
+        }
+        Ok(std::net::IpAddr::V4(_)) if scope.is_none() => {
+            anyhow::bail!("An IPv4 address cannot be in brackets")
+        }
+        _ => anyhow::bail!(
+            "{} does not appear to be an IPv4 or IPv6 address",
+            python_repr(host)
+        ),
+    }
+}
+
 /// Preserve the original public-URL boundary, including explicit port zero.
 pub fn validate_source_url(source: &str, mode: Mode) -> Result<()> {
     let source: String = source
@@ -82,6 +169,8 @@ pub fn validate_source_url(source: &str, mode: Mode) -> Result<()> {
         .chars()
         .filter(|c| !matches!(c, '\n' | '\r' | '\t'))
         .collect();
+    validate_bracketed_authority(&source)?;
+    validate_normalized_authority(&source)?;
     let Some((scheme, rest)) = source.split_once(':') else {
         bail!(SOURCE_ERROR);
     };
@@ -101,9 +190,13 @@ pub fn validate_source_url(source: &str, mode: Mode) -> Result<()> {
     } else {
         authority
     };
-    let (host, port) = match host_port.rsplit_once(':') {
-        Some((host, port)) if !host.contains(':') => (host, Some(port)),
-        _ => (host_port, None),
+    let (host, port) = if let Some(bracketed) = host_port.strip_prefix('[') {
+        let (host, suffix) = bracketed.split_once(']').unwrap_or((bracketed, ""));
+        (host, suffix.strip_prefix(':'))
+    } else {
+        host_port
+            .split_once(':')
+            .map_or((host_port, None), |(host, port)| (host, Some(port)))
     };
     if let Some(port) = port.filter(|port| !port.is_empty()) {
         if !port.bytes().all(|c| c.is_ascii_digit()) {
@@ -136,17 +229,46 @@ pub fn validate_source_url(source: &str, mode: Mode) -> Result<()> {
     Ok(())
 }
 fn python_repr(value: &str) -> String {
+    use unicode_general_category::{GeneralCategory, get_general_category};
     let quote = if value.contains('\'') && !value.contains('"') {
         '"'
     } else {
         '\''
     };
     let mut output = String::from(quote);
-    for c in value.chars() {
-        if c == quote || c == '\\' {
-            output.push('\\');
+    for ch in value.chars() {
+        match ch {
+            '\\' => output.push_str("\\\\"),
+            '\n' => output.push_str("\\n"),
+            '\r' => output.push_str("\\r"),
+            '\t' => output.push_str("\\t"),
+            ch if ch == quote => {
+                output.push('\\');
+                output.push(ch);
+            }
+            ch if ch != ' '
+                && matches!(
+                    get_general_category(ch),
+                    GeneralCategory::Control
+                        | GeneralCategory::Format
+                        | GeneralCategory::PrivateUse
+                        | GeneralCategory::Unassigned
+                        | GeneralCategory::LineSeparator
+                        | GeneralCategory::ParagraphSeparator
+                        | GeneralCategory::SpaceSeparator
+                ) =>
+            {
+                let code = u32::from(ch);
+                if code <= 0xff {
+                    output.push_str(&format!("\\x{code:02x}"));
+                } else if code <= 0xffff {
+                    output.push_str(&format!("\\u{code:04x}"));
+                } else {
+                    output.push_str(&format!("\\U{code:08x}"));
+                }
+            }
+            ch => output.push(ch),
         }
-        output.push(c);
     }
     output.push(quote);
     output

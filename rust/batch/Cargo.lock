@@ -577,6 +577,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "douyin_domain",
  "keyring",
  "num-bigint",
  "rusqlite",
@@ -584,6 +585,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
+ "unicode-general-category 0.6.0",
  "url",
  "uuid",
  "windows-sys 0.61.2",

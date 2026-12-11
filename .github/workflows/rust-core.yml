@@ -25,6 +25,9 @@ jobs:
       CARGO_INCREMENTAL: '0'
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -36,7 +39,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libdbus-1-dev pkg-config
+          sudo apt-get install -y libdbus-1-dev pkg-config ffmpeg
+      - name: Windows media prerequisites
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
       - uses: Swatinem/rust-cache@v2
         env:
           CACHE_ON_FAILURE: 'true'
