@@ -1,3 +1,8 @@
 
 # Preserve unified-diff context prefixes in the reviewed tool patch.
 rust/tooling/*.patch -whitespace
+# Shell runners and parity fixtures require stable line endings on Windows.
+*.sh text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
