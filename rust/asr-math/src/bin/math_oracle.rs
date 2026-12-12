@@ -32,11 +32,14 @@ fn execute() -> Result<(), Box<dyn std::error::Error>> {
     let mode = args.get("--mode").copied().unwrap_or("features");
     let mut extra = serde_json::json!({});
     let (rows, columns, values) = match mode {
-        "filters" => (
-            config.feature_size,
-            config.n_fft / 2 + 1,
-            douyin_asr_math::mel_filters(&config)?,
-        ),
+        "filters" => {
+            let values = douyin_asr_math::mel_filters(&config)?;
+            (
+                config.feature_size,
+                douyin_asr_math::rfftfreq_bins(config.n_fft)?,
+                values,
+            )
+        }
         "hann" => (1, config.n_fft, douyin_asr_math::hann(&config)?),
         "features" => {
             let asset = BlasAsset {

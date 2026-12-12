@@ -126,3 +126,11 @@ Actual local public-API checks passed: cancellation is propagated unchanged duri
 No remaining FFI-width, ordinary slice-bound, lifetime, concurrency or cancellation-propagation finding in the reviewed final Linux candidate. Windows asset/profile/dependency loading is being implemented separately and is not claimed here. This bounded review does not replace the numeric/original-tensor/model-inference gates.
 
 Evidence: `native-contract-probes/asr-math/` contains unchanged repro scripts, initial observation notes, final outputs and the tiny reproducible public-API Rust fixture.
+
+### Giant frequency-axis/error-order follow-up
+
+Independently reviewed the subsequent `rfftfreq_bins` correction and the float64 ramp-size guard. The helper models the pinned x64 NumPy integer-arange length's double rounding and signed-conversion empty-axis branch rather than allocating an astronomical range. The filter oracle evaluates filter validation before calculating shape metadata, retaining zero-parameter error precedence.
+
+Fresh original computations were stable across two runs. **58/58** independent constructor/extraction outcomes match, covering threshold `n_fft=18446744073709550590` at ±3 nearby values and usize endpoints, feature sizes 0/80/usize::MAX, and combined zero hop/rate/FFT and oversized-feature precedence. The same set was rerun after the final ramp-size guard rebuild and still passes 58/58. Successful giant constructors report an actual zero-width frequency axis; extraction retains the original Maximum-allowed-size error. No original/gate inputs or verdict rules were edited.
+
+Evidence: `native-contract-probes/asr-math/giant-review.py` and `giant-review.json`. No remaining giant-boundary finding in this exercised scope; actual Windows numeric/CRT behavior remains separate acceptance evidence.

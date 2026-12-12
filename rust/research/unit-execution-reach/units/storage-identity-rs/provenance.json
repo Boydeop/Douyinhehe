@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "01198aada51691ae7cd0d95c9b8964e8e528fc8bbefaedade4b7170de1b06cd0",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "storage-identity-rs",
+  "manifest_sha256": "734f03cd94672a6d6851d97c0e7e8261f6c4fabb7d0e76c93a9480caf73d1cde",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/storage-identity-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "d6c52a69381fa2ce5f33e795defbc9689d8819e1d2c8a5f6a052a4041c9053e3",
+  "modules": {
+    "identity": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py"
+  },
+  "module_hashes": {
+    "identity": "c47254fefab9349e89239441640a528f091b5b615585e0b008c705e383d3fa6f"
+  },
+  "pin": null
+}

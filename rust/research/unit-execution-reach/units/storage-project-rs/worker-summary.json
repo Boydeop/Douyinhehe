@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "06362b12ee55d3941d834682464c426a3ce9b10b2e69bf62beca61fff8cc38de",
+  "replay_uncompressed_sha256": "ac97f576026641cd7dd8add9616e5950f3d5b6d09ee9c00b83ff0b9137988152",
+  "crate": "storage-project-rs",
+  "case_count": 53,
+  "validated_count": 53,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "c027098378e33835ad587437c1e927d9707dabee4e44ac5f5c7c3c660a5e8d33",
+  "sources_changed": [],
+  "context": "Original ClipEditState.from_mapping and project state serialization; no project-file/asset verification inferred.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/storage-project-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 0,
+  "failures": []
+}

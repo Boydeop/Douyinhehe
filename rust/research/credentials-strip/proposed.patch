@@ -1,0 +1,79 @@
+--- a/rust/storage/src/credentials.rs
++++ b/rust/storage/src/credentials.rs
+@@ -1,6 +1,7 @@
+ //! OS credential interoperability. Never persist credential values in SQLite.
+ use crate::DataError;
+ use anyhow::Result;
++use douyin_domain::text::strip;
+ pub const SERVICE: &str = "DouyinhehePro";
+ 
+ #[cfg(windows)]
+@@ -46,10 +47,16 @@
+     }
+ }
+ 
+-pub fn save_secret(name: &str, value: &str) -> Result<()> {
+-    if name.is_empty() || value.trim().is_empty() {
++fn validated_secret_value<'a>(name: &str, value: &'a str) -> Result<&'a str> {
++    let value = strip(value);
++    if name.is_empty() || value.is_empty() {
+         return Err(DataError::value("Cần tên và giá trị khóa.").into());
+     }
++    Ok(value)
++}
++
++pub fn save_secret(name: &str, value: &str) -> Result<()> {
++    let value = validated_secret_value(name, value)?;
+     #[cfg(windows)]
+     {
+         let primary = entry(SERVICE, name)?;
+@@ -67,10 +74,10 @@
+             Err(keyring::Error::NoEntry) => {}
+             Err(error) => return Err(error.into()),
+         }
+-        primary.set_password(value.trim())?;
++        primary.set_password(value)?;
+     }
+     #[cfg(not(windows))]
+-    keyring::Entry::new(SERVICE, name)?.set_password(value.trim())?;
++    keyring::Entry::new(SERVICE, name)?.set_password(value)?;
+     Ok(())
+ }
+ 
+@@ -91,3 +98,36 @@
+     }
+     Ok(())
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn save_validation_matches_original_before_backend_access() {
++        // This calls only pure validation. No OS credential entry is constructed.
++        let reference: serde_json::Value = serde_json::from_str(include_str!(
++            "../../research/credentials-strip/original.json"
++        ))
++        .unwrap();
++        assert_eq!(reference["real_credential_access"], false);
++        let cases = reference["cases"].as_array().unwrap();
++        assert_eq!(cases.len(), 37);
++        for case in cases {
++            let actual = match validated_secret_value(
++                case["name"].as_str().unwrap(),
++                case["value"].as_str().unwrap(),
++            ) {
++                Ok(value) => serde_json::json!({"status":"ok","value":value}),
++                Err(error) => {
++                    let error = error.downcast_ref::<DataError>().unwrap();
++                    serde_json::json!({"status":"error","kind":error.kind,"message":error.message})
++                }
++            };
++            assert_eq!(actual, case["outcome"], "input {:?}", case["value"]);
++            if actual["status"] == "error" {
++                assert_eq!(case["backend_calls"], 0);
++            }
++        }
++    }
++}

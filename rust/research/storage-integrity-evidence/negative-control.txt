@@ -1,0 +1,31 @@
+   Compiling douyin_storage v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/storage)
+warning: unused import: `file_sha256_uncached_with`
+ --> src/assets.rs:3:44
+  |
+3 |     files::{absolute_path, canonical_path, file_sha256_uncached_with, file_sha256_with},
+  |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `douyin_storage` (lib test) generated 1 warning (run `cargo fix --lib -p douyin_storage --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running unittests src/lib.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/72353410dba32268/out/douyin_storage-72353410dba32268)
+
+running 1 test
+test files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision ... FAILED
+
+failures:
+
+---- files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision stdout ----
+
+thread 'files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision' (67043) panicked at src/files.rs:305:14:
+fresh approval must reject changed content: ()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

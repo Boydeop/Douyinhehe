@@ -1,4 +1,4 @@
-//! Python bindings for `storage_identity_oracle.py`: generated from the signatures in `port.rs` by rust-anything.
+//! Python bindings for `rust/reference/storage_identity_oracle.py`: generated from the signatures in `port.rs` by rust-anything.
 //! Regenerate with `rust-anything refresh` after changing them.
 
 #![allow(clippy::too_many_arguments)]

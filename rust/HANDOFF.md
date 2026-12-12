@@ -1,80 +1,102 @@
-# Active migration checkpoint
+# Active Rust migration checkpoint
 
-Load the user-invoked [Rust Anything whole-app skill](https://github.com/erkamyaman/rust-anything/blob/78f84efb25549b76869c363a20f0f7173f972236/skills/rust-anything/whole-app.md) and read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md), [GLOSSARY.md](GLOSSARY.md) and the cited [research](research/) before continuing.
+Read the user-invoked [Rust Anything skill](https://github.com/erkamyaman/rust-anything/blob/78f84efb25549b76869c363a20f0f7173f972236/skills/rust-anything/SKILL.md), whole-app/Python rules, [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md) and [cutover inventory](research/cutover-entrypoints.md). Original sources, recordings and failure evidence remain reference data. No verdict relaxation is authorized.
 
-- Branch: `rewrite/rust-feature-parity`; reference/main `80ede5664f4b3b0d37368019853272dd572626df`.
-- State: user approved complete plan, egui UI, external F2/yt-dlp engines and autonomous execution. Native domain/storage/runtime/media/integration/desktop/batch implementations exist. No existing Python application code has been replaced; the rewrite remains incomplete and must not be merged yet.
-- Original baseline rerun: 262 tests passed. This is original-code evidence only.
-- Tool analysis incorrectly reduces the product to CLI; the desktop acceptance map corrects that limitation explicitly.
-- Registry baseline: 916 uncovered + 6 unattested families = 922 blockers; zero waivers/attestations/bindings. Do not mark any closed without evidence or the required specific user decision.
-- Next action: continue approved implementation and acceptance work, without asking for approval of already approved architecture/waves. Only actual unresolved behavior differences/registry decisions may require user input.
-- Metrics dataclass bridge was unsupported; a transparent oracle calls the unchanged original. Native Metrics and shared domain code exist, with fresh independent review. Marker-dictionary transport defect exposed a tool bug; separately patched upstream tool was independently reviewed and root reran 25 targeted tests. Use it only with documented limits; no verdict relaxation was approved.
+## Authorization and repository
 
-Cloud-local tools (not portable project dependencies): `/workspace/scratch/cargo/bin`, `CARGO_HOME=/workspace/scratch/cargo`, `RUSTUP_HOME=/workspace/scratch/rustup`, `/workspace/scratch/rust-anything-tool/node_modules/.bin/rust-anything`. Include these bin directories on PATH when executing here. The active agent has read the skill manually; do not try to write protected global Codex settings merely because doctor reports MCP registration absent.
+The user approved all migration waves, native egui workflows, external F2/yt-dlp providers (including their third-party Python engines), autonomous implementation and safe main integration after acceptance. Do not ask those decisions again. User intent remains completing all features and safely merging, not another partial checkpoint.
 
-Current evidence (finite checks, not whole-app parity), 2026-12-11:
+- Branch: `rewrite/rust-feature-parity`; latest pushed `3625424e60ba3ec4c92ebd9c289f188a495ee693`.
+- Main still `80ede5664f4b3b0d37368019853272dd572626df`, freshly verified remotely.
+- Draft [PR21](https://github.com/Boydeop/Douyinhehe/pull/21) remains open/mergeable. Do not merge incomplete work.
+- Original application source has not changed. Original baseline: 262 tests passed.
+- Implementation exists for domain/storage/runtime/media/integrations/batch/desktop/app/F2 worker/devtools. Final cutover is incomplete: production defaults/docs still Python; the Rust front door still contains generated original fallback until successful lift. Clearing environment variables in a ZIP smoke test does not remove that fallback.
 
-- Draft PR [#21](https://github.com/Boydeop/Douyinhehe/pull/21). Latest pushed checkpoint: `4f0a9bc`, after `f19df9b`, `7734325`, `7d0101a` and native checkpoint `412c81f`. `main` remains unchanged. Inspect working-tree edits: reviewed CTA/font cache, Windows DX12 graph, ASR vocabulary fixes, native developer helpers and validated packaging cache await the coordinated push; do not discard them.
-- Original baseline rerun: **262 passed in 45.42s**. Domain31 native tests +1014 fresh comparisons; exact domain1228/1228, Metrics331/331. Storage15 tests, identity224/224, projects53/53. Integrations17 tests +63/63 exact. Media261/261 exact, OCR10/10, platform-font144/144, real FFmpeg tests and combined CPU native-feature clippy. Desktop23 tests and54 actual-window captures at each scale1.0/1.5. CLI4/4 replay with zero normal fallback plus67 extra probes. These are separate finite scopes; do not add them into an invented full-app coverage percentage.
-- Independent review closed decimal extreme panic, CR/BOM/Unicode file behavior, CLI startup ordering, lost remote receipt evidence after accepted-write failure and hostile ASR dimensions. Fresh media review closed corrupt-default-font fallback and verified bounded256 layout LRU plus96 exact layouts/3200 concurrent calls. Worker now has192 original URL outcomes and a fresh independent696/696 exact check; bracket/NFKC diagnostics are closed.
-- Native CTA now retains original bounded memoization; reviewed bridge benchmark reports1.40x original/Rust speed ratio on the261-case workload. Storage microbenchmarks remain0.72x identity/0.41x projects; they are crossing-heavy adapter measurements, not application speed claims.
-- Developer helpers now use Rust (`rust/devtools`): all7 functional contracts, fmt and clippy pass; all3 full workloads execute with empty PATH/no Python, preserve existing files and retain actual500-clip project artifacts. Snapshot/heartbeat measurements use actual native editor/controller and explicitly identify egui/RSS methods. Windows native execution is next CI.
-- **ASR exact parity remains red** on paused and long Mandarin fixtures. Native VAD matches all4; short/silence SRT match. Controlled diagnostic injects unchanged-original feature tensor into native decoder to isolate frontend arithmetic from CT2 MKL/oneDNN-versus-RUY differences. No tolerated difference or alternate engine is accepted. `rust/media/ASR_STATUS.md` records baseline failures; keep them.
-- **Actual Windows portable build remains open.** Script builds actual Rust native-model application/worker/player, bundles engines/assets/notices, extracts ZIP, checks hashes/DLL closure and smoke-tests clean PATH. Early runs failed build configuration; new bounded PowerShell exception/transcript annotations expose concrete errors. Do not infer success from parser/static review. Original Windows workflow still ships Python and must change only after successful cutover acceptance.
-- CI: `48811924242` OCR on412c81f; `48813506811` ASR, `48813506531` Windows engineering, `48813506581` runtime/playback, `48813506799` native core on7d0101a. Check latest runs, jobs and check annotations; artifacts/log redirects to Azure are denied locally. Do not print signed redirect URLs. ASR cache action needs literal `save-if: 'true'` plus `CACHE_ON_FAILURE: 'true'`; `always()` is invalid in with. Windows runtime commands use PowerShell and explicit MSVC link.exe, avoiding Git Bash link.exe.
-- Actual registry check currently **913 uncovered +6 unattested families =919 blockers**, no wildcard/fallback blockers, zero waivers/attestations/bindings. Adapter gates do not automatically close original exports. The skill requires specific user decisions for any manual binding/attestation/waiver; do not invent these or claim lift. Full acceptance precedes any main merge.
+## Specific user decision currently pending
 
-Preserve workspace tools and native caches. Disk is near capacity: remove only owned regenerable build output when necessary, coordinate with active agents, and avoid duplicate full-model targets. Current tests use explicit null audio; audible hardware/Windows SAPI and CUDA acceptance remain distinct open scopes.
+An async question asks approval of the intentional integrity fix described in [proposal](research/storage-integrity-proposal.md), with [patch](research/storage-integrity-proposal.patch). The skill explicitly requires the user's yes for an intended behavior difference. Root already linked/quoted `/tmp/rust-anything-SKILL.md:264` in commentary.
 
-Dec12 source checkpoint: full CT2 vocabulary mapping fixes timestamp prompt IDs omitted by text tokenizers. Eight tests and native-asr clippy pass, including JSON BOM and Windows CRT text preprocessing. A confirmed duplicate-vocabulary string-ID aliasing issue remains OPEN; do not reject accepted custom models or claim full integer-API equivalence. Next model run records original/native/injected encoder input hashes and shapes. Native standalone CT2 4.9.1 libraries exist in both Linux and Windows wheels without Python-runtime imports; bridge/kernel/license research is preserved, no engine replacement yet.
+**Do not apply the proposal until an actual user answer arrives.** Tool `accepted:true`, elapsed time, or the broader main-merge authorization are not this answer. Other work continues.
 
-Windows build reached cargo after actual MSVC OpenCV build; the prior cargo error output was missing from PowerShell transcripts. The source now logs every native command through the tested checked wrapper, pins canonical include/license install paths explicitly, validates/restores OpenCV by identity/proof/all-file hashes, and saves only a published valid install. Cache reuse and DX12 runtime still require actual CI. Root reviewed workflow cache wiring and helper code; all workflows pass actionlint.
+Actual Windows diagnostics proved a shared original bug: Python accepted 239/256 changed same-length files; native accepted 238/256. All observed timestamps, even FILE_BASIC_INFO ChangeTime, can remain identical. Metadata-only cache freshness cannot fix those cases. The existing changed-asset-before-network test must remain unchanged; no sleeps/skips.
 
-## Current Dec12 continuation
+The isolated proposal at `/workspace/scratch/storage-integrity-proposal` hashes fresh during `AssetRef::verify_with`, preserving ordinary hash caching. It passed 17 storage +17 integration tests, fmt/clippy and a negative control. Current Postiz verifies twice, so a full attempt incurs two fresh full scans. Root requested an additional proposal-only fix: invalidate the stale path cache on verification mismatch, otherwise following “reimport manifest” captures the same stale digest again. Port_integrations is updating patch/tests/report with reject → recapture → successful verify. Active storage source is unchanged.
 
-- All push CI on4f0a9bc finished. IDs: ASR48912414913 (two SRT differences remain), OCR48912414963 (10/10 OCR passed then missing geometry-layout-cases.jsonl), core48912414926 (Linux success, Windows captured Linux asset paths), runtime/player48912414976 (Linux success, Windows1.5 success;1.25 asynchronous second screenshot arrived after close; Windows1.0 player passed then FreeType header build failed), productWindows48912414918 (actual OpenCV build/install succeeded; candidate license guard wrongly required Linux txt instead of actual Windows RTF). Duplicate PR native jobs were intentionally cancelled; do not count these as failures.
-- Completed pending fixes: existing immutable244-case media corpus now staged unchanged and unignored; Windows asset test compares all46 unchanged inputs against original Python3.12 twice on Windows while retaining Linux fixture; checked wrapper emits bounded UTF8 chunks; spike waits for captures through20s while retaining4s minimum/phases/frame/audio tests; shared native_font_headers.ps1 configures exact locked libz headers without registry/source/version changes; product requires exact Windows ippicv/ippiw EULA.rtf and third-party notice. Native-entry owns PS final integration. Root core workflow now executes all commands/crates, uses --no-fail-fast, preserves failure verdict and uploads core evidence.
-- Root extracted byte-identical pure redaction into rust/redaction; old runtime::logging::redact remains public re-export. Independent review confirmed no body/API/EventLog/lock/recording change. Fresh239/239 gate ALL checks passes (unrelated FFmpeg process dependency removed from this text unit), runtime1+7 tests/clippy pass. Seven fresh bridge gates passed:331,1228,224,53,63,261,239 exact. Captures /workspace/scratch/native-final-gates; reference Qt bench requires QT_QPA_PLATFORM=offscreen. Future source edits require fresh relevant gates, not copied verdicts.
-- New native engine rust/ct2-engine is uncommitted WIP being finalized by research_rust_contracts. Uses exact4.9.1 official standalone native engine (no Python imports), pinned1.5MB public SDK headers, separate /MD C ABI shim DLL, primitive caller buffers/numeric handles; existing Rust/OpenCV /MT remains. Direct integer prompts solve duplicate vocabulary IDs. Rust retains inference orchestration. Builder command: cargo run --locked --manifest-path rust/ct2-engine/tools/Cargo.toml -- --output ABS_DIR --cache CACHE_DIR. EnvCI DOUYINHEHE_CT2_BRIDGE=ABS_DIR/shim. Runtime default exe_dir/native/ctranslate2. Windows files shim+ctranslate2+iomp+cudnn stub+ct2-runtime.json+notices; Linux shim+exactCT2so+gomp+manifest+notices. Source .gitattributes now preserves vendor/native LF for SHA checks. Root ASR workflow builder/env/bridge tests/cache updated, native-entry integrating product bundle + root-level private native-asr-check.exe (asr_oracle --mode runtime) under clean PATH/default discovery; keep publicCLI unchanged.
-- C ABI2 independent review passes signature/POD104/24/24/16,80 distinguishable errors/eight threads,15 SDK vocabulary fixtures (BOM/duplicates/EOT/timestamps/newlines/JSON preference), relative override canonicalization. Review evidence rust/research/native-contract-probes/ct2-engine. Actual weighted model/Windows inference still UNPROVEN. Prior4f injected encoder input hashes match original exactly yet result differs, proving backend difference, not injection layout.
-- Separate rust/asr-math WIP owned research_rust_media; no media integration yet. Computes own feature tensors, pinned OpenBLAS ILP64+Linuxx86_V4 SVML (Windows/nonV4 scalar log as actual NumPy), Rust Hann/mel/FFT. Initial final tensors match all4 WAVs, but intermediate signed-zero filter probe correctly kept report red; owner fixing, adding128mel/nondefault configs/dispatch-tail cases and AAC48kstereo/MP344.1k derivative PCM finding. Preserve original four WAV cases. Wire ONLY after exact-engine original-tensor proof to isolate changes.
-- Next coordinated checkpoint should include completed fixture/core/redaction/spike/font/license fixes plus engine/client/media/CI/product only after owner freeze and relevant tests. Do not stage partial engine integration/locks. Root refreshed parent locks after new engine graph; engine owner owns media lock while integrating. Math remains isolated until verified. Main unchanged80ede56, PR21 draft, registry still913+6=919; zero waivers/attestations/hand bindings. No lift/main merge while blockers remain.
-- Disk tight (~2GB). Root removed only redundant old app/target/debug/build+incremental, preserving old328MB executable and heavy scratch/douyin-asr-target. Toolcodec binary preserved; its unused debug/build and incremental caches removed. Reuse shared targets, no duplicate fullmodel rebuilds. Active owners can be resumed with followup_task; send_message alone does not trigger completed agents.
+The separate Windows FileIdentity timestamp epoch defect (FILETIME1601 versus Python Unix1970) is not part of that intentional change. Same-file observation was dropped as the eleventh warning; next diagnostic run reduces samples from4 to2 per implementation, retaining all256 raw cases. Await actual identity/volume/inode observations before a fidelity fix.
 
-Engine ABI2 integration is now source-frozen and independently reviewed:8 ASR tests now exercise the actual SDK vocabulary reader, not the removed Rust loader. Engine/native-tool clippy/build and Linux default discovery pass. Actual weighted-model/Windows/GPU inference remains pending at that checkpoint. Product PS now prepares/stages four native DLLs+manifest+notices and private root native-asr-check.exe; extracted clean-PATH probe validates default path/ABI2/seed without weights or public CLI changes. New checkpoint excludes isolated asr-math WIP, so backend/injected-original-tensor proof is separable from numerical frontend changes.
+## Actual 3625424 CI
 
+Use push runs and explicit job conclusions. Duplicate PR native/core/migration/math jobs were deliberately canceled; do not count them as passing or failing product checks. Signed Azure artifact/log redirects are denied locally; use check annotations and never print signed URLs.
 
-## Latest Dec12 continuation (supersedes earlier open-status bullets)
+| Scope | Run / check | Observed result |
+| --- | --- | --- |
+| Linux weighted Mandarin ASR/VAD/SRT |48993563882 /150693411216|**Success, all8 cases**|
+| Native OCR/font/geometry corpus |48993563913 /150693411219|**Success**|
+| Linux +Windows100/125/150percent playback/devtools |48993563969|**All4 jobs success**|
+| Core Linux |48993563860 /150693411464|**Success**|
+| Core Windows |48993563860 /150693411187|Failed only `changed_asset_is_rejected_before_any_network_call`; paired diagnostics succeeded|
+| Math Linux |48993563964 /150693411067|**Success,70 exact cases**|
+| Math Windows |48993563964 /150693411286|Clippy failed before tests; annotation only exit1|
+| Actual Windows extracted portable ZIP |48993563887 /150693411358|Still building at last poll; query outcome before another Rust source push|
 
-- Pushed checkpoints `43b5137` (exact CT2 ABI2/client/native runtime staging), `214836e` (Windows FreeType ascender width, batch native headers, paired integrity diagnostics) and `3ab3d18` (full baseline fetch for diagnostic provenance). Main still `80ede56`; PR21 remains draft. Do not claim cutover.
-- Actual43 push ASR48930854940:7/8 exact cases pass. Only short Mandarin differs using own frontend. **Injected unchanged original feature tensor now gives exactly matching backend token IDs/score/no-speech and encoder SHA**, isolating the remaining arithmetic difference. No tolerance/threshold/input changes. Original-tensor diagnostic is never application runtime.
-- Actual43 push OCR48930854981 **success** including10OCR+144font+244geometry/layout. Linuxcore success. Windowscore failed confirmed batch FreeType missing zlib headers (214source now wires shared exact-header helper) and mutated same-length asset detection. No production integrity fix selected before paired Windows evidence.
-- Actual43 migration48930854951: Linux success; Windows playback actual100/125/150percent DPI passed. Scale100 developer helper failed FreeType ascender i32 on Windows;214 uses lossless Into<i64> conversion at the existing pixel arithmetic. Linux media clippy and unchanged244case recorded_behavior test passed after this edit.
-- Windows native product actual43 job was canceled by next source push; it is **not** a pass. Actual214 push48931832300/job150495900765 now building/extracting/testing ZIP. Avoid unnecessary source pushes while heavy native acceptance runs. Duplicate PR native/core/migration runs are deliberately canceled to avoid duplicate workloads; use actual push runs and explicit conclusions.
-- Current3ab core push48931978177: Linux150496280264, Windows150496280626. Paired no-delay256rewrite diagnostics execute unchanged Python AssetRef/file_sha256 and Rust separately, retain complete metadata/hash evidence, emit bounded annotations. Original first attempt failed solely because shallow checkout lacked baseline object;3ab fetch-depth0 corrects provenance without changing either implementation. Port_integrations owns cause investigation after actual Windows observations.
-- Isolated new rust/asr-math source frozen and independently checked on Linux: all6WAV profiles,380kernel cases and2AAC/MP3 PCM/full-tensor cases exact. Reviewer found singleton GEMV/DOT dispatch and malformed configuration errors; owner repaired these; fresh55cases originally53tensors+2original errors, tracked independent driver now explicitly pairs both errors too.12config cases exact. Stale child/report negative tests now fail closed. Freeze hashes/evidence retained under newcrate/evidence. No Windows/integratedSRT success implied.
-- Integration ownership: research_rust_contracts media frontend/locks/platformmath profile; native_entry native asset builder+Windows product staging/notices/private runtime probe; port_domain independent reproducible math67case harness; review_native_contracts independent math FFI/safety review. Root owns new math workflow and existing ASRworkflow preparation. Coordinate before touching shared files. Library algorithm changes require reviewer followup; no abandoned evidence deletion.
-- Runtime asset policy: pinned NumPy2.5.5 wheel is only a native OpenBLAS container; no Python runtime used by math/app. Windows DLL verified UCRT/kernel imports, all five expected ILP64 symbols. Actual Windows tensor behavior still needs CI.
-- Fresh registry check still blockers; no waiver, manual binding or attestation authorized. Fullapp lift remains unpassed. Keep original app sources unchanged reference until safe acceptance and exact required registry user decisions.
+Root added bounded cargo diagnostic wrappers plus explicit MSVC linker to the math workflow. Source inspection found the Linux-only-use `dispatch` argument; the new source renames it `_dispatch`, without suppression. Do not call the Windows failure resolved before the next actual run. The math Windows job now uses `/MT` (`-C target-feature=+crt-static`) like the product, rather than testing only default `/MD` wrappers.
 
+Previous43/214 runs and failures remain documented in ASR_STATUS/research evidence; do not overwrite them.
 
-Current source freeze ready for next checkpoint: mathlib f3004c9 and oracle70b4dc83,
-canonical70/70 (64tensors+6errors),4typed-capacity repairs, exactNaNs and independent
-FFI/cancel/8thread160call review pass. Integrated native frontend10tests/clippy/build
-and actual4WAV tensor path exact twice; proof under reference/asr-evidence/integrated-math.
-Unresolved giantn_fft final error message retained explicitly in ASR_STATUS.md.
-Parent app/desktop/media locks refreshed without version drift. Newmathworkflow runs
-Linux+Windows canonical70 against original NumPy2.5.5/FW1.2.1 with pinned native assets.
-ASRworkflow prepares mathmanifest/env and pins NumPy. Current3abcore Linux passed;
-Windows failed only PythonCP1252 diagnostic/F2oracle transport (no paired integrity
-measurements yet); transports fixed, core usesUTF8 and explicitprobeMSVClinker.
-All3abmigration jobs Linux+Windows100/125/150percent now SUCCESS includingdevtools.
-Actual214product compiled nativeapp/worker thenfailed originalworkeroracle CP1252;
-not a ZIP success. F2harness nowexplicitUTF8 and11localtests pass. Toolsbuilder Linux
-smoke+2tests/clippy andWindows assetstaging/tamper tests pass; actualWindows mathloading
-awaitsCI. No productionstoragefix beforepairedWindowsdata. Fresh media bridge gate
-capture /workspace/scratch/native-final-gates/media-math-integration.
-Root removed only inactive retired ct2rs-sys4.9.2 debugbuildcache1.8GB; current4.9.1
-targets/evidence retained, ~3GBfree. No mainmerge/lift/waiver/binding done.
+## Reviewed native ASR state and pending source checkpoint
 
-Fresh normal media261/261 gate passed ALL checks after integration (including fresh build/bench); tracked evidence media/evidence/asr-math-integration. Final Windows assertion helper strips only verbatim drive/UNC spellings for equivalent absolute-path comparison;8PowerShell fixtures pass, raw reports retained unchanged. All owners source-frozen for checkpoint.
+`rust/ct2-engine` uses exact official standalone CTranslate24.9.1 through reviewed C ABI2, direct integer prompts/results, no Python imports. Separate Windows `/MD` shim owns C++ objects; the Rust/OpenCV app remains `/MT`. Original-tensor injection proved exact backend token IDs/score/no-speech/encoder SHA; product always computes its own features.
+
+`rust/asr-math` computes native Hann/mel/FFT/complex/log/OpenBLAS operations. Linux70-case proof, four actual integrated WAV tensors, cancellation and160 concurrent BLAS calls pass. Native-only asset builder extracts verified OpenBLAS/notices from pinned NumPy2.5.5 wheels. Runtime manifest: `DOUYINHEHE_ASR_MATH_RUNTIME`, default `<exe>/native/asr-math/asr-math-runtime.json`. CT2 override: `DOUYINHEHE_CT2_BRIDGE`, default `<exe>/native/ctranslate2/<shim>`.
+
+New unpushed giant-FFT repair is frozen/reviewed: general NumPy arange signed-rounding boundary, not a hardcoded single case. Existing70 +new48 +independent58 cases match;6 math +10 ASR tests, clippy and actual CLI error match. Prior unresolved report remains historical evidence. Current library/oracle hashes and proof are in `asr-math/evidence/giant-fft/`; research_rust_contracts owns this completed checkpoint. Update the active ASR_STATUS issue after committing, retaining old history.
+
+New unpushed Windows weighted workflow from native_entry:
+
+- `.github/workflows/rust-asr-windows.yml`, `reference/asr_windows_acceptance.py` and guard test.
+- Same authored generator/comparator, four ASR +four VAD cases, original twice exact; legitimate matching errors count as parity, and at least one non-silence ASR must succeed. Four guard fixtures pass.
+- `/MT`, explicit MSVC, pinned original NumPy/FW/CT2/AV/ORT and native builders. Official eSpeak1.52 MSI SHA `7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9`, administrative extraction, no global SAPI voice installation.
+- Static checks pass; actual Windows weighted execution remains pending next push.
+
+## Registry and metadata work
+
+Actual standing remains **913 uncovered +6 unattested =919 blockers**, no wildcard/fallback blockers, zero waivers/attestations/manual bindings. No full `app lift` has passed. Only the user can decide exact item-level bindings, waivers and family attestations; present concrete cases/reasons first. Architecture approval is not a blanket registry waiver.
+
+Only3 units appear in app evidence because4 other passing units use reference-directory roots. This is an intentional canonical-root filter, **not a tool bug**. Proof/recommendations: `/tmp/evidence-registry-review.md`, `/tmp/evidence-registry-unit-inventory.json`. Direct record/diff/bench drivers use scratch CWD; `--from-tests` instead uses manifest root and must not be used casually during metadata conversion.
+
+Port_domain owns controlled metadata-only app-root conversion of domain-rs, storage-identity-rs, storage-project-rs and integrations-contract-rs. Full backups outside repo; every absolute original source must remain identical by prefixing `rust/reference/`. Normal refresh, same complete inputs/count0/messages twice, every prior decoded answer/poststate unchanged, then build/bench/gate. Restore/stop if any expected answer/input changes; do not force success. All7 visible adapters still do not automatically close original business exports.
+
+Review_native_contracts is preparing a conservative execution reach map for **user review only**, after coordinating with port_domain. Candidate mappings require actual original calls/raise events and matching recorded outputs/poststate. No bindings/decisions are written. Ledger: `/workspace/scratch/registry-ledger-current.json`.
+
+## Finite accepted gates and tooling
+
+Fresh bridge gates before later changes: Metrics331, domain1228, identity224, projects53, integrations63, media261, redaction239 exact. Native domain31, storage15 (proposal17), integrations17, runtime1+7, desktop23, F2 oracle/protocol11, devtools7. These are separate scopes, not a full-app coverage percentage.
+
+After362 integration, a fresh normal media gate passed **261/261 and ALL checks**, with fresh build/bench. Tracked `media/evidence/asr-math-integration/`; local capture `/workspace/scratch/native-final-gates/media-math-integration`. New source/metadata edits require appropriate fresh gates, without stale-build bypasses.
+
+Use reviewed tool `/workspace/scratch/rust-anything-codec-target/debug/rust-anything`. Upstream5.2 marker-dictionary transport patch is tracked at `tooling/rust-anything-codec.patch` and independently reviewed; no verdict settings changed. Do not use the unpatched npm binary for these recordings.
+
+Workspace environment:
+
+```sh
+export CARGO_HOME=/workspace/scratch/cargo
+export RUSTUP_HOME=/workspace/scratch/rustup
+export PATH=/workspace/Douyinhehe/.venv/bin:/workspace/scratch/cargo/bin:$PATH
+export QT_QPA_PLATFORM=offscreen
+```
+
+Original compatible ASR venv: `/workspace/scratch/asr-oracle-compat` (PyAV16.1; original `.venv` PyAV19 incompatibility evidence retained). Native OpenCV5.1+IPP2026.1: `/workspace/scratch/opencv-native/install`; source `media/ci/native-cloud-env.sh`. Network forbids local HuggingFace; weighted model execution uses Actions.
+
+Reuse shared targets `scratch/rust-target`, `desktop-full-target`, `douyin-asr-target`, `rust-anything-media-target`. Disk tight (~3GB); root removed only inactive retired ct2rs-sys4.9.2 debug cache. Preserve current4.9.1/native engines, evidence and active targets. Never delete active output or source to recover space.
+
+## Team and continuation
+
+Use `followup_task` to reactivate completed agents after a credit interruption; `send_message` alone does not trigger an idle turn. Do not assume credits remain blocked without a fresh failure.
+
+- Native_entry: Windows math staging/weighted workflow, currently frozen.
+- Research_rust_contracts: giant-FFT integration/evidence, currently frozen.
+- Port_integrations: isolated integrity proposal amendment; later actual Windows identity/cache evidence.
+- Port_domain: four metadata migrations/gates; cutover read-only audit completed.
+- Review_native_contracts: conservative registry reach candidates; math independent review completed.
+
+Next: obtain current362 ZIP conclusion, finish proposal review/user decision and metadata work, coordinate next checkpoint with giant fix +Windows weighted/matrix jobs, and keep closing actual failures. Final native defaults/docs/launchers, no-original fallback/lift, zero approved registry standing, final checks and safe main merge are still required. Never report completion merely because one model or ZIP job passed.

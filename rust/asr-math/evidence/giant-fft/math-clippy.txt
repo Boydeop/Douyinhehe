@@ -1,0 +1,2 @@
+    Checking douyin_asr_math v0.1.0 (/workspace/Douyinhehe/rust/asr-math)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s

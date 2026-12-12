@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "aef4ad90f6dc74af69496482df56ee8b4de8ca8cae595df3e9a8fd18ac17fa79",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "runtime-redact-rs",
+  "manifest_sha256": "aef4ad90f6dc74af69496482df56ee8b4de8ca8cae595df3e9a8fd18ac17fa79",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/runtime-redact-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "da600f74dbe326210371dc4935c7a383dc611bb1e97fba3da2c1e3eda093f927",
+  "modules": {
+    "redact": "/workspace/Douyinhehe/src/douyinhehe/logging_support.py"
+  },
+  "module_hashes": {
+    "redact": "8b506a94d1d4109eae838e5a3eaa237e12bbb2de4bef28f7ec447069135cca35"
+  },
+  "pin": null
+}

@@ -347,7 +347,9 @@ fn hash(path: &Path) -> Result<String> {
     use std::io::Read;
     let mut source = fs::File::open(path).map_err(failure)?;
     let mut hash = Sha256::new();
-    let mut buffer = [0; 1024 * 1024];
+    // Keep the original 1 MiB streaming chunk on the heap: Windows main
+    // threads have a 1 MiB stack, before any caller frames or SHA state.
+    let mut buffer = vec![0_u8; 1024 * 1024];
     loop {
         let count = source.read(&mut buffer).map_err(failure)?;
         if count == 0 {
@@ -616,6 +618,43 @@ impl Whisper {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn runtime_hash_matches_reference_on_windows_sized_stack() -> Result<()> {
+        const CHILD: &str = "DOUYINHEHE_CT2_RUNTIME_HASH_STACK_PROBE_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            let bytes = vec![0x5a_u8; 3 * 1024 * 1024 + 17];
+            let expected = format!("{:x}", Sha256::digest(&bytes));
+            let root = tempfile::tempdir().map_err(failure)?;
+            let path = root.path().join("multi-chunk.bin");
+            fs::write(&path, bytes).map_err(failure)?;
+            let actual = std::thread::Builder::new()
+                .name("windows-default-stack".into())
+                .stack_size(1024 * 1024)
+                .spawn(move || hash(&path))
+                .map_err(failure)?
+                .join()
+                .map_err(|_| failure("Hash thread panicked"))??;
+            assert_eq!(actual, expected);
+            return Ok(());
+        }
+        let output = std::process::Command::new(std::env::current_exe().map_err(failure)?)
+            .args([
+                "--exact",
+                "tests::runtime_hash_matches_reference_on_windows_sized_stack",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .map_err(failure)?;
+        assert!(
+            output.status.success(),
+            "Bounded-stack child failed: {:?}\n{}\n{}",
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(())
+    }
     fn runtime() -> Result<Arc<Bridge>> {
         Bridge::open(&default_library_path()?)
     }

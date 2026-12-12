@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "b918841aaff60dd3362f6ecfc82e1d0013987d39f69005d93e4f6f1fd2a43c4f",
+  "replay_uncompressed_sha256": "b7d7a3a0a559f17f8f95019b8adb0df5e35101b70773d2dcc471b7fb40f7007b",
+  "crate": "affiliate-metrics-rs",
+  "case_count": 331,
+  "validated_count": 331,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "e787ffaaadbd5c2573a6ddf710ad234de7f7caf154863fc4153df1c326595a3e",
+  "sources_changed": [],
+  "context": "Original Metrics dataclass/as_dict only.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/affiliate-metrics-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 0,
+  "failures": []
+}

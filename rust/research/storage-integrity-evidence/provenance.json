@@ -1,0 +1,32 @@
+{
+  "schema": "douyinhehe/storage-integrity-proposal@1",
+  "base": "3625424",
+  "active_application_behavior_changed": false,
+  "proposal_copy": "/workspace/scratch/storage-integrity-proposal",
+  "patch_sha256": "de70ee5a7ee882a81efd556dedef5b305790b71f3a424ca02c624d7ed9215de8",
+  "windows_evidence": {
+    "run": 48993563860,
+    "job": 150693411187,
+    "artifact": 16624663749,
+    "raw_cases_per_implementation": 256,
+    "unchanged_original_accepted_changes": 239,
+    "native_accepted_changes": 238,
+    "raw_artifact_download_available_locally": false,
+    "reason": "Signed artifact storage returned403; exact API annotations retained."
+  },
+  "local_validation": {
+    "os": "Linux",
+    "storage_tests_passed": 17,
+    "integration_tests_passed": 17,
+    "storage_all_target_clippy": true,
+    "integration_all_target_clippy": true,
+    "negative_control": "Original cached verification fails the deterministic collision regression; proposed verification passes.",
+    "missing_eviction_negative_control": "Fresh verification without cache eviction fails recapture: old digest returned; eviction permits recapture and verification without metadata change or restart.",
+    "unrelated_cache_entries": "Two unique sentinel entries retain exact key/value and relative order across mismatch eviction and recapture.",
+    "focused_pre_eviction_log": "focused-before-mismatch-eviction.txt retained as historical evidence; current complete storage-tests.txt includes both amended unit regressions."
+  },
+  "recorded_cases_changed": false,
+  "known_diffs_added": 0,
+  "waivers_added": 0,
+  "proposal_revision": "2-critical-mismatch-cache-eviction"
+}

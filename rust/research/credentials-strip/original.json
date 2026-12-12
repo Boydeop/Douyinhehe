@@ -1,0 +1,413 @@
+{
+  "schema": "douyinhehe/credentials-strip-original@1",
+  "original_source": "src/douyinhehe/credentials.py",
+  "original_source_sha256": "7edf213b11fe42eb1a1f69042609aa7ffa95d802aa6595f8cd7a17fbf56c228f",
+  "oracle_sha256": "27e667c84a532f1f647ebb13b07219e8113f6e9a70f53838d055010de93103e6",
+  "real_credential_access": false,
+  "cases": [
+    {
+      "name": "credential-validation-probe",
+      "value": "",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\t",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\n",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u000b",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\r",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u001c",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u001d",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u001e",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u001f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": " ",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u0085",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u00a0",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u1680",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2000",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2001",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2002",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2003",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2004",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2005",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2006",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2007",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2008",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2009",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u200a",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2028",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u2029",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u202f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u205f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u3000",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "",
+      "value": "",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "",
+      "value": "synthetic-probe-only",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "",
+      "value": "\u001c\u001f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "error",
+        "kind": "ValueError",
+        "message": "C\u1ea7n t\u00ean v\u00e0 gi\u00e1 tr\u1ecb kh\u00f3a."
+      },
+      "backend_calls": 0
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": "\u001c\u001d synthetic-probe-only \u001e\u001f",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "ok",
+        "value": "synthetic-probe-only"
+      },
+      "backend_calls": 1
+    },
+    {
+      "name": "credential-validation-probe",
+      "value": " \t\nsynthetic-probe-only\u3000",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "ok",
+        "value": "synthetic-probe-only"
+      },
+      "backend_calls": 1
+    },
+    {
+      "name": " whitespace-name ",
+      "value": "synthetic-probe-only",
+      "original_twice_stable": true,
+      "outcome": {
+        "status": "ok",
+        "value": "synthetic-probe-only"
+      },
+      "backend_calls": 1
+    }
+  ]
+}

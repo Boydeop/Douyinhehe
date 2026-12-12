@@ -89,6 +89,7 @@ impl FeatureConfig {
                 });
             }
         }
+        let bins = rfftfreq_bins(self.n_fft)?;
         let frequencies = self
             .feature_size
             .checked_add(2)
@@ -97,15 +98,33 @@ impl FeatureConfig {
         // The original constructs frequencies and weights as float64 before
         // casting its filters to float32. Bound the actual intermediate type.
         if frequencies > isize::MAX as usize / std::mem::size_of::<f64>()
-            || self
-                .feature_size
-                .checked_mul(self.n_fft / 2 + 1)
+            || frequencies
+                .checked_mul(bins)
                 .is_none_or(|count| count > isize::MAX as usize / std::mem::size_of::<f64>())
         {
             return Err(array_size_error());
         }
         Ok(())
     }
+}
+
+/// The frequency-axis length produced by the pinned NumPy integer arange.
+pub fn rfftfreq_bins(n_fft: usize) -> Result<usize> {
+    // NumPy2.5.5 rfftfreq calls arange(0, n_fft // 2 + 1, dtype=int).
+    // ctors.c::_calc_length first rounds that Python integer through double.
+    // On the supported x86_64 wheels, a rounded 2^63 passes the double-valued
+    // NPY_MAX_INTP check, then the signed conversion produces INT64_MIN. The
+    // following length<=0 branch returns an empty array. Model this conversion
+    // without invoking Rust's saturating float cast or allocating the range.
+    let rounded = (n_fft / 2 + 1) as f64;
+    if usize::BITS == 64 && rounded == isize::MAX as f64 {
+        return Ok(0);
+    }
+    let bins = rounded as usize;
+    if bins > isize::MAX as usize / std::mem::size_of::<isize>() {
+        return Err(array_size_error());
+    }
+    Ok(bins)
 }
 #[derive(Clone, Debug, Serialize)]
 pub struct Dispatch {
@@ -228,7 +247,7 @@ pub fn logarithm(
     offset: usize,
     stride: isize,
     count: usize,
-    dispatch: &Dispatch,
+    _dispatch: &Dispatch,
 ) -> Result<Vec<f32>> {
     validate_view(input.len(), offset, stride, count)?;
     let mut output = filled(count, 0.0)?;
@@ -236,7 +255,7 @@ pub fn logarithm(
         return Ok(output);
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    if dispatch.svml_log10 && stride >= 0 && (stride as i128 * 4).abs() <= i32::MAX as i128 / 16 {
+    if _dispatch.svml_log10 && stride >= 0 && (stride as i128 * 4).abs() <= i32::MAX as i128 / 16 {
         // SAFETY: private Dispatch comes from checked CPUID/OS state; validated views
         // bound all real lanes and output owns count floats. The C tail pads
         // temporary lanes instead of reading beyond the input allocation.
@@ -513,7 +532,7 @@ pub struct FeatureTensor {
 pub fn mel_filters(config: &FeatureConfig) -> Result<Vec<f32>> {
     config.validate()?;
     let n = config.feature_size;
-    let bins = config.n_fft / 2 + 1;
+    let bins = rfftfreq_bins(config.n_fft)?;
     let mut freqs = capacity(n + 2)?;
     for i in 0..n + 2 {
         let mel = if i == n + 1 {
@@ -620,7 +639,7 @@ pub fn extract(
             message: "zero-size array to reduction operation maximum which has no identity".into(),
         });
     }
-    let bins = config.n_fft / 2 + 1;
+    let bins = rfftfreq_bins(config.n_fft)?;
     let count = bins
         .checked_mul(frames)
         .filter(|n| *n <= isize::MAX as usize / 8)
@@ -676,6 +695,31 @@ mod tests {
     fn filter_origin_preserves_numpy_negative_zero() {
         let filters = mel_filters(&FeatureConfig::default()).unwrap();
         assert_eq!(filters[0].to_bits(), (-0.0f32).to_bits());
+    }
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn rounded_signed_arange_overflow_produces_empty_filters() {
+        let signed_limit = (isize::MAX as u128 + 1) as usize;
+        // Binary64's spacing below 2^63 is 1024. The midpoint rounds to the
+        // even 2^63 endpoint; map both adjacent integer n_fft values per bin.
+        let midpoint = signed_limit - 512;
+        for stop in [midpoint, midpoint + 1, signed_limit - 1, signed_limit] {
+            let n_fft = 2 * (stop - 1) + 1;
+            let config = FeatureConfig {
+                n_fft,
+                ..FeatureConfig::default()
+            };
+            assert_eq!(rfftfreq_bins(n_fft).unwrap(), 0);
+            assert!(mel_filters(&config).unwrap().is_empty());
+            assert_eq!(
+                hann(&config).unwrap_err().message,
+                maximum_size_error().message
+            );
+        }
+        assert_eq!(
+            rfftfreq_bins(2 * (midpoint - 2) + 1).unwrap_err().message,
+            array_size_error().message
+        );
     }
     #[test]
     fn strided_views_validate_allocation_before_access() {

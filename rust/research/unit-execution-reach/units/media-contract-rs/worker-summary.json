@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "c95102ae0ae6f6ac6b2becb63d5aaa095fa2ab90a4537f7a272f1624f4efe6ea",
+  "replay_uncompressed_sha256": "eb6d6fabdbc23bfe4c4e1a1b5ce3e4ea047878106612106349d7dbfc9c494768",
+  "crate": "media-contract-rs",
+  "case_count": 261,
+  "validated_count": 261,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "07fd617808ad03e4f0ac0baf06eeb8769adcca1a77f08d0715f97db9d0356faf",
+  "sources_changed": [],
+  "context": "Original geometry/layout/font/command/mask/URL value helpers; no real render/inference inferred.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/media-contract-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 2,
+  "failures": []
+}

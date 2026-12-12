@@ -1,0 +1,1228 @@
+{
+  "original_stable_twice": true,
+  "checks": 58,
+  "matched": 58,
+  "differences": [],
+  "results": [
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550587
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550588
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550589
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550590
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550591
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709550592
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709551614
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 0,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "filters",
+      "original": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "native": {
+        "ok": {
+          "rows": 80,
+          "columns": 0
+        }
+      },
+      "matched": true,
+      "native_status": 0
+    },
+    {
+      "config": {
+        "feature_size": 80,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "feature_size": 18446744073709551615,
+        "n_fft": 18446744073709551615
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "Maximum allowed size exceeded"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "hop_length": 0,
+        "sampling_rate": 0
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "integer division or modulo by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "integer division or modulo by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "hop_length": 0,
+        "sampling_rate": 0
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "integer division or modulo by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "integer division or modulo by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "sampling_rate": 0
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "division by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "division by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "sampling_rate": 0
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "division by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "division by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 0,
+        "feature_size": 18446744073709551615
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "float division by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "float division by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 0,
+        "feature_size": 18446744073709551615
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "float division by zero"
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ZeroDivisionError",
+          "message": "float division by zero"
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 1152921504606846976
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 1152921504606846976
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 1152921504606846976
+      },
+      "mode": "filters",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 1152921504606846976
+      },
+      "mode": "features",
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+        }
+      },
+      "matched": true,
+      "native_status": 1
+    }
+  ]
+}

@@ -266,3 +266,13 @@ new CI results. One concrete malformed configuration remains unresolved:
 ValueError `Maximum allowed size exceeded` at extraction; the native bound rejects
 it earlier with the array-too-big message. This is recorded, not waived or counted
 as exact. No whole-application or all-custom-model claim follows from these checks.
+
+## Subsequent verification
+
+Linux CI run 48993563882 passed all eight exact weighted ASR and VAD cases.
+The subsequent giant FFT repair reproduces the original empty filter shape and
+final extraction error without a giant allocation. Evidence includes 48 new
+paired boundary cases, 58 independently reviewed outcomes, the unchanged 70
+math cases and the actual native ASR CLI error. See
+`../asr-math/evidence/giant-fft/`. The Windows weighted workflow separately
+checks its platform's original and native outputs on the same authored corpus.

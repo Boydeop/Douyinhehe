@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "52b946d6a5d9af3df55621f8f660c51a3a8f29d3a22e4a34e0eb377e260f4794",
+  "replay_uncompressed_sha256": "14385c91515feb68b63d475357103ddf6538ac3eaefeda00f01bfac742278e6f",
+  "crate": "runtime-redact-rs",
+  "case_count": 239,
+  "validated_count": 239,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "da600f74dbe326210371dc4935c7a383dc611bb1e97fba3da2c1e3eda093f927",
+  "sources_changed": [],
+  "context": "Original text redaction only; no event/log-file operations inferred.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/runtime-redact-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 0,
+  "failures": []
+}

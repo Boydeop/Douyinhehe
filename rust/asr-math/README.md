@@ -70,6 +70,18 @@ NumPy maximum/reduction semantics preserve nonfinite public PCM: NaN and either
 infinity each produce 80 exact NaNs, verified by raw uint32 comparison.
 Finite normalized-S16 input arithmetic remains unchanged.
 
+The giant-FFT boundary also preserves the pinned x86_64 NumPy `rfftfreq`/`arange`
+length conversion. Bin counts first round through binary64; values rounding to
+the signed 64-bit limit produce an empty range in the original native wheel.
+The constructor therefore permits empty filters in that interval, while feature
+extraction returns the original Hann-window `ValueError: Maximum allowed size
+exceeded`. Native code models the conversion without creating an oversized
+array. Intermediate bounds include the float64 `(feature_size + 2) × bins` ramps.
+The existing 70 cases remain exact, 48 new paired cases pass, and independent
+review confirms 58 further boundary/error-order outcomes. See
+`evidence/giant-fft/`; prior failed evidence remains unchanged. Actual Windows
+conversion and CRT scalar arithmetic acceptance require the runner matrix.
+
 Captured reports are in `evidence/`; raw generated input/tensor files stay in the
 chosen scratch output directory. The pre-fix signed-zero report is preserved as
 failed evidence rather than replaced or waived. Python scripts under `ci/` are

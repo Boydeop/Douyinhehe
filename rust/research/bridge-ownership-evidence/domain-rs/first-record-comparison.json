@@ -1,0 +1,12 @@
+{
+  "crate": "domain-rs",
+  "phase": "first-record",
+  "cases": 1228,
+  "all_ordered_transport_fields_identical": true,
+  "all_decoded_inputs_answers_poststate_bit_identical": true,
+  "reviewed_codec_ast_identical": true,
+  "port_source_unchanged": true,
+  "all_original_source_hashes_unchanged": true,
+  "cases_bytes_identical": true,
+  "cases_sha256": "9e0d4f71c44c90d04253ba901dec0ef3e39dbe809cb0f072da80d86604c67d61"
+}

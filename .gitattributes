@@ -24,3 +24,11 @@ rust/asr-math/vendor/** text eol=lf -whitespace
 # Preserve complete raw validation transcripts, including their final newline.
 rust/devtools/evidence/native-tests.txt -text -whitespace
 rust/reference/asr-evidence/integrated-math/tests.txt -text -whitespace
+
+# Keep captured command transcripts and review patches byte-for-byte.
+rust/asr-math/evidence/giant-fft/*-tests.txt -text -whitespace
+rust/research/bridge-ownership-evidence/initial-qt-environment-error.txt -text -whitespace
+rust/research/credentials-strip/isolated-test.txt -text -whitespace
+rust/research/credentials-strip/proposed.patch -text -whitespace
+rust/research/storage-integrity-evidence/*.txt -text -whitespace
+rust/research/storage-integrity-proposal.patch -text -whitespace

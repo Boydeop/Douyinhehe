@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "b08943e126e72f89ca9ddfc8b96738a61da91040e526d9f63da948be3aa1b244",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "storage-project-rs",
+  "manifest_sha256": "8f5e89d8f94f2120fe76dc762a6f954e7f971e2ef166377446f5bcefc1958a6e",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/storage-project-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "c027098378e33835ad587437c1e927d9707dabee4e44ac5f5c7c3c660a5e8d33",
+  "modules": {
+    "normalize": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py"
+  },
+  "module_hashes": {
+    "normalize": "b88a32534217ee214ce51d84ad0b45f6735e3cdfb601bbc836b6368156180f51"
+  },
+  "pin": null
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://raw.githubusercontent.com/numpy/numpy/v2.5.5/numpy/_core/src/multiarray/ctors.c",
+  "sha256": "dc98bee5d646083c0ba15fbab0f30afffd86b3b56b66e83db65a014a52efe45a",
+  "sections": [
+    "_calc_length",
+    "_arange_safe_ceil_to_intp",
+    "PyArray_ArangeObj"
+  ],
+  "observed_platform": "Linux x86_64; Windows exactmatrix pending",
+  "reference_package": "NumPy2.5.5"
+}

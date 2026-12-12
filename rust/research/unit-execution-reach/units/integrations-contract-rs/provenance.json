@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "83d1c26fbdfeda8039d98063fa49a7408657097ee4af28f245533f32d85134f4",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "integrations-contract-rs",
+  "manifest_sha256": "718b54521c022d96ec51845caef67911a787c9e00357a88dc50eb988865fd437",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/integrations-contract-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "394b6db18b85adb5024ddfa45b676832d61dbe8bd544f3ddb6267d36652f7d57",
+  "modules": {
+    "contract": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py"
+  },
+  "module_hashes": {
+    "contract": "b37e9382d2a8404da4cdf707abbe84a3c32933086e46666da6680fdac97e7f9d"
+  },
+  "pin": null
+}

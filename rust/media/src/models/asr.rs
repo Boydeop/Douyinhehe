@@ -1514,6 +1514,16 @@ mod tests {
             FeatureConfig::load(dir.path())?.max_frames().min(1_000_000),
             1_000_000
         );
+        std::fs::write(
+            dir.path().join("preprocessor_config.json"),
+            r#"{"n_fft":18446744073709551615}"#,
+        )?;
+        let config = FeatureConfig::load(dir.path())?;
+        let failure = MathRuntime::load(&|| math_check(&ctx))?
+            .extract(&[0.0], &config, &ctx)
+            .expect_err("original empty-filter constructor fails when creating Hann window");
+        assert_eq!(failure.kind, "ValueError");
+        assert_eq!(failure.message, "Maximum allowed size exceeded");
         Ok(())
     }
 

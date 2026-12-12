@@ -59,14 +59,14 @@ fn marked(key: &str, inner: Value) -> Value {
     Value::Object(Map::from_iter([(key.to_string(), inner)]))
 }
 
-fn items(obj: &Bound<'_, PyAny>) -> Result<Vec<Value>, String> {
+fn items(obj: &Bound<'_, PyAny>, escape_dicts: bool) -> Result<Vec<Value>, String> {
     let size = match obj.cast::<PyList>() {
         Ok(list) => list.len(),
         Err(_) => obj.cast::<PyTuple>().map_or(0, |t| t.len()),
     };
     let mut out = Vec::with_capacity(size);
     for item in obj.try_iter().map_err(|e| e.to_string())? {
-        out.push(from_py(&item.map_err(|e| e.to_string())?)?);
+        out.push(encode_py(&item.map_err(|e| e.to_string())?, escape_dicts)?);
     }
     Ok(out)
 }
@@ -147,6 +147,12 @@ fn py_string_value(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
 
 /// A Python object as a JSON value.
 pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+    encode_py(obj, true)
+}
+
+// `Value` uses the transport representation. Custom serde types instead need ordinary maps:
+// their fields may legitimately have reserved names such as `$num`.
+fn encode_py(obj: &Bound<'_, PyAny>, escape_dicts: bool) -> Result<Value, String> {
     if obj.is_none() {
         return Ok(Value::Null);
     }
@@ -187,13 +193,13 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
             return Ok(json!({"$cycle": true}));
         };
-        return Ok(Value::Array(items(obj)?));
+        return Ok(Value::Array(items(obj, escape_dicts)?));
     }
     if obj.is_instance_of::<PyTuple>() {
         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
             return Ok(json!({"$cycle": true}));
         };
-        return Ok(marked("$tuple", Value::Array(items(obj)?)));
+        return Ok(marked("$tuple", Value::Array(items(obj, escape_dicts)?)));
     }
     if obj.is_instance_of::<PyDict>() {
         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
@@ -202,30 +208,39 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
         let dict = obj.cast::<PyDict>().map_err(|e| e.to_string())?;
         let mut entries: Vec<(Result<String, Value>, Value)> = Vec::with_capacity(dict.len());
         for (k, v) in dict.iter() {
-            let value = from_py(&v)?;
+            let value = encode_py(&v, escape_dicts)?;
             let key = match k.extract::<String>() {
                 Ok(key) => Ok(key),
-                Err(_) => Err(from_py(&k)?),
+                Err(_) => Err(encode_py(&k, escape_dicts)?),
             };
             entries.push((key, value));
         }
-        return Ok(if entries.iter().all(|(k, _)| k.is_ok()) {
-            Value::Object(
-                entries
+        let marker_shaped = (entries.len() == 1
+            && entries[0].0.as_ref().is_ok_and(|key| key.starts_with('$')))
+            || (entries.len() == 2
+                && entries
+                    .iter()
+                    .any(|(key, _)| key.as_deref() == Ok("$object"))
+                && entries.iter().any(|(key, _)| key.as_deref() == Ok("attrs")));
+        return Ok(
+            if entries.iter().all(|(k, _)| k.is_ok()) && !(escape_dicts && marker_shaped) {
+                Value::Object(
+                    entries
+                        .into_iter()
+                        .filter_map(|(k, v)| Some((k.ok()?, v)))
+                        .collect::<Map<_, _>>(),
+                )
+            } else {
+                let pairs: Vec<Value> = entries
                     .into_iter()
-                    .filter_map(|(k, v)| Some((k.ok()?, v)))
-                    .collect::<Map<_, _>>(),
-            )
-        } else {
-            let pairs: Vec<Value> = entries
-                .into_iter()
-                .map(|(k, v)| Value::Array(vec![k.map_or_else(|k| k, Value::String), v]))
-                .collect();
-            marked("$dict", Value::Array(pairs))
-        });
+                    .map(|(k, v)| Value::Array(vec![k.map_or_else(|k| k, Value::String), v]))
+                    .collect();
+                marked("$dict", Value::Array(pairs))
+            },
+        );
     }
     if obj.is_instance_of::<PySet>() || obj.is_instance_of::<PyFrozenSet>() {
-        return Ok(marked("$set", Value::Array(items(obj)?)));
+        return Ok(marked("$set", Value::Array(items(obj, escape_dicts)?)));
     }
     if let Some(bytes) = extract_bytes(obj) {
         return Ok(json!({"$bytes": bytes?}));
@@ -247,7 +262,7 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
             return Ok(json!({"$cycle": true}));
         };
-        let attrs = from_py(&fields)?;
+        let attrs = encode_py(&fields, escape_dicts)?;
         let name = obj.get_type().name().map_err(|e| e.to_string())?;
         return Ok(Value::Object(Map::from_iter([
             ("$object".to_string(), Value::String(name.to_string())),
@@ -323,8 +338,11 @@ fn path_to_py(py: Python<'_>, path: &std::path::Path) -> PyResult<Py<PyAny>> {
 }
 
 /// A structured argument, converted to the port's parameter type.
+/// Retains ordinary dictionaries for serde's named fields. A `Value` nested inside a custom
+/// serde type retains the legacy marker ambiguity; use `FromPy`'s direct `Value` conversion
+/// (also in `Vec`, `Option` and `HashMap`) when marker-shaped dictionaries must be escaped.
 pub fn arg<T: serde::de::DeserializeOwned>(obj: &Bound<'_, PyAny>) -> Result<T, String> {
-    let value = from_py(obj)?;
+    let value = encode_py(obj, false)?;
     let lone = holds_utf16(&value);
     serde_json::from_value(value).map_err(|e| {
         if lone

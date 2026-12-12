@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "fba830b403ef7f06226f00e39a74a16e268691cf51834630f0aff1457753f7ce",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "affiliate-metrics-rs",
+  "manifest_sha256": "fba830b403ef7f06226f00e39a74a16e268691cf51834630f0aff1457753f7ce",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/affiliate-metrics-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "e787ffaaadbd5c2573a6ddf710ad234de7f7caf154863fc4153df1c326595a3e",
+  "modules": {
+    "metrics": "/workspace/Douyinhehe/rust/reference/metrics_oracle.py"
+  },
+  "module_hashes": {
+    "metrics": "7fa3fcf3d6cd51a228967e977b9383a99037cbedb4ec021b3e61601a0a301b56"
+  },
+  "pin": null
+}

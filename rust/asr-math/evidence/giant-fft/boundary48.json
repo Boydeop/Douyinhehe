@@ -1,0 +1,1787 @@
+{
+  "schema": "douyinhehe/asr-giant-fft-boundary@1",
+  "cases": [
+    {
+      "config": {
+        "n_fft": 18446744073709550586,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550586,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550586,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550586,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550587,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550587,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550587,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550587,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550588,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550588,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550588,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550588,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550589,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550590,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550591,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550591,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550591,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550591,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550592,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550592,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550592,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550592,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550593,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550593,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550593,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709550593,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551612,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551612,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551612,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551612,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551613,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551613,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551613,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551613,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551614,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551614,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551614,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551614,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "feature_size": 0
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            0,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "feature_size": 1
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            1,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "feature_size": 80
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "shape": [
+            80,
+            0
+          ],
+          "bytes": ""
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "config": {
+        "n_fft": 18446744073709551615,
+        "feature_size": 18446744073709551615
+      },
+      "original_stable": true,
+      "original": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "native": {
+        "filters": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        },
+        "features": {
+          "error": {
+            "kind": "ValueError",
+            "message": "Maximum allowed size exceeded"
+          }
+        }
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "numpy_version": "2.5.5",
+  "trusted_blas_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472",
+  "source_sha256": "e403966dbc592a53695eea2aea24fa60bab50ef6755e0076b311f907be7a397c",
+  "binary_sha256": "66fbbb64039e6da15bf470ae0fccd1e99357cf4f3d8cd8106f3b34cf3a9243c1",
+  "driver_sha256": "f6cc020335cf33bf1f0c2aea6c32f79ad48a336e85baf35eab0c5db4bf103e6d"
+}

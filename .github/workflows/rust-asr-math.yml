@@ -36,6 +36,14 @@ jobs:
         if: runner.os == 'Windows'
         with:
           arch: x64
+      - name: Pin the Windows native linker
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$linker" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'RUSTFLAGS=-C target-feature=+crt-static' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - uses: Swatinem/rust-cache@v2
         env:
           CACHE_ON_FAILURE: 'true'
@@ -48,19 +56,26 @@ jobs:
       - name: Install separate unchanged original feature extractor
         run: python -m pip install 'numpy==2.5.5' 'faster-whisper==1.2.1' 'ctranslate2==4.9.1' 'av==16.1.0' 'onnxruntime==1.32.0' 'tokenizers==0.22.2' 'huggingface-hub==0.36.0'
       - name: Check native mathematics formatting
-        run: cargo fmt --manifest-path rust/asr-math/Cargo.toml --check
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/asr-math/Cargo.toml --check
       - name: Check native mathematics clippy
-        run: cargo clippy --locked --release --manifest-path rust/asr-math/Cargo.toml --all-targets -- -D warnings
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo clippy --locked --release --manifest-path rust/asr-math/Cargo.toml --all-targets -- -D warnings
       - name: Test native mathematics
-        run: cargo test --locked --release --manifest-path rust/asr-math/Cargo.toml
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo test --locked --release --manifest-path rust/asr-math/Cargo.toml
       - name: Build native mathematics oracle
-        run: cargo build --locked --release --manifest-path rust/asr-math/Cargo.toml --bin math_oracle
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo build --locked --release --manifest-path rust/asr-math/Cargo.toml --bin math_oracle
       - name: Check native asset builder formatting
-        run: cargo fmt --manifest-path rust/asr-math/tools/Cargo.toml --check
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/asr-math/tools/Cargo.toml --check
       - name: Check native asset builder clippy
-        run: cargo clippy --locked --manifest-path rust/asr-math/tools/Cargo.toml --all-targets -- -D warnings
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path rust/asr-math/tools/Cargo.toml --all-targets -- -D warnings
       - name: Build verified native asset runtime without Python
-        run: cargo run --locked --manifest-path rust/asr-math/tools/Cargo.toml -- --output "${{ github.workspace }}/.native/asr-math" --cache "${{ runner.temp }}/math-wheels"
+        shell: bash
+        run: bash rust/tooling/ci-command.sh cargo run --locked --manifest-path rust/asr-math/tools/Cargo.toml -- --output "${{ github.workspace }}/.native/asr-math" --cache "${{ runner.temp }}/math-wheels"
       - name: Compare independent inputs and original twice by exact float bits and errors
         shell: python
         run: |
@@ -72,6 +87,9 @@ jobs:
           subprocess.run([sys.executable, 'rust/asr-math/ci/independent_cases.py',
               '--binary', str(binary), '--blas', str(manifest.parent / profile['native_file']),
               '--blas-sha', profile['native_sha256'], '--output', 'math-evidence'], check=True)
+          subprocess.run([sys.executable, 'rust/reference/asr_giant_fft_boundary.py',
+              '--binary', str(binary), '--blas', str(manifest.parent / profile['native_file']),
+              '--blas-sha', profile['native_sha256'], '--output', 'math-boundary-evidence'], check=True)
       - name: Preserve exact mathematics evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,5 +97,6 @@ jobs:
           name: native-math-${{ matrix.os }}
           path: |
             math-evidence/
+            math-boundary-evidence/
             .native/asr-math/asr-math-runtime.json
           if-no-files-found: warn

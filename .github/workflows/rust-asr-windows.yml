@@ -1,0 +1,158 @@
+name: Exact Windows native weighted ASR
+on:
+  push:
+    branches: [rewrite/rust-feature-parity]
+    paths:
+      - 'rust/media/**'
+      - 'rust/ct2-engine/**'
+      - 'rust/asr-math/**'
+      - 'rust/domain/**'
+      - 'rust/storage/**'
+      - 'rust/runtime/**'
+      - 'rust/reference/asr*'
+      - 'rust/packaging/native_font_headers.ps1'
+      - 'rust/desktop-spike/ci/checked.ps1'
+      - '.github/workflows/rust-asr-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-weighted-asr-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  official-tiny-exact:
+    runs-on: windows-2022
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/windows-asr-target
+      CARGO_BUILD_JOBS: '2'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_OPT_LEVEL: '1'
+      RUSTFLAGS: '-C target-feature=+crt-static'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Pin actual MSVC compiler and linker
+        id: compiler
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force asr-windows-evidence | Out-Null
+          $bin = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64'
+          foreach ($name in @('cl.exe','link.exe')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $bin $name) -PathType Leaf)) { throw "Missing MSVC $name" }
+          }
+          "CC=$(Join-Path $bin 'cl.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CXX=$(Join-Path $bin 'cl.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$(Join-Path $bin 'link.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $sha = (Get-FileHash -Algorithm SHA256 (Join-Path $bin 'cl.exe')).Hash.ToLowerInvariant()
+          "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          @{compiler=(Join-Path $bin 'cl.exe');sha256=$sha;toolset=$env:VCToolsVersion;sdk=$env:WindowsSDKVersion;rustflags=$env:RUSTFLAGS;ct2_shim_crt='separate upstream-compatible /MD'} | ConvertTo-Json | Set-Content -Encoding utf8 asr-windows-evidence/compiler.json
+      - uses: Swatinem/rust-cache@v2
+        env:
+          CACHE_ON_FAILURE: 'true'
+        with:
+          workspaces: |
+            rust/media -> ../../windows-asr-target
+            rust/ct2-engine -> ../../windows-asr-target
+            rust/ct2-engine/tools -> ../../../windows-asr-target
+            rust/asr-math -> ../../windows-asr-target
+            rust/asr-math/tools -> ../../../windows-asr-target
+          key: weighted-windows-ct2491-math255-static-${{ steps.compiler.outputs.sha }}
+          save-if: 'true'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/windows-asr-wheels
+            ${{ runner.temp }}/windows-asr-hf-cache
+          key: weighted-windows-pinned-native-wheels-ct2491-numpy255-v1
+      - name: Install build and authored fixture tools
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . rust/desktop-spike/ci/checked.ps1
+          Invoke-DouyinChecked -Title 'install-cmake' -Command { choco install cmake --version=3.31.6 --no-progress -y --allow-downgrade } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'install-ninja' -Command { choco install ninja --version=1.12.1 --no-progress -y --allow-downgrade } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'install-ffmpeg' -Command { choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade } -Evidence asr-windows-evidence
+          'C:\Program Files\CMake\bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $msi = Join-Path $env:RUNNER_TEMP 'espeak-ng-1.52.0.msi'
+          $url = 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi'
+          Invoke-WebRequest -Uri $url -OutFile $msi
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $msi).Hash.ToLowerInvariant()
+          if ($sha -cne '7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9') { throw 'Official eSpeak NG MSI digest changed.' }
+          $destination = Join-Path $env:RUNNER_TEMP 'espeak-ng-1.52.0-admin'
+          $log = Join-Path $env:GITHUB_WORKSPACE 'asr-windows-evidence/espeak-msi.log'
+          # Administrative extraction installs no SAPI voices or global registry.
+          $process = Start-Process -FilePath msiexec.exe -ArgumentList @('/a',"`"$msi`"",'/qn',"TARGETDIR=`"$destination`"",'/L*v',"`"$log`"") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Official eSpeak MSI extraction failed: $($process.ExitCode); see espeak-msi.log" }
+          $executables = @(Get-ChildItem -LiteralPath $destination -Recurse -File -Filter espeak-ng.exe)
+          if ($executables.Count -ne 1) { throw 'Expected one extracted official espeak-ng.exe.' }
+          $espeak = $executables[0]
+          $espeak.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $version = @(Invoke-DouyinChecked -Title 'espeak-version' -Command { & $espeak.FullName --version } -Evidence asr-windows-evidence)
+          $voices = @(Invoke-DouyinChecked -Title 'espeak-cmn-voice' -Command { & $espeak.FullName '--voices=cmn' } -Evidence asr-windows-evidence)
+          if (($voices -join "`n") -notmatch '\bcmn\b') { throw 'Official eSpeak package has no cmn voice.' }
+          @{release='1.52.0';url=$url;msi_sha256=$sha;binary=$espeak.FullName;binary_sha256=(Get-FileHash -Algorithm SHA256 $espeak.FullName).Hash.ToLowerInvariant();actual_version=$version;cmn_voices=$voices} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 asr-windows-evidence/espeak-provenance.json
+      - name: Install isolated pinned original reference
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . rust/desktop-spike/ci/checked.ps1
+          Invoke-DouyinChecked -Title 'reference-venv' -Command { python -m venv asr-windows-reference } -Evidence asr-windows-evidence
+          $python = Join-Path $env:GITHUB_WORKSPACE 'asr-windows-reference/Scripts/python.exe'
+          Invoke-DouyinChecked -Title 'reference-pinned-packages' -Command { & $python -m pip install --disable-pip-version-check -e '.[asr]' 'numpy==2.5.5' 'faster-whisper==1.2.1' 'ctranslate2==4.9.1' 'av==16.1.0' 'onnxruntime==1.32.0' 'tokenizers==0.22.2' 'huggingface-hub==0.36.0' } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'reference-package-freeze' -Command { & $python -m pip freeze } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'fixture-ffmpeg-version' -Command { ffmpeg -version } -Evidence asr-windows-evidence
+      - name: Build pinned native engines and exact ASR oracle
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . rust/desktop-spike/ci/checked.ps1
+          . rust/packaging/native_font_headers.ps1
+          $target = 'x86_64-pc-windows-msvc'
+          $ct2 = Join-Path $env:GITHUB_WORKSPACE '.native/ctranslate2'
+          $math = Join-Path $env:GITHUB_WORKSPACE '.native/asr-math'
+          $cache = Join-Path $env:RUNNER_TEMP 'windows-asr-wheels'
+          Invoke-DouyinChecked -Title 'prepare-native-ct2' -Command { cargo run --locked --target $target --manifest-path rust/ct2-engine/tools/Cargo.toml -- --output $ct2 --cache (Join-Path $cache 'ct2') } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'prepare-native-math' -Command { cargo run --locked --target $target --manifest-path rust/asr-math/tools/Cargo.toml -- --output $math --cache (Join-Path $cache 'math') } -Evidence asr-windows-evidence
+          $env:DOUYINHEHE_CT2_BRIDGE = Join-Path $ct2 'douyin_ct2_bridge.dll'
+          $env:DOUYINHEHE_ASR_MATH_RUNTIME = Join-Path $math 'asr-math-runtime.json'
+          "DOUYINHEHE_CT2_BRIDGE=$env:DOUYINHEHE_CT2_BRIDGE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "DOUYINHEHE_ASR_MATH_RUNTIME=$env:DOUYINHEHE_ASR_MATH_RUNTIME" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Copy-Item (Join-Path $ct2 'ct2-runtime.json') asr-windows-evidence/native-engine.json
+          Copy-Item (Join-Path $math 'asr-math-runtime.json') asr-windows-evidence/native-feature-math.json
+          Set-DouyinNativeFontHeaders -ManifestPath (Join-Path $env:GITHUB_WORKSPACE 'rust/media/Cargo.toml') -Evidence asr-windows-evidence -Target $target -Features @('native-asr') | Out-Null
+          Invoke-DouyinChecked -Title 'native-bridge-ownership-tests' -Command { cargo test --locked --target $target --manifest-path rust/ct2-engine/Cargo.toml } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'native-asr-build' -Command { cargo build --locked --target $target --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'native-asr-contract-tests' -Command { cargo test --locked --target $target --manifest-path rust/media/Cargo.toml --features native-asr --lib models::asr::tests -- --test-threads=1 } -Evidence asr-windows-evidence
+      - name: Original twice versus actual native Windows weighted ASR and Silero
+        env:
+          PYTHONPATH: src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . rust/desktop-spike/ci/checked.ps1
+          $python = Join-Path $env:GITHUB_WORKSPACE 'asr-windows-reference/Scripts/python.exe'
+          $binary = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/debug/asr_oracle.exe'
+          Invoke-DouyinChecked -Title 'windows-acceptance-guard-fixtures' -Command { & $python rust/reference/asr_windows_acceptance_test.py } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'windows-eight-case-weighted-acceptance' -Command { & $python rust/reference/asr_windows_acceptance.py --binary $binary --evidence asr-windows-evidence --model-cache (Join-Path $env:RUNNER_TEMP 'windows-asr-hf-cache') } -Evidence asr-windows-evidence
+      - name: Preserve raw Windows model, engine, audio and comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-windows-native-weighted-asr
+          path: |
+            asr-windows-evidence/
+            .native/ctranslate2/*.txt
+          if-no-files-found: warn
+          retention-days: 30

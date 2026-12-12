@@ -13,7 +13,9 @@ use std::{
 fn sha(path: &Path) -> Result<String> {
     let mut file = fs::File::open(path)?;
     let mut hash = Sha256::new();
-    let mut data = [0; 1024 * 1024];
+    // Keep the original 1 MiB streaming chunk on the heap: Windows main
+    // threads have a 1 MiB stack, before any caller frames or SHA state.
+    let mut data = vec![0_u8; 1024 * 1024];
     loop {
         let count = file.read(&mut data)?;
         if count == 0 {
@@ -411,6 +413,46 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn sha_matches_reference_on_windows_sized_stack() -> Result<()> {
+        const CHILD: &str = "DOUYINHEHE_CT2_SHA_STACK_PROBE_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            // Allocate fixture/reference input directly on the heap, then exercise
+            // the real file hashing path on the Windows default 1 MiB stack.
+            let bytes = vec![0x5a_u8; 3 * 1024 * 1024 + 17];
+            let expected = format!("{:x}", Sha256::digest(&bytes));
+            let root = std::env::temp_dir().join(format!("ct2-sha-stack-{}", std::process::id()));
+            fs::create_dir_all(&root)?;
+            let path = root.join("multi-chunk.bin");
+            fs::write(&path, bytes)?;
+            let hashed = std::thread::Builder::new()
+                .name("windows-default-stack".into())
+                .stack_size(1024 * 1024)
+                .spawn(move || sha(&path))?
+                .join()
+                .map_err(|_| anyhow::anyhow!("Hash thread panicked"))??;
+            fs::remove_dir_all(root)?;
+            ensure!(hashed == expected, "Bounded-stack streaming hash differs");
+            return Ok(());
+        }
+        // A stack overflow aborts a process, so isolate the regression probe.
+        let output = Command::new(std::env::current_exe()?)
+            .args([
+                "--exact",
+                "tests::sha_matches_reference_on_windows_sized_stack",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .output()?;
+        ensure!(
+            output.status.success(),
+            "Bounded-stack child failed: {:?}\n{}\n{}",
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(())
+    }
     #[test]
     fn actual_pinned_windows_wheel_exports_integer_api() -> Result<()> {
         let path=std::env::var_os("DOUYINHEHE_CT2_WINDOWS_DLL").context("Set DOUYINHEHE_CT2_WINDOWS_DLL to the pinned research DLL for this PE acceptance probe")?;

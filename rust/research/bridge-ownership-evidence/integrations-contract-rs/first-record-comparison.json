@@ -1,0 +1,12 @@
+{
+  "crate": "integrations-contract-rs",
+  "phase": "first-record",
+  "cases": 63,
+  "all_ordered_transport_fields_identical": true,
+  "all_decoded_inputs_answers_poststate_bit_identical": true,
+  "reviewed_codec_ast_identical": true,
+  "port_source_unchanged": true,
+  "all_original_source_hashes_unchanged": true,
+  "cases_bytes_identical": true,
+  "cases_sha256": "394b6db18b85adb5024ddfa45b676832d61dbe8bd544f3ddb6267d36652f7d57"
+}

@@ -10,7 +10,7 @@ for argument in sys.argv[1:]:
     summary = {key:value.get(key) for key in ('implementation','os','python','same_length_rewrites','accepted_changes')}
     level = 'warning' if value['accepted_changes'] else 'notice'
     print(f'::{level} title=File integrity {name} summary::{json.dumps(summary,ensure_ascii=True)}')
-    selected = [row for row in value['cases'] if not row['rejected']][:4]
+    selected = [row for row in value['cases'] if not row['rejected']][:2]
     if not selected:
         selected = value['cases'][:1]
     for row in selected:

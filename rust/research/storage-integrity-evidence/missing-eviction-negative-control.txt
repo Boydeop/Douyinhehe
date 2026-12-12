@@ -1,0 +1,41 @@
+   Compiling douyin_storage v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/storage)
+warning: unused import: `invalidate_file_sha256_cache`
+ --> src/assets.rs:5:9
+  |
+5 |         invalidate_file_sha256_cache,
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `invalidate_file_sha256_cache` is never used
+   --> src/files.rs:148:15
+    |
+148 | pub(crate) fn invalidate_file_sha256_cache(path: &Path) -> Result<()> {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `douyin_storage` (lib test) generated 2 warnings (run `cargo fix --lib -p douyin_storage --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
+     Running unittests src/lib.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/72353410dba32268/out/douyin_storage-72353410dba32268)
+
+running 1 test
+test files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision ... FAILED
+
+failures:
+
+---- files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision stdout ----
+
+thread 'files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision' (68453) panicked at src/files.rs:362:9:
+assertion `left == right` failed: recapture must not revive the stale digest
+  left: "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5"
+ right: "9d463bde2a7e62f4cec6f00fd5e1b2511e92b5999abe43bdfba68f355f560099"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

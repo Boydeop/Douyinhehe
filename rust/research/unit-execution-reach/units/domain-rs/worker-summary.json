@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "3354cdbcd0ac835ca81652c624a2d7fd7d9ea51d127b20a8018415a2309182d8",
+  "replay_uncompressed_sha256": "5401a82c5e53aa5cccbaa3a55a4049f0591a65b0f00e8adf0bae550dd7691a10",
+  "crate": "domain-rs",
+  "case_count": 1228,
+  "validated_count": 1228,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "9e0d4f71c44c90d04253ba901dec0ef3e39dbe809cb0f072da80d86604c67d61",
+  "sources_changed": [],
+  "context": "Original value methods, temporary CSV/SRT file helpers, no remote/model inference.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/domain-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 0,
+  "failures": []
+}
