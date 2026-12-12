@@ -1,0 +1,29 @@
+[package]
+name = "douyinhehepro"
+version = "3.8.1-rc.1"
+edition = "2024"
+publish = false
+description = "Native DouyinhehePro desktop application and migration front door"
+
+[[bin]]
+name = "douyinhehepro"
+path = "src/main.rs"
+
+[features]
+default = []
+# Release packaging must enable this feature. The base build is development only.
+native-models = ["douyin_desktop/native-models", "douyin_media/native-ocr", "douyin_media/native-asr"]
+
+[dependencies]
+clap = "4"
+anyhow = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+unicode-general-category = "0.6"
+douyin_desktop = { path = "../desktop" }
+douyin_media = { path = "../media" }
+douyin_storage = { path = "../storage" }
+douyin_runtime = { path = "../runtime" }
+domain-rs = { path = "../domain-rs", default-features = false }
+
+[workspace]

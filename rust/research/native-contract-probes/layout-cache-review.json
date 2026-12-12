@@ -1,0 +1,1 @@
+{"bounded_256_lru":true,"promoted_hit_survives":true,"coldest_key_evicted":true,"clone_detached":true,"error_not_cached":true,"validation_before_font":true,"blank_c0_needs_no_font":true,"concurrent_calls":3200,"threads":8}

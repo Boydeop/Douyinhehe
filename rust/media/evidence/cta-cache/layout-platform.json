@@ -1,0 +1,8490 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "Pillow": "12.3.0",
+  "font": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+  "font_sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "native_binary_sha256": "c73aaf8e3bdda274db6febfd2fc23e878b18c0d52ea8a78f79052b0c2d6855cf",
+  "passed": 144,
+  "total": 144,
+  "comparison": "exact; original twice; platform font preference preserved",
+  "cases": [
+    {
+      "case": 1,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          25,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          25,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 2,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          57,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          57,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 3,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          2,
+          50,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          2,
+          50,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 4,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          7,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          7,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 5,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          5,
+          6,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          5,
+          6,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 6,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          10,
+          3,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          10,
+          3,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 7,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          12,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          12,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 8,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          6,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          6,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 9,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          13,
+          10
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          13,
+          10
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 10,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          9,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          9,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 11,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          69,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          69,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 12,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          125,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          125,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 13,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          90,
+          12
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          90,
+          12
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 14,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 10
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 15,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          46,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          46,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 16,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          103,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          103,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 17,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          2,
+          90,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          2,
+          90,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 18,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          13,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          13,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 19,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          7,
+          11,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          7,
+          11,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 20,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          17,
+          6,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          17,
+          6,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 21,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          22,
+          20
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          22,
+          20
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 22,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          11,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          11,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 23,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          24,
+          17
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          24,
+          17
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 24,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          16,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          16,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 25,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          123,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          123,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 26,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          224,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          224,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 27,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          163,
+          21
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          163,
+          21
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 28,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 18
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 29,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          5,
+          74,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          5,
+          74,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 30,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          3,
+          165,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          3,
+          165,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 31,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          2,
+          145,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          2,
+          145,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 32,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          6,
+          20,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          6,
+          20,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 33,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          11,
+          18,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          11,
+          18,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 34,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          27,
+          9,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          27,
+          9,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 35,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          7,
+          35,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          7,
+          35,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 36,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          18,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          18,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 37,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          6,
+          38,
+          27
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          6,
+          38,
+          27
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 38,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          5,
+          26,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          5,
+          26,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 39,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          199,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          199,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 40,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          362,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          362,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 41,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          2,
+          262,
+          33
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          2,
+          262,
+          33
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 42,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 29
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 43,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          8,
+          101,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          8,
+          101,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 44,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          5,
+          228,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          5,
+          228,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 45,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          4,
+          200,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          4,
+          200,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 46,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          9,
+          28,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          9,
+          28,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 47,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          15,
+          25,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          15,
+          25,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 48,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          38,
+          13,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          38,
+          13,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 49,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          10,
+          48,
+          45
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          10,
+          48,
+          45
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 50,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          6,
+          25,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          6,
+          25,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 51,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          9,
+          53,
+          38
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          9,
+          53,
+          38
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 52,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          8,
+          36,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          8,
+          36,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 53,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          274,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          274,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 54,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          499,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          499,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 55,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          4,
+          362,
+          46
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          4,
+          362,
+          46
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 56,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 40
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 57,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          12,
+          165,
+          62
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          12,
+          165,
+          62
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 58,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          9,
+          369,
+          62
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          9,
+          369,
+          62
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 59,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          7,
+          325,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          7,
+          325,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 60,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          14,
+          44,
+          61
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          14,
+          44,
+          61
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 61,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          24,
+          41,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          24,
+          41,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 62,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          61,
+          21,
+          61
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          61,
+          21,
+          61
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 63,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          15,
+          78,
+          72
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          15,
+          78,
+          72
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 64,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          9,
+          40,
+          62
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          9,
+          40,
+          62
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 65,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          14,
+          85,
+          61
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          14,
+          85,
+          61
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 66,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          12,
+          59,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          12,
+          59,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 67,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          445,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          445,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 68,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          7,
+          811,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          7,
+          811,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 69,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          7,
+          588,
+          75
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          7,
+          588,
+          75
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 70,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 65
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 71,
+      "input": {
+        "op": "bounds",
+        "text": "Hello",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          16,
+          228,
+          85
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          16,
+          228,
+          85
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 72,
+      "input": {
+        "op": "bounds",
+        "text": "CTA đủ chữ",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          11,
+          511,
+          85
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          11,
+          511,
+          85
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 73,
+      "input": {
+        "op": "bounds",
+        "text": "Tiếng Việt",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          -1,
+          8,
+          451,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          -1,
+          8,
+          451,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 74,
+      "input": {
+        "op": "bounds",
+        "text": "A",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          18,
+          62,
+          84
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          18,
+          62,
+          84
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 75,
+      "input": {
+        "op": "bounds",
+        "text": "g",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          34,
+          57,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          34,
+          57,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 76,
+      "input": {
+        "op": "bounds",
+        "text": " ",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          84,
+          29,
+          84
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          84,
+          29,
+          84
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 77,
+      "input": {
+        "op": "bounds",
+        "text": "厨房",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          21,
+          108,
+          100
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          21,
+          108,
+          100
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 78,
+      "input": {
+        "op": "bounds",
+        "text": "á",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          12,
+          55,
+          85
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          12,
+          55,
+          85
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 79,
+      "input": {
+        "op": "bounds",
+        "text": "AV",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          18,
+          117,
+          84
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          18,
+          117,
+          84
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 80,
+      "input": {
+        "op": "bounds",
+        "text": "fij",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          16,
+          82,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          16,
+          82,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 81,
+      "input": {
+        "op": "bounds",
+        "text": "Ánh sáng mới",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          1,
+          617,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          1,
+          617,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 82,
+      "input": {
+        "op": "bounds",
+        "text": "Đồ dùng tốt cho nhà bếp",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          8,
+          1122,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          8,
+          1122,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 83,
+      "input": {
+        "op": "bounds",
+        "text": "100% khuyến mãi",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          8,
+          814,
+          103
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          8,
+          814,
+          103
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 84,
+      "input": {
+        "op": "bounds",
+        "text": "",
+        "font_size": 90
+      },
+      "original_stable": true,
+      "original": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "native": {
+        "ok": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": 85,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ",
+              "x": 18,
+              "y": 159,
+              "bounds": [
+                18,
+                164,
+                158,
+                197
+              ]
+            },
+            {
+              "text": "chữ",
+              "x": 18,
+              "y": 200,
+              "bounds": [
+                18,
+                207,
+                93,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            158,
+            244,
+            244
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ",
+              "x": 18,
+              "y": 159,
+              "bounds": [
+                18,
+                164,
+                158,
+                197
+              ]
+            },
+            {
+              "text": "chữ",
+              "x": 18,
+              "y": 200,
+              "bounds": [
+                18,
+                207,
+                93,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            158,
+            244,
+            244
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 86,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 63,
+          "lines": [
+            {
+              "text": "CTA",
+              "x": 18,
+              "y": 58,
+              "bounds": [
+                18,
+                70,
+                139,
+                118
+              ]
+            },
+            {
+              "text": "đủ chữ",
+              "x": 18,
+              "y": 125,
+              "bounds": [
+                18,
+                133,
+                236,
+                185
+              ]
+            }
+          ],
+          "background": [
+            12,
+            64,
+            244,
+            191
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 63,
+          "lines": [
+            {
+              "text": "CTA",
+              "x": 18,
+              "y": 58,
+              "bounds": [
+                18,
+                70,
+                139,
+                118
+              ]
+            },
+            {
+              "text": "đủ chữ",
+              "x": 18,
+              "y": 125,
+              "bounds": [
+                18,
+                133,
+                236,
+                185
+              ]
+            }
+          ],
+          "background": [
+            12,
+            64,
+            244,
+            191
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 87,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 18,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 19,
+              "y": 127,
+              "bounds": [
+                18,
+                129,
+                201,
+                148
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm tra",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                152,
+                230,
+                171
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt",
+              "x": 18,
+              "y": 172,
+              "bounds": [
+                18,
+                175,
+                220,
+                193
+              ]
+            },
+            {
+              "text": "hàng — đủ các chữ cuối",
+              "x": 18,
+              "y": 195,
+              "bounds": [
+                18,
+                197,
+                234,
+                216
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 18,
+              "y": 217,
+              "bounds": [
+                18,
+                220,
+                62,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            123,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 18,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 19,
+              "y": 127,
+              "bounds": [
+                18,
+                129,
+                201,
+                148
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm tra",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                152,
+                230,
+                171
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt",
+              "x": 18,
+              "y": 172,
+              "bounds": [
+                18,
+                175,
+                220,
+                193
+              ]
+            },
+            {
+              "text": "hàng — đủ các chữ cuối",
+              "x": 18,
+              "y": 195,
+              "bounds": [
+                18,
+                197,
+                234,
+                216
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 18,
+              "y": 217,
+              "bounds": [
+                18,
+                220,
+                62,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            123,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 88,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 18,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 19,
+              "y": 71,
+              "bounds": [
+                18,
+                73,
+                201,
+                92
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm tra",
+              "x": 18,
+              "y": 94,
+              "bounds": [
+                18,
+                96,
+                230,
+                115
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt",
+              "x": 18,
+              "y": 116,
+              "bounds": [
+                18,
+                119,
+                220,
+                137
+              ]
+            },
+            {
+              "text": "hàng — đủ các chữ cuối",
+              "x": 18,
+              "y": 139,
+              "bounds": [
+                18,
+                141,
+                234,
+                160
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 18,
+              "y": 161,
+              "bounds": [
+                18,
+                164,
+                62,
+                182
+              ]
+            }
+          ],
+          "background": [
+            12,
+            67,
+            244,
+            188
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 18,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 19,
+              "y": 71,
+              "bounds": [
+                18,
+                73,
+                201,
+                92
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm tra",
+              "x": 18,
+              "y": 94,
+              "bounds": [
+                18,
+                96,
+                230,
+                115
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt",
+              "x": 18,
+              "y": 116,
+              "bounds": [
+                18,
+                119,
+                220,
+                137
+              ]
+            },
+            {
+              "text": "hàng — đủ các chữ cuối",
+              "x": 18,
+              "y": 139,
+              "bounds": [
+                18,
+                141,
+                234,
+                160
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 18,
+              "y": 161,
+              "bounds": [
+                18,
+                164,
+                62,
+                182
+              ]
+            }
+          ],
+          "background": [
+            12,
+            67,
+            244,
+            188
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 89,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 19,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 122,
+              "bounds": [
+                18,
+                130,
+                232,
+                140
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 136,
+              "bounds": [
+                18,
+                144,
+                232,
+                154
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                158,
+                232,
+                168
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 164,
+              "bounds": [
+                18,
+                172,
+                232,
+                182
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 178,
+              "bounds": [
+                18,
+                186,
+                232,
+                196
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 192,
+              "bounds": [
+                18,
+                200,
+                232,
+                210
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 206,
+              "bounds": [
+                18,
+                214,
+                232,
+                224
+              ]
+            },
+            {
+              "text": "xxxxxxx",
+              "x": 18,
+              "y": 220,
+              "bounds": [
+                18,
+                228,
+                97,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            124,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 19,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 122,
+              "bounds": [
+                18,
+                130,
+                232,
+                140
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 136,
+              "bounds": [
+                18,
+                144,
+                232,
+                154
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                158,
+                232,
+                168
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 164,
+              "bounds": [
+                18,
+                172,
+                232,
+                182
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 178,
+              "bounds": [
+                18,
+                186,
+                232,
+                196
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 192,
+              "bounds": [
+                18,
+                200,
+                232,
+                210
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 206,
+              "bounds": [
+                18,
+                214,
+                232,
+                224
+              ]
+            },
+            {
+              "text": "xxxxxxx",
+              "x": 18,
+              "y": 220,
+              "bounds": [
+                18,
+                228,
+                97,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            124,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 90,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 19,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 66,
+              "bounds": [
+                18,
+                74,
+                232,
+                84
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 80,
+              "bounds": [
+                18,
+                88,
+                232,
+                98
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 94,
+              "bounds": [
+                18,
+                102,
+                232,
+                112
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 108,
+              "bounds": [
+                18,
+                116,
+                232,
+                126
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 122,
+              "bounds": [
+                18,
+                130,
+                232,
+                140
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 136,
+              "bounds": [
+                18,
+                144,
+                232,
+                154
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                158,
+                232,
+                168
+              ]
+            },
+            {
+              "text": "xxxxxxx",
+              "x": 18,
+              "y": 164,
+              "bounds": [
+                18,
+                172,
+                97,
+                182
+              ]
+            }
+          ],
+          "background": [
+            12,
+            68,
+            244,
+            188
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 19,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 66,
+              "bounds": [
+                18,
+                74,
+                232,
+                84
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 80,
+              "bounds": [
+                18,
+                88,
+                232,
+                98
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 94,
+              "bounds": [
+                18,
+                102,
+                232,
+                112
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 108,
+              "bounds": [
+                18,
+                116,
+                232,
+                126
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 122,
+              "bounds": [
+                18,
+                130,
+                232,
+                140
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 136,
+              "bounds": [
+                18,
+                144,
+                232,
+                154
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxx",
+              "x": 18,
+              "y": 150,
+              "bounds": [
+                18,
+                158,
+                232,
+                168
+              ]
+            },
+            {
+              "text": "xxxxxxx",
+              "x": 18,
+              "y": 164,
+              "bounds": [
+                18,
+                172,
+                97,
+                182
+              ]
+            }
+          ],
+          "background": [
+            12,
+            68,
+            244,
+            188
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 91,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 23,
+          "lines": [
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 124,
+              "bounds": [
+                18,
+                128,
+                229,
+                146
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 147,
+              "bounds": [
+                18,
+                151,
+                229,
+                169
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 170,
+              "bounds": [
+                18,
+                174,
+                229,
+                192
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 193,
+              "bounds": [
+                18,
+                197,
+                229,
+                215
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 18,
+              "y": 216,
+              "bounds": [
+                18,
+                220,
+                159,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            122,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 23,
+          "lines": [
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 124,
+              "bounds": [
+                18,
+                128,
+                229,
+                146
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 147,
+              "bounds": [
+                18,
+                151,
+                229,
+                169
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 170,
+              "bounds": [
+                18,
+                174,
+                229,
+                192
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 193,
+              "bounds": [
+                18,
+                197,
+                229,
+                215
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 18,
+              "y": 216,
+              "bounds": [
+                18,
+                220,
+                159,
+                238
+              ]
+            }
+          ],
+          "background": [
+            12,
+            122,
+            244,
+            244
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 92,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 23,
+          "lines": [
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 69,
+              "bounds": [
+                18,
+                73,
+                229,
+                91
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 92,
+              "bounds": [
+                18,
+                96,
+                229,
+                114
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 115,
+              "bounds": [
+                18,
+                119,
+                229,
+                137
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 138,
+              "bounds": [
+                18,
+                142,
+                229,
+                160
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 18,
+              "y": 161,
+              "bounds": [
+                18,
+                165,
+                159,
+                183
+              ]
+            }
+          ],
+          "background": [
+            12,
+            67,
+            244,
+            189
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 23,
+          "lines": [
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 69,
+              "bounds": [
+                18,
+                73,
+                229,
+                91
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 92,
+              "bounds": [
+                18,
+                96,
+                229,
+                114
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 115,
+              "bounds": [
+                18,
+                119,
+                229,
+                137
+              ]
+            },
+            {
+              "text": "ááááááááááááááá",
+              "x": 18,
+              "y": 138,
+              "bounds": [
+                18,
+                142,
+                229,
+                160
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 18,
+              "y": 161,
+              "bounds": [
+                18,
+                165,
+                159,
+                183
+              ]
+            }
+          ],
+          "background": [
+            12,
+            67,
+            244,
+            189
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 93,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 94,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 95,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 256,
+        "height": 256,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 96,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 256,
+        "height": 256,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 97,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 25,
+              "y": 577,
+              "bounds": [
+                25,
+                582,
+                253,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            575,
+            342,
+            622
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 25,
+              "y": 577,
+              "bounds": [
+                25,
+                582,
+                253,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            575,
+            342,
+            622
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 98,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA",
+              "x": 25,
+              "y": 221,
+              "bounds": [
+                25,
+                238,
+                197,
+                306
+              ]
+            },
+            {
+              "text": "đủ chữ",
+              "x": 25,
+              "y": 317,
+              "bounds": [
+                25,
+                328,
+                335,
+                402
+              ]
+            }
+          ],
+          "background": [
+            18,
+            231,
+            342,
+            409
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA",
+              "x": 25,
+              "y": 221,
+              "bounds": [
+                25,
+                238,
+                197,
+                306
+              ]
+            },
+            {
+              "text": "đủ chữ",
+              "x": 25,
+              "y": 317,
+              "bounds": [
+                25,
+                328,
+                335,
+                402
+              ]
+            }
+          ],
+          "background": [
+            18,
+            231,
+            342,
+            409
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 99,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 36,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 26,
+              "y": 315,
+              "bounds": [
+                25,
+                319,
+                282,
+                356
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 25,
+              "y": 361,
+              "bounds": [
+                25,
+                365,
+                291,
+                402
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 25,
+              "y": 407,
+              "bounds": [
+                25,
+                411,
+                278,
+                441
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 25,
+              "y": 445,
+              "bounds": [
+                25,
+                450,
+                293,
+                486
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 25,
+              "y": 490,
+              "bounds": [
+                25,
+                495,
+                299,
+                531
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 25,
+              "y": 536,
+              "bounds": [
+                25,
+                540,
+                307,
+                570
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 25,
+              "y": 574,
+              "bounds": [
+                25,
+                579,
+                113,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            312,
+            342,
+            622
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 36,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 26,
+              "y": 315,
+              "bounds": [
+                25,
+                319,
+                282,
+                356
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 25,
+              "y": 361,
+              "bounds": [
+                25,
+                365,
+                291,
+                402
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 25,
+              "y": 407,
+              "bounds": [
+                25,
+                411,
+                278,
+                441
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 25,
+              "y": 445,
+              "bounds": [
+                25,
+                450,
+                293,
+                486
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 25,
+              "y": 490,
+              "bounds": [
+                25,
+                495,
+                299,
+                531
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 25,
+              "y": 536,
+              "bounds": [
+                25,
+                540,
+                307,
+                570
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 25,
+              "y": 574,
+              "bounds": [
+                25,
+                579,
+                113,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            312,
+            342,
+            622
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 100,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 36,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 26,
+              "y": 168,
+              "bounds": [
+                25,
+                172,
+                282,
+                209
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 25,
+              "y": 214,
+              "bounds": [
+                25,
+                218,
+                291,
+                255
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 25,
+              "y": 260,
+              "bounds": [
+                25,
+                264,
+                278,
+                294
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 25,
+              "y": 298,
+              "bounds": [
+                25,
+                303,
+                293,
+                339
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 25,
+              "y": 343,
+              "bounds": [
+                25,
+                348,
+                299,
+                384
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 25,
+              "y": 389,
+              "bounds": [
+                25,
+                393,
+                307,
+                423
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 25,
+              "y": 427,
+              "bounds": [
+                25,
+                432,
+                113,
+                468
+              ]
+            }
+          ],
+          "background": [
+            18,
+            165,
+            342,
+            475
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 36,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 26,
+              "y": 168,
+              "bounds": [
+                25,
+                172,
+                282,
+                209
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 25,
+              "y": 214,
+              "bounds": [
+                25,
+                218,
+                291,
+                255
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 25,
+              "y": 260,
+              "bounds": [
+                25,
+                264,
+                278,
+                294
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 25,
+              "y": 298,
+              "bounds": [
+                25,
+                303,
+                293,
+                339
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 25,
+              "y": 343,
+              "bounds": [
+                25,
+                348,
+                299,
+                384
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 25,
+              "y": 389,
+              "bounds": [
+                25,
+                393,
+                307,
+                423
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 25,
+              "y": 427,
+              "bounds": [
+                25,
+                432,
+                113,
+                468
+              ]
+            }
+          ],
+          "background": [
+            18,
+            165,
+            342,
+            475
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 101,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 37,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 319,
+              "bounds": [
+                25,
+                334,
+                331,
+                354
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 348,
+              "bounds": [
+                25,
+                363,
+                331,
+                383
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 377,
+              "bounds": [
+                25,
+                392,
+                331,
+                412
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 406,
+              "bounds": [
+                25,
+                421,
+                331,
+                441
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 435,
+              "bounds": [
+                25,
+                450,
+                331,
+                470
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 464,
+              "bounds": [
+                25,
+                479,
+                331,
+                499
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 493,
+              "bounds": [
+                25,
+                508,
+                331,
+                528
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 522,
+              "bounds": [
+                25,
+                537,
+                331,
+                557
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 551,
+              "bounds": [
+                25,
+                566,
+                331,
+                586
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 580,
+              "bounds": [
+                25,
+                595,
+                331,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            327,
+            342,
+            622
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 37,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 319,
+              "bounds": [
+                25,
+                334,
+                331,
+                354
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 348,
+              "bounds": [
+                25,
+                363,
+                331,
+                383
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 377,
+              "bounds": [
+                25,
+                392,
+                331,
+                412
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 406,
+              "bounds": [
+                25,
+                421,
+                331,
+                441
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 435,
+              "bounds": [
+                25,
+                450,
+                331,
+                470
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 464,
+              "bounds": [
+                25,
+                479,
+                331,
+                499
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 493,
+              "bounds": [
+                25,
+                508,
+                331,
+                528
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 522,
+              "bounds": [
+                25,
+                537,
+                331,
+                557
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 551,
+              "bounds": [
+                25,
+                566,
+                331,
+                586
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 580,
+              "bounds": [
+                25,
+                595,
+                331,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            327,
+            342,
+            622
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 102,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 37,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 164,
+              "bounds": [
+                25,
+                179,
+                331,
+                199
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 193,
+              "bounds": [
+                25,
+                208,
+                331,
+                228
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 222,
+              "bounds": [
+                25,
+                237,
+                331,
+                257
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 251,
+              "bounds": [
+                25,
+                266,
+                331,
+                286
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 280,
+              "bounds": [
+                25,
+                295,
+                331,
+                315
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 309,
+              "bounds": [
+                25,
+                324,
+                331,
+                344
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 338,
+              "bounds": [
+                25,
+                353,
+                331,
+                373
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 367,
+              "bounds": [
+                25,
+                382,
+                331,
+                402
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 396,
+              "bounds": [
+                25,
+                411,
+                331,
+                431
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 425,
+              "bounds": [
+                25,
+                440,
+                331,
+                460
+              ]
+            }
+          ],
+          "background": [
+            18,
+            172,
+            342,
+            467
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 37,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 164,
+              "bounds": [
+                25,
+                179,
+                331,
+                199
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 193,
+              "bounds": [
+                25,
+                208,
+                331,
+                228
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 222,
+              "bounds": [
+                25,
+                237,
+                331,
+                257
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 251,
+              "bounds": [
+                25,
+                266,
+                331,
+                286
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 280,
+              "bounds": [
+                25,
+                295,
+                331,
+                315
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 309,
+              "bounds": [
+                25,
+                324,
+                331,
+                344
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 338,
+              "bounds": [
+                25,
+                353,
+                331,
+                373
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 367,
+              "bounds": [
+                25,
+                382,
+                331,
+                402
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 396,
+              "bounds": [
+                25,
+                411,
+                331,
+                431
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 25,
+              "y": 425,
+              "bounds": [
+                25,
+                440,
+                331,
+                460
+              ]
+            }
+          ],
+          "background": [
+            18,
+            172,
+            342,
+            467
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 103,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 367,
+              "bounds": [
+                25,
+                373,
+                319,
+                405
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 409,
+              "bounds": [
+                25,
+                415,
+                319,
+                447
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 451,
+              "bounds": [
+                25,
+                457,
+                319,
+                489
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 493,
+              "bounds": [
+                25,
+                499,
+                319,
+                531
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 535,
+              "bounds": [
+                25,
+                541,
+                319,
+                573
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 25,
+              "y": 577,
+              "bounds": [
+                25,
+                583,
+                270,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            366,
+            342,
+            622
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 367,
+              "bounds": [
+                25,
+                373,
+                319,
+                405
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 409,
+              "bounds": [
+                25,
+                415,
+                319,
+                447
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 451,
+              "bounds": [
+                25,
+                457,
+                319,
+                489
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 493,
+              "bounds": [
+                25,
+                499,
+                319,
+                531
+              ]
+            },
+            {
+              "text": "áááááááááááá",
+              "x": 25,
+              "y": 535,
+              "bounds": [
+                25,
+                541,
+                319,
+                573
+              ]
+            },
+            {
+              "text": "áááááááááá",
+              "x": 25,
+              "y": 577,
+              "bounds": [
+                25,
+                583,
+                270,
+                615
+              ]
+            }
+          ],
+          "background": [
+            18,
+            366,
+            342,
+            622
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 104,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 43,
+          "lines": [
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 165,
+              "bounds": [
+                25,
+                171,
+                315,
+                205
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 209,
+              "bounds": [
+                25,
+                215,
+                315,
+                249
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 253,
+              "bounds": [
+                25,
+                259,
+                315,
+                293
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 297,
+              "bounds": [
+                25,
+                303,
+                315,
+                337
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 341,
+              "bounds": [
+                25,
+                347,
+                315,
+                381
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 385,
+              "bounds": [
+                25,
+                391,
+                315,
+                425
+              ]
+            },
+            {
+              "text": "áááá",
+              "x": 25,
+              "y": 429,
+              "bounds": [
+                25,
+                435,
+                130,
+                469
+              ]
+            }
+          ],
+          "background": [
+            18,
+            164,
+            342,
+            476
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 43,
+          "lines": [
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 165,
+              "bounds": [
+                25,
+                171,
+                315,
+                205
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 209,
+              "bounds": [
+                25,
+                215,
+                315,
+                249
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 253,
+              "bounds": [
+                25,
+                259,
+                315,
+                293
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 297,
+              "bounds": [
+                25,
+                303,
+                315,
+                337
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 341,
+              "bounds": [
+                25,
+                347,
+                315,
+                381
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 25,
+              "y": 385,
+              "bounds": [
+                25,
+                391,
+                315,
+                425
+              ]
+            },
+            {
+              "text": "áááá",
+              "x": 25,
+              "y": 429,
+              "bounds": [
+                25,
+                435,
+                130,
+                469
+              ]
+            }
+          ],
+          "background": [
+            18,
+            164,
+            342,
+            476
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 105,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 106,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 107,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 360,
+        "height": 640,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 108,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 360,
+        "height": 640,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 109,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 44,
+              "y": 292,
+              "bounds": [
+                44,
+                297,
+                272,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            285,
+            608,
+            342
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 44,
+              "y": 292,
+              "bounds": [
+                44,
+                297,
+                272,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            285,
+            608,
+            342
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 110,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 44,
+              "y": 132,
+              "bounds": [
+                44,
+                143,
+                555,
+                217
+              ]
+            }
+          ],
+          "background": [
+            32,
+            131,
+            608,
+            229
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 44,
+              "y": 132,
+              "bounds": [
+                44,
+                143,
+                555,
+                217
+              ]
+            }
+          ],
+          "background": [
+            32,
+            131,
+            608,
+            229
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 111,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 33,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả",
+              "x": 45,
+              "y": 207,
+              "bounds": [
+                44,
+                210,
+                578,
+                245
+              ]
+            },
+            {
+              "text": "và kiểm tra thông tin trước khi",
+              "x": 44,
+              "y": 250,
+              "bounds": [
+                44,
+                253,
+                548,
+                288
+              ]
+            },
+            {
+              "text": "đặt hàng — đủ các chữ cuối cùng",
+              "x": 44,
+              "y": 292,
+              "bounds": [
+                44,
+                296,
+                595,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            198,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 33,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả",
+              "x": 45,
+              "y": 207,
+              "bounds": [
+                44,
+                210,
+                578,
+                245
+              ]
+            },
+            {
+              "text": "và kiểm tra thông tin trước khi",
+              "x": 44,
+              "y": 250,
+              "bounds": [
+                44,
+                253,
+                548,
+                288
+              ]
+            },
+            {
+              "text": "đặt hàng — đủ các chữ cuối cùng",
+              "x": 44,
+              "y": 292,
+              "bounds": [
+                44,
+                296,
+                595,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            198,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 112,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 33,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả",
+              "x": 45,
+              "y": 117,
+              "bounds": [
+                44,
+                120,
+                578,
+                155
+              ]
+            },
+            {
+              "text": "và kiểm tra thông tin trước khi",
+              "x": 44,
+              "y": 160,
+              "bounds": [
+                44,
+                163,
+                548,
+                198
+              ]
+            },
+            {
+              "text": "đặt hàng — đủ các chữ cuối cùng",
+              "x": 44,
+              "y": 202,
+              "bounds": [
+                44,
+                206,
+                595,
+                240
+              ]
+            }
+          ],
+          "background": [
+            32,
+            108,
+            608,
+            252
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 33,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả",
+              "x": 45,
+              "y": 117,
+              "bounds": [
+                44,
+                120,
+                578,
+                155
+              ]
+            },
+            {
+              "text": "và kiểm tra thông tin trước khi",
+              "x": 44,
+              "y": 160,
+              "bounds": [
+                44,
+                163,
+                548,
+                198
+              ]
+            },
+            {
+              "text": "đặt hàng — đủ các chữ cuối cùng",
+              "x": 44,
+              "y": 202,
+              "bounds": [
+                44,
+                206,
+                595,
+                240
+              ]
+            }
+          ],
+          "background": [
+            32,
+            108,
+            608,
+            252
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 113,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 35,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 162,
+              "bounds": [
+                44,
+                176,
+                583,
+                195
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 189,
+              "bounds": [
+                44,
+                203,
+                583,
+                222
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 216,
+              "bounds": [
+                44,
+                230,
+                583,
+                249
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 243,
+              "bounds": [
+                44,
+                257,
+                583,
+                276
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 270,
+              "bounds": [
+                44,
+                284,
+                583,
+                303
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 44,
+              "y": 297,
+              "bounds": [
+                44,
+                311,
+                251,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            164,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 35,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 162,
+              "bounds": [
+                44,
+                176,
+                583,
+                195
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 189,
+              "bounds": [
+                44,
+                203,
+                583,
+                222
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 216,
+              "bounds": [
+                44,
+                230,
+                583,
+                249
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 243,
+              "bounds": [
+                44,
+                257,
+                583,
+                276
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 270,
+              "bounds": [
+                44,
+                284,
+                583,
+                303
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 44,
+              "y": 297,
+              "bounds": [
+                44,
+                311,
+                251,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            164,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 114,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 35,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 89,
+              "bounds": [
+                44,
+                103,
+                583,
+                122
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 116,
+              "bounds": [
+                44,
+                130,
+                583,
+                149
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 143,
+              "bounds": [
+                44,
+                157,
+                583,
+                176
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 170,
+              "bounds": [
+                44,
+                184,
+                583,
+                203
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 197,
+              "bounds": [
+                44,
+                211,
+                583,
+                230
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 44,
+              "y": 224,
+              "bounds": [
+                44,
+                238,
+                251,
+                257
+              ]
+            }
+          ],
+          "background": [
+            32,
+            91,
+            608,
+            269
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 35,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 89,
+              "bounds": [
+                44,
+                103,
+                583,
+                122
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 116,
+              "bounds": [
+                44,
+                130,
+                583,
+                149
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 143,
+              "bounds": [
+                44,
+                157,
+                583,
+                176
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 170,
+              "bounds": [
+                44,
+                184,
+                583,
+                203
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 44,
+              "y": 197,
+              "bounds": [
+                44,
+                211,
+                583,
+                230
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 44,
+              "y": 224,
+              "bounds": [
+                44,
+                238,
+                251,
+                257
+              ]
+            }
+          ],
+          "background": [
+            32,
+            91,
+            608,
+            269
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 115,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 39,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 173,
+              "bounds": [
+                44,
+                179,
+                594,
+                210
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 213,
+              "bounds": [
+                44,
+                219,
+                594,
+                250
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 253,
+              "bounds": [
+                44,
+                259,
+                594,
+                290
+              ]
+            },
+            {
+              "text": "á",
+              "x": 44,
+              "y": 293,
+              "bounds": [
+                44,
+                299,
+                68,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            167,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 39,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 173,
+              "bounds": [
+                44,
+                179,
+                594,
+                210
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 213,
+              "bounds": [
+                44,
+                219,
+                594,
+                250
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 253,
+              "bounds": [
+                44,
+                259,
+                594,
+                290
+              ]
+            },
+            {
+              "text": "á",
+              "x": 44,
+              "y": 293,
+              "bounds": [
+                44,
+                299,
+                68,
+                330
+              ]
+            }
+          ],
+          "background": [
+            32,
+            167,
+            608,
+            342
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 116,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 39,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 98,
+              "bounds": [
+                44,
+                104,
+                594,
+                135
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 138,
+              "bounds": [
+                44,
+                144,
+                594,
+                175
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 178,
+              "bounds": [
+                44,
+                184,
+                594,
+                215
+              ]
+            },
+            {
+              "text": "á",
+              "x": 44,
+              "y": 218,
+              "bounds": [
+                44,
+                224,
+                68,
+                255
+              ]
+            }
+          ],
+          "background": [
+            32,
+            92,
+            608,
+            267
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 39,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 98,
+              "bounds": [
+                44,
+                104,
+                594,
+                135
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 138,
+              "bounds": [
+                44,
+                144,
+                594,
+                175
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááá",
+              "x": 44,
+              "y": 178,
+              "bounds": [
+                44,
+                184,
+                594,
+                215
+              ]
+            },
+            {
+              "text": "á",
+              "x": 44,
+              "y": 218,
+              "bounds": [
+                44,
+                224,
+                68,
+                255
+              ]
+            }
+          ],
+          "background": [
+            32,
+            92,
+            608,
+            267
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 117,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 118,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 119,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 640,
+        "height": 360,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 120,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 640,
+        "height": 360,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 121,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1197,
+                278,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1183,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1197,
+                278,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1183,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 122,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 50,
+              "y": 592,
+              "bounds": [
+                50,
+                603,
+                561,
+                677
+              ]
+            }
+          ],
+          "background": [
+            36,
+            589,
+            684,
+            691
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 50,
+              "y": 592,
+              "bounds": [
+                50,
+                603,
+                561,
+                677
+              ]
+            }
+          ],
+          "background": [
+            36,
+            589,
+            684,
+            691
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 123,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô",
+              "x": 51,
+              "y": 1028,
+              "bounds": [
+                50,
+                1031,
+                645,
+                1074
+              ]
+            },
+            {
+              "text": "tả và kiểm tra thông tin trước",
+              "x": 50,
+              "y": 1081,
+              "bounds": [
+                50,
+                1084,
+                642,
+                1127
+              ]
+            },
+            {
+              "text": "khi đặt hàng — đủ các chữ",
+              "x": 50,
+              "y": 1132,
+              "bounds": [
+                50,
+                1137,
+                587,
+                1178
+              ]
+            },
+            {
+              "text": "cuối cùng",
+              "x": 50,
+              "y": 1184,
+              "bounds": [
+                50,
+                1188,
+                244,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1017,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô",
+              "x": 51,
+              "y": 1028,
+              "bounds": [
+                50,
+                1031,
+                645,
+                1074
+              ]
+            },
+            {
+              "text": "tả và kiểm tra thông tin trước",
+              "x": 50,
+              "y": 1081,
+              "bounds": [
+                50,
+                1084,
+                642,
+                1127
+              ]
+            },
+            {
+              "text": "khi đặt hàng — đủ các chữ",
+              "x": 50,
+              "y": 1132,
+              "bounds": [
+                50,
+                1137,
+                587,
+                1178
+              ]
+            },
+            {
+              "text": "cuối cùng",
+              "x": 50,
+              "y": 1184,
+              "bounds": [
+                50,
+                1188,
+                244,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1017,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 124,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 73,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 51,
+              "y": 330,
+              "bounds": [
+                50,
+                335,
+                571,
+                413
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 50,
+              "y": 425,
+              "bounds": [
+                50,
+                431,
+                590,
+                508
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 50,
+              "y": 521,
+              "bounds": [
+                50,
+                526,
+                563,
+                590
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 50,
+              "y": 598,
+              "bounds": [
+                50,
+                608,
+                593,
+                681
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 50,
+              "y": 689,
+              "bounds": [
+                50,
+                699,
+                605,
+                772
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 50,
+              "y": 784,
+              "bounds": [
+                50,
+                790,
+                621,
+                853
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 50,
+              "y": 861,
+              "bounds": [
+                50,
+                871,
+                229,
+                944
+              ]
+            }
+          ],
+          "background": [
+            36,
+            321,
+            684,
+            958
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 73,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm",
+              "x": 51,
+              "y": 330,
+              "bounds": [
+                50,
+                335,
+                571,
+                413
+              ]
+            },
+            {
+              "text": "trong phần mô",
+              "x": 50,
+              "y": 425,
+              "bounds": [
+                50,
+                431,
+                590,
+                508
+              ]
+            },
+            {
+              "text": "tả và kiểm tra",
+              "x": 50,
+              "y": 521,
+              "bounds": [
+                50,
+                526,
+                563,
+                590
+              ]
+            },
+            {
+              "text": "thông tin trước",
+              "x": 50,
+              "y": 598,
+              "bounds": [
+                50,
+                608,
+                593,
+                681
+              ]
+            },
+            {
+              "text": "khi đặt hàng —",
+              "x": 50,
+              "y": 689,
+              "bounds": [
+                50,
+                699,
+                605,
+                772
+              ]
+            },
+            {
+              "text": "đủ các chữ cuối",
+              "x": 50,
+              "y": 784,
+              "bounds": [
+                50,
+                790,
+                621,
+                853
+              ]
+            },
+            {
+              "text": "cùng",
+              "x": 50,
+              "y": 861,
+              "bounds": [
+                50,
+                871,
+                229,
+                944
+              ]
+            }
+          ],
+          "background": [
+            36,
+            321,
+            684,
+            958
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 125,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1032,
+              "bounds": [
+                50,
+                1048,
+                665,
+                1070
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1064,
+              "bounds": [
+                50,
+                1080,
+                665,
+                1102
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1096,
+              "bounds": [
+                50,
+                1112,
+                665,
+                1134
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1128,
+              "bounds": [
+                50,
+                1144,
+                665,
+                1166
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1160,
+              "bounds": [
+                50,
+                1176,
+                665,
+                1198
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1208,
+                287,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1034,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1032,
+              "bounds": [
+                50,
+                1048,
+                665,
+                1070
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1064,
+              "bounds": [
+                50,
+                1080,
+                665,
+                1102
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1096,
+              "bounds": [
+                50,
+                1112,
+                665,
+                1134
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1128,
+              "bounds": [
+                50,
+                1144,
+                665,
+                1166
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 1160,
+              "bounds": [
+                50,
+                1176,
+                665,
+                1198
+              ]
+            },
+            {
+              "text": "xxxxxxxxxx",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1208,
+                287,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1034,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 126,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 74,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 330,
+              "bounds": [
+                50,
+                359,
+                663,
+                399
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 388,
+              "bounds": [
+                50,
+                417,
+                663,
+                457
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 446,
+              "bounds": [
+                50,
+                475,
+                663,
+                515
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 504,
+              "bounds": [
+                50,
+                533,
+                663,
+                573
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 562,
+              "bounds": [
+                50,
+                591,
+                663,
+                631
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 620,
+              "bounds": [
+                50,
+                649,
+                663,
+                689
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 678,
+              "bounds": [
+                50,
+                707,
+                663,
+                747
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 736,
+              "bounds": [
+                50,
+                765,
+                663,
+                805
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 794,
+              "bounds": [
+                50,
+                823,
+                663,
+                863
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 852,
+              "bounds": [
+                50,
+                881,
+                663,
+                921
+              ]
+            }
+          ],
+          "background": [
+            36,
+            345,
+            684,
+            935
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 74,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 330,
+              "bounds": [
+                50,
+                359,
+                663,
+                399
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 388,
+              "bounds": [
+                50,
+                417,
+                663,
+                457
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 446,
+              "bounds": [
+                50,
+                475,
+                663,
+                515
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 504,
+              "bounds": [
+                50,
+                533,
+                663,
+                573
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 562,
+              "bounds": [
+                50,
+                591,
+                663,
+                631
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 620,
+              "bounds": [
+                50,
+                649,
+                663,
+                689
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 678,
+              "bounds": [
+                50,
+                707,
+                663,
+                747
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 736,
+              "bounds": [
+                50,
+                765,
+                663,
+                805
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 794,
+              "bounds": [
+                50,
+                823,
+                663,
+                863
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxx",
+              "x": 50,
+              "y": 852,
+              "bounds": [
+                50,
+                881,
+                663,
+                921
+              ]
+            }
+          ],
+          "background": [
+            36,
+            345,
+            684,
+            935
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 127,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááááá",
+              "x": 50,
+              "y": 1108,
+              "bounds": [
+                50,
+                1114,
+                663,
+                1146
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááááá",
+              "x": 50,
+              "y": 1150,
+              "bounds": [
+                50,
+                1156,
+                663,
+                1188
+              ]
+            },
+            {
+              "text": "áááááááááááááááááááá",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1198,
+                540,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1100,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "ááááááááááááááááááááááááá",
+              "x": 50,
+              "y": 1108,
+              "bounds": [
+                50,
+                1114,
+                663,
+                1146
+              ]
+            },
+            {
+              "text": "ááááááááááááááááááááááááá",
+              "x": 50,
+              "y": 1150,
+              "bounds": [
+                50,
+                1156,
+                663,
+                1188
+              ]
+            },
+            {
+              "text": "áááááááááááááááááááá",
+              "x": 50,
+              "y": 1192,
+              "bounds": [
+                50,
+                1198,
+                540,
+                1230
+              ]
+            }
+          ],
+          "background": [
+            36,
+            1100,
+            684,
+            1244
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 128,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 85,
+          "lines": [
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 324,
+              "bounds": [
+                50,
+                335,
+                623,
+                404
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 414,
+              "bounds": [
+                50,
+                425,
+                623,
+                494
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 504,
+              "bounds": [
+                50,
+                515,
+                623,
+                584
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 594,
+              "bounds": [
+                50,
+                605,
+                623,
+                674
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 684,
+              "bounds": [
+                50,
+                695,
+                623,
+                764
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 774,
+              "bounds": [
+                50,
+                785,
+                623,
+                854
+              ]
+            },
+            {
+              "text": "áááá",
+              "x": 50,
+              "y": 864,
+              "bounds": [
+                50,
+                875,
+                258,
+                944
+              ]
+            }
+          ],
+          "background": [
+            36,
+            321,
+            684,
+            958
+          ],
+          "reduced": true
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 85,
+          "lines": [
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 324,
+              "bounds": [
+                50,
+                335,
+                623,
+                404
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 414,
+              "bounds": [
+                50,
+                425,
+                623,
+                494
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 504,
+              "bounds": [
+                50,
+                515,
+                623,
+                584
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 594,
+              "bounds": [
+                50,
+                605,
+                623,
+                674
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 684,
+              "bounds": [
+                50,
+                695,
+                623,
+                764
+              ]
+            },
+            {
+              "text": "ááááááááááá",
+              "x": 50,
+              "y": 774,
+              "bounds": [
+                50,
+                785,
+                623,
+                854
+              ]
+            },
+            {
+              "text": "áááá",
+              "x": 50,
+              "y": 864,
+              "bounds": [
+                50,
+                875,
+                258,
+                944
+              ]
+            }
+          ],
+          "background": [
+            36,
+            321,
+            684,
+            958
+          ],
+          "reduced": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 129,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 130,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 131,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 720,
+        "height": 1280,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 132,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 720,
+        "height": 1280,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 133,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1813,
+                302,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1793,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1813,
+                302,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1793,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 134,
+      "input": {
+        "op": "layout",
+        "text": "CTA đủ chữ",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 74,
+              "y": 912,
+              "bounds": [
+                74,
+                923,
+                585,
+                997
+              ]
+            }
+          ],
+          "background": [
+            54,
+            903,
+            1026,
+            1017
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "CTA đủ chữ",
+              "x": 74,
+              "y": 912,
+              "bounds": [
+                74,
+                923,
+                585,
+                997
+              ]
+            }
+          ],
+          "background": [
+            54,
+            903,
+            1026,
+            1017
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 135,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả và kiểm tra",
+              "x": 75,
+              "y": 1697,
+              "bounds": [
+                74,
+                1700,
+                962,
+                1743
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt hàng — đủ các chữ",
+              "x": 74,
+              "y": 1748,
+              "bounds": [
+                74,
+                1753,
+                921,
+                1794
+              ]
+            },
+            {
+              "text": "cuối cùng",
+              "x": 74,
+              "y": 1800,
+              "bounds": [
+                74,
+                1804,
+                268,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1680,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong phần mô tả và kiểm tra",
+              "x": 75,
+              "y": 1697,
+              "bounds": [
+                74,
+                1700,
+                962,
+                1743
+              ]
+            },
+            {
+              "text": "thông tin trước khi đặt hàng — đủ các chữ",
+              "x": 74,
+              "y": 1748,
+              "bounds": [
+                74,
+                1753,
+                921,
+                1794
+              ]
+            },
+            {
+              "text": "cuối cùng",
+              "x": 74,
+              "y": 1800,
+              "bounds": [
+                74,
+                1804,
+                268,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1680,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 136,
+      "input": {
+        "op": "layout",
+        "text": "Tìm sản phẩm trong phần mô tả và kiểm tra thông tin trước khi đặt hàng — đủ các chữ cuối cùng",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 75,
+              "y": 674,
+              "bounds": [
+                74,
+                680,
+                984,
+                777
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm",
+              "x": 74,
+              "y": 793,
+              "bounds": [
+                74,
+                799,
+                977,
+                896
+              ]
+            },
+            {
+              "text": "tra thông tin trước",
+              "x": 74,
+              "y": 906,
+              "bounds": [
+                74,
+                918,
+                900,
+                1009
+              ]
+            },
+            {
+              "text": "khi đặt hàng — đủ",
+              "x": 74,
+              "y": 1020,
+              "bounds": [
+                74,
+                1031,
+                901,
+                1123
+              ]
+            },
+            {
+              "text": "các chữ cuối cùng",
+              "x": 74,
+              "y": 1137,
+              "bounds": [
+                74,
+                1145,
+                885,
+                1240
+              ]
+            }
+          ],
+          "background": [
+            54,
+            660,
+            1026,
+            1260
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "Tìm sản phẩm trong",
+              "x": 75,
+              "y": 674,
+              "bounds": [
+                74,
+                680,
+                984,
+                777
+              ]
+            },
+            {
+              "text": "phần mô tả và kiểm",
+              "x": 74,
+              "y": 793,
+              "bounds": [
+                74,
+                799,
+                977,
+                896
+              ]
+            },
+            {
+              "text": "tra thông tin trước",
+              "x": 74,
+              "y": 906,
+              "bounds": [
+                74,
+                918,
+                900,
+                1009
+              ]
+            },
+            {
+              "text": "khi đặt hàng — đủ",
+              "x": 74,
+              "y": 1020,
+              "bounds": [
+                74,
+                1031,
+                901,
+                1123
+              ]
+            },
+            {
+              "text": "các chữ cuối cùng",
+              "x": 74,
+              "y": 1137,
+              "bounds": [
+                74,
+                1145,
+                885,
+                1240
+              ]
+            }
+          ],
+          "background": [
+            54,
+            660,
+            1026,
+            1260
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 137,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1712,
+              "bounds": [
+                74,
+                1728,
+                997,
+                1750
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1744,
+              "bounds": [
+                74,
+                1760,
+                997,
+                1782
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1776,
+              "bounds": [
+                74,
+                1792,
+                997,
+                1814
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1824,
+                618,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1708,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1712,
+              "bounds": [
+                74,
+                1728,
+                997,
+                1750
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1744,
+              "bounds": [
+                74,
+                1760,
+                997,
+                1782
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1776,
+              "bounds": [
+                74,
+                1792,
+                997,
+                1814
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1824,
+                618,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1708,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 138,
+      "input": {
+        "op": "layout",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 616,
+              "bounds": [
+                74,
+                651,
+                980,
+                700
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 687,
+              "bounds": [
+                74,
+                722,
+                980,
+                771
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 758,
+              "bounds": [
+                74,
+                793,
+                980,
+                842
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 829,
+              "bounds": [
+                74,
+                864,
+                980,
+                913
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 900,
+              "bounds": [
+                74,
+                935,
+                980,
+                984
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 971,
+              "bounds": [
+                74,
+                1006,
+                980,
+                1055
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1042,
+              "bounds": [
+                74,
+                1077,
+                980,
+                1126
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1113,
+              "bounds": [
+                74,
+                1148,
+                980,
+                1197
+              ]
+            },
+            {
+              "text": "xxxx",
+              "x": 74,
+              "y": 1184,
+              "bounds": [
+                74,
+                1219,
+                287,
+                1268
+              ]
+            }
+          ],
+          "background": [
+            54,
+            631,
+            1026,
+            1288
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 616,
+              "bounds": [
+                74,
+                651,
+                980,
+                700
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 687,
+              "bounds": [
+                74,
+                722,
+                980,
+                771
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 758,
+              "bounds": [
+                74,
+                793,
+                980,
+                842
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 829,
+              "bounds": [
+                74,
+                864,
+                980,
+                913
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 900,
+              "bounds": [
+                74,
+                935,
+                980,
+                984
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 971,
+              "bounds": [
+                74,
+                1006,
+                980,
+                1055
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1042,
+              "bounds": [
+                74,
+                1077,
+                980,
+                1126
+              ]
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxx",
+              "x": 74,
+              "y": 1113,
+              "bounds": [
+                74,
+                1148,
+                980,
+                1197
+              ]
+            },
+            {
+              "text": "xxxx",
+              "x": 74,
+              "y": 1184,
+              "bounds": [
+                74,
+                1219,
+                287,
+                1268
+              ]
+            }
+          ],
+          "background": [
+            54,
+            631,
+            1026,
+            1288
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 139,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "áááááááááááááááááááááááááááááááááááááá",
+              "x": 74,
+              "y": 1766,
+              "bounds": [
+                74,
+                1772,
+                1006,
+                1804
+              ]
+            },
+            {
+              "text": "áááááááááááááááááááááááááááááááá",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1814,
+                859,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1752,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [
+            {
+              "text": "áááááááááááááááááááááááááááááááááááááá",
+              "x": 74,
+              "y": 1766,
+              "bounds": [
+                74,
+                1772,
+                1006,
+                1804
+              ]
+            },
+            {
+              "text": "áááááááááááááááááááááááááááááááá",
+              "x": 74,
+              "y": 1808,
+              "bounds": [
+                74,
+                1814,
+                859,
+                1846
+              ]
+            }
+          ],
+          "background": [
+            54,
+            1752,
+            1026,
+            1866
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 140,
+      "input": {
+        "op": "layout",
+        "text": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 721,
+              "bounds": [
+                74,
+                733,
+                957,
+                806
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 816,
+              "bounds": [
+                74,
+                828,
+                957,
+                901
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 911,
+              "bounds": [
+                74,
+                923,
+                957,
+                996
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 1006,
+              "bounds": [
+                74,
+                1018,
+                957,
+                1091
+              ]
+            },
+            {
+              "text": "áááááá",
+              "x": 74,
+              "y": 1101,
+              "bounds": [
+                74,
+                1113,
+                405,
+                1186
+              ]
+            }
+          ],
+          "background": [
+            54,
+            713,
+            1026,
+            1206
+          ],
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 721,
+              "bounds": [
+                74,
+                733,
+                957,
+                806
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 816,
+              "bounds": [
+                74,
+                828,
+                957,
+                901
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 911,
+              "bounds": [
+                74,
+                923,
+                957,
+                996
+              ]
+            },
+            {
+              "text": "áááááááááááááááá",
+              "x": 74,
+              "y": 1006,
+              "bounds": [
+                74,
+                1018,
+                957,
+                1091
+              ]
+            },
+            {
+              "text": "áááááá",
+              "x": 74,
+              "y": 1101,
+              "bounds": [
+                74,
+                1113,
+                405,
+                1186
+              ]
+            }
+          ],
+          "background": [
+            54,
+            713,
+            1026,
+            1206
+          ],
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 141,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 40,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 142,
+      "input": {
+        "op": "layout",
+        "text": "",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "native": {
+        "ok": {
+          "font_size": 90,
+          "lines": [],
+          "background": null,
+          "reduced": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 143,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 40,
+        "position": "bottom"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": 144,
+      "input": {
+        "op": "layout",
+        "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "width": 1080,
+        "height": 1920,
+        "font_size": 90,
+        "position": "center"
+      },
+      "original_stable": true,
+      "original": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "CTA tối đa 140 ký tự."
+        }
+      },
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+function                  cases orig ns/call Rust ns/call      speedup
+metrics                     331         4481        29419  6.6x slower
+
+Timed as callers call it, crossing included. Overall 6.6x slower (geometric mean); 0 of 1 function at least 1.1x faster.
+Do not ship this unit for speed: calling across costs more than the work this function does. Port a bigger unit (this function together with its callers), so one call does more work.

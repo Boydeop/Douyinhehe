@@ -1,0 +1,27 @@
+{
+  "unit": "integrations_oracle.py",
+  "files": 1,
+  "fingerprint": "785fecd207123499",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 63,
+  "cases_hash": "10c10d0f17024445",
+  "coverage": {
+    "lines": 120,
+    "reached": 120,
+    "files": [
+      {
+        "file": "integrations_oracle.py",
+        "lines": 120,
+        "reached": 120,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 63,
+  "dropped": 0,
+  "inapplicable": 0
+}

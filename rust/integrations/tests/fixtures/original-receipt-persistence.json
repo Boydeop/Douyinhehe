@@ -1,0 +1,413 @@
+{
+  "reference": "80ede5664f4b3b0d37368019853272dd572626df",
+  "cases": [
+    {
+      "input": {
+        "op": "submission",
+        "expected": [
+          "a"
+        ],
+        "body": [
+          {
+            "postId": "remote-p",
+            "integration": "a"
+          }
+        ],
+        "fail_accepted": true
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "first": {
+            "ok": false,
+            "type": "OSError",
+            "message": "database is locked"
+          },
+          "retry": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi trước chưa xác định kết quả. Đối soát trong Postiz trước khi gửi lại."
+          },
+          "writes": [
+            {
+              "id": "submission",
+              "status": "sending",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [],
+                "provider_posts": [],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                }
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "accepted",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [
+                  "remote-p"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "accepted"
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "unknown",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [
+                  "remote-p"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "unknown"
+              },
+              "error": "database is locked",
+              "owner_token": "owner"
+            }
+          ],
+          "status": "unknown",
+          "calls": [
+            "upload",
+            "posts"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "op": "submission",
+        "expected": [
+          "a",
+          "b"
+        ],
+        "body": [
+          {
+            "postId": "remote-p",
+            "integration": "a"
+          },
+          {
+            "postId": "remote-q",
+            "integration": "b"
+          }
+        ],
+        "fail_accepted": true
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "first": {
+            "ok": false,
+            "type": "OSError",
+            "message": "database is locked"
+          },
+          "retry": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi trước chưa xác định kết quả. Đối soát trong Postiz trước khi gửi lại."
+          },
+          "writes": [
+            {
+              "id": "submission",
+              "status": "sending",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 2,
+                "provider_ids": [],
+                "provider_posts": [],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                }
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "accepted",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 2,
+                "provider_ids": [
+                  "remote-p",
+                  "remote-q"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  },
+                  {
+                    "post_id": "remote-q",
+                    "integration_id": "b"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "accepted"
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "unknown",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 2,
+                "provider_ids": [
+                  "remote-p",
+                  "remote-q"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  },
+                  {
+                    "post_id": "remote-q",
+                    "integration_id": "b"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "unknown"
+              },
+              "error": "database is locked",
+              "owner_token": "owner"
+            }
+          ],
+          "status": "unknown",
+          "calls": [
+            "upload",
+            "posts"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "op": "submission",
+        "expected": [
+          "a"
+        ],
+        "body": [
+          {
+            "postId": "remote-p",
+            "integration": "a"
+          }
+        ],
+        "fail_accepted": true,
+        "lose_owner": true
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "first": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi đã hết quyền sở hữu."
+          },
+          "retry": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi trước chưa xác định kết quả. Đối soát trong Postiz trước khi gửi lại."
+          },
+          "writes": [
+            {
+              "id": "submission",
+              "status": "sending",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [],
+                "provider_posts": [],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                }
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "accepted",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [
+                  "remote-p"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "accepted"
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "unknown",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 1,
+                "provider_ids": [
+                  "remote-p"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "unknown"
+              },
+              "error": "database is locked",
+              "owner_token": "owner"
+            }
+          ],
+          "status": "sending",
+          "calls": [
+            "upload",
+            "posts"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "op": "submission",
+        "expected": [
+          "a",
+          "b"
+        ],
+        "body": [
+          {
+            "postId": "remote-p",
+            "integration": "a"
+          }
+        ],
+        "lose_owner": true
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "first": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi đã hết quyền sở hữu."
+          },
+          "retry": {
+            "ok": false,
+            "type": "ReconciliationRequired",
+            "message": "Lượt gửi trước chưa xác định kết quả. Đối soát trong Postiz trước khi gửi lại."
+          },
+          "writes": [
+            {
+              "id": "submission",
+              "status": "sending",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 2,
+                "provider_ids": [],
+                "provider_posts": [],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                }
+              },
+              "error": "",
+              "owner_token": "owner"
+            },
+            {
+              "id": "submission",
+              "status": "unknown",
+              "receipt": {
+                "submission_id": "submission",
+                "scheduled_at": "2099-01-01T00:00:00.000Z",
+                "target_count": 2,
+                "provider_ids": [
+                  "remote-p"
+                ],
+                "provider_posts": [
+                  {
+                    "post_id": "remote-p",
+                    "integration_id": "a"
+                  }
+                ],
+                "media": {
+                  "id": "media",
+                  "path": "uploaded"
+                },
+                "status": "unknown"
+              },
+              "error": "Postiz đã nhận lượt gửi nhưng receipt thiếu/trùng kênh hoặc sai cấu trúc. Cần đối soát trước khi gửi lại.",
+              "owner_token": "owner"
+            }
+          ],
+          "status": "sending",
+          "calls": [
+            "upload",
+            "posts"
+          ]
+        }
+      }
+    }
+  ]
+}

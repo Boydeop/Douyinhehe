@@ -1,0 +1,27 @@
+{
+  "unit": "src/douyinhehe/logging_support.py",
+  "files": 4,
+  "fingerprint": "622c4ba48b44f845",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 239,
+  "cases_hash": "befc33d03cd7f5d9",
+  "coverage": {
+    "lines": 60,
+    "reached": 29,
+    "files": [
+      {
+        "file": "src/douyinhehe/logging_support.py",
+        "lines": 60,
+        "reached": 29,
+        "missed": "37, 41-51, 55-62, 64-67, 72-78"
+      }
+    ]
+  },
+  "generated": 239,
+  "dropped": 0,
+  "inapplicable": 0
+}

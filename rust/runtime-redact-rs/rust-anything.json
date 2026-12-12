@@ -1,0 +1,64 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/douyinhehe/logging_support.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "runtime-redact-rs",
+  "exports": [
+    {
+      "name": "redact",
+      "file": "src/douyinhehe/logging_support.py",
+      "line": 26,
+      "params": [
+        {
+          "name": "message",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "secrets",
+          "ts_type": "tuple",
+          "optional": true,
+          "rest": false,
+          "default": "()"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "log_path",
+      "file": "src/douyinhehe/logging_support.py",
+      "line": 36,
+      "reason": "environment-derived path is covered with application filesystem scenarios"
+    },
+    {
+      "name": "write_event",
+      "file": "src/douyinhehe/logging_support.py",
+      "line": 40,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "export_redacted_logs",
+      "file": "src/douyinhehe/logging_support.py",
+      "line": 54,
+      "reason": "filesystem side effects require application and native file-content scenarios"
+    },
+    {
+      "name": "write_exception",
+      "file": "src/douyinhehe/logging_support.py",
+      "line": 70,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

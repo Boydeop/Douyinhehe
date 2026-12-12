@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-11T07:32:25Z",
+  "port": "dab2f202febd3d59",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 59,
+    "total": 59
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "15 lines of Rust for 75 lines of Python (0.2x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_integrations` (../integrations) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "1 test, 2 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built /workspace/Douyinhehe/rust/integrations-contract-rs/python/integrations_contract_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "59 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 59 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 69 of the original's 69 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports contract"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "59/59 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "nothing new to try (0.0s): every input it generated is already in the recording, so only the recorded cases were checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}

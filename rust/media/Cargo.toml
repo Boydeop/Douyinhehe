@@ -1,0 +1,53 @@
+[package]
+name = "douyin_media"
+version = "4.0.0"
+edition = "2024"
+
+[features]
+default = []
+# Opt-in developer measurements; no counters in production builds.
+benchmark-support = []
+test-fixtures = []
+native-ocr = ["dep:opencv", "dep:ort", "dep:ndarray", "dep:geo-clipper", "dep:geo-types"]
+native-asr-cuda = ["native-asr"]
+native-asr = ["dep:douyin_ct2_engine", "dep:hound", "dep:rustfft", "dep:tokenizers", "dep:flate2", "dep:sha1", "dep:ort", "dep:ndarray"]
+
+[dependencies]
+douyin_runtime = { path = "../runtime" }
+douyin_domain = { path = "../domain" }
+douyin_storage = { path = "../storage" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+freetype-rs = { version = "0.38", features = ["bundled"] }
+rustybuzz = "0.20"
+unicode-normalization = "0.1"
+tempfile = "3"
+regex = "1"
+url = "2"
+sha2 = "0.10"
+sha1 = { version = "0.10", optional = true }
+hex = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "json"] }
+opencv = { version = "0.102", default-features = false, features = ["clang-runtime", "imgproc", "geometry"], optional = true }
+geo-clipper = { version = "0.9", optional = true }
+geo-types = { version = "0.7", optional = true }
+ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-24"], optional = true }
+ndarray = { version = "0.17", optional = true }
+douyin_ct2_engine = { path = "../ct2-engine", optional = true }
+hound = { version = "3.5", optional = true }
+rustfft = { version = "6", optional = true }
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }
+flate2 = { version = "1", default-features = false, features = ["zlib"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Media_Speech", "Win32_System_Com", "Win32_System_Ole", "Win32_Foundation", "Win32_System_Variant", "Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+
+[[bin]]
+name = "download_fixture_engine"
+path = "tests/support/download_fixture_engine.rs"
+required-features = ["test-fixtures"]

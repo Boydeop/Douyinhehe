@@ -1,0 +1,1383 @@
+[
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'output_size'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'fit_mode'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'mask_mode'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'brightness'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'contrast'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'saturation'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'trim_start'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'trim_end'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'masks'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'cta'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'source_url'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'subtitle'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'voice'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": "0.2",
+      "contrast": "1",
+      "saturation": "0",
+      "trim_start": "1.25",
+      "trim_end": "3.0",
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.2,
+        "contrast": 1.0,
+        "saturation": 0.0,
+        "trim_start": 1.25,
+        "trim_end": 3.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": false,
+      "contrast": true,
+      "saturation": true,
+      "trim_start": false,
+      "trim_end": false,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": "٠.٢",
+      "contrast": "١_٠",
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.2,
+        "contrast": 10.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": null,
+      "source_url": false,
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "None",
+        "source_url": "False",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": {
+        "x": "y",
+        "一": [
+          true,
+          null,
+          1.0
+        ]
+      },
+      "source_url": 123,
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "{'x': 'y', '一': [True, None, 1.0]}",
+        "source_url": "123",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": null,
+      "cta": "'\" ",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "'\" ",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": false,
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": {},
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": 0,
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": "",
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": "[]",
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": "[{\"x\":0.1,\"y\":0.2,\"width\":0.3,\"height\":0.1}]",
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [
+          {
+            "x": 0.1,
+            "y": 0.2,
+            "width": 0.3,
+            "height": 0.1,
+            "mode": "blur"
+          }
+        ],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": false,
+          "y": 0,
+          "width": 1,
+          "height": 0.1
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [
+          {
+            "x": false,
+            "y": 0,
+            "width": 1,
+            "height": 0.1,
+            "mode": "blur"
+          }
+        ],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": {
+        "invalid": true
+      },
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Mỗi video chỉ hỗ trợ tối đa 12 vùng che."
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": "{}",
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Mỗi video chỉ hỗ trợ tối đa 12 vùng che."
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": "0.1",
+          "y": 0,
+          "width": 0.5,
+          "height": 0.1
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Tọa độ vùng che cần nằm trong [0,1]."
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {}
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "MaskRegion.__init__() missing 4 required positional arguments: 'x', 'y', 'width', and 'height'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": 0
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "MaskRegion.__init__() missing 3 required positional arguments: 'y', 'width', and 'height'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "MaskRegion.__init__() missing 2 required positional arguments: 'width' and 'height'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 0.5
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "MaskRegion.__init__() missing 1 required positional argument: 'height'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.1,
+          "unknown": true
+        }
+      ],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "MaskRegion.__init__() got an unexpected keyword argument 'unknown'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": "bad",
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'bad'"
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        true,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Khung hình video không hợp lệ."
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720.0,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Khung hình video không hợp lệ."
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": "blur",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": "",
+      "extra": "ignored"
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": "blur",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": {
+      "output_size": [
+        720,
+        1280
+      ],
+      "fit_mode": "pad",
+      "mask_mode": null,
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "trim_start": 0.0,
+      "trim_end": 0.0,
+      "masks": [],
+      "cta": "",
+      "source_url": "",
+      "subtitle": "",
+      "voice": ""
+    },
+    "expected": {
+      "ok": {
+        "output_size": [
+          720,
+          1280
+        ],
+        "fit_mode": "pad",
+        "mask_mode": null,
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "trim_start": 0.0,
+        "trim_end": 0.0,
+        "masks": [],
+        "cta": "",
+        "source_url": "",
+        "subtitle": "",
+        "voice": "",
+        "subtitle_asset": null,
+        "voice_asset": null
+      }
+    }
+  },
+  {
+    "input": null,
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "'NoneType' object is not subscriptable"
+      }
+    }
+  },
+  {
+    "input": [],
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "list indices must be integers or slices, not str"
+      }
+    }
+  },
+  {
+    "input": 1,
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "'int' object is not subscriptable"
+      }
+    }
+  },
+  {
+    "input": "state",
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "string indices must be integers, not 'str'"
+      }
+    }
+  }
+]

@@ -1,0 +1,1 @@
+fn main(){let path=std::env::args().nth(1).expect("vocabulary folder"); match douyin_ct2_engine::inspect_vocabulary(std::path::Path::new(&path)){Ok(value)=>println!("{}",serde_json::json!({"tokens":value.tokens,"roundtrip_ids":value.roundtrip_ids})),Err(e)=>{println!("{}",serde_json::json!({"error":e.message,"kind":e.kind}));std::process::exit(1);}}}

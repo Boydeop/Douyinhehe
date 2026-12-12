@@ -1,0 +1,22 @@
+
+# Preserve unified-diff context prefixes in the reviewed tool patch.
+rust/tooling/*.patch -whitespace
+# Shell runners and parity fixtures require stable line endings on Windows.
+*.sh text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+
+# Preserve upstream font licensing verbatim.
+rust/reference/media/fonts/LICENSE.txt -whitespace
+
+# Preserve pinned upstream assembly bytes and hash.
+rust/reference/asr-evidence/svml-probe/svml_z0_log10_s_la.s text eol=lf -whitespace
+
+# Keep raw subprocess diagnostic output verbatim.
+rust/research/native-contract-probes/layout-font-fallback*.txt -whitespace
+
+# Keep pinned native SDK and numerical sources identical on Windows checkout.
+rust/ct2-engine/vendor/** text eol=lf -whitespace
+rust/ct2-engine/native/** text eol=lf
+rust/asr-math/vendor/** text eol=lf -whitespace

@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.86s
+     Running unittests src/lib.rs (/workspace/scratch/douyin-asr-target/debug/build/douyin_media/3d9234818b461072/out/douyin_media-3d9234818b461072)
+
+running 8 tests
+test models::asr::tests::boundary_timestamp_restores_end_to_prior_chunk ... ok
+test models::asr::tests::cancellation_before_inference_preserves_chosen_srt ... ok
+test models::asr::tests::speech_hysteresis_pads_and_skips_short_gaps ... ok
+test models::asr::tests::srt_timestamps_use_python_round_to_even ... ok
+test models::asr::tests::timestamp_split_keeps_seek_and_last_unfinished_window ... ok
+test models::asr::tests::model_aliases_and_cached_revision_do_not_escape_cache ... ok
+test models::asr::tests::model_vocabulary_preserves_timestamp_prompt_ids_and_text_file_conventions ... ok
+test models::asr::tests::feature_config_uses_defaults_and_preserves_supported_overrides ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.05s

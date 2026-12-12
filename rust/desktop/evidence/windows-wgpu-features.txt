@@ -1,0 +1,40 @@
+wgpu-core v27.0.3
+├── wgpu-core feature "default"
+│   └── wgpu v27.0.1
+│       ├── wgpu feature "dx12"
+│       │   ├── douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop)
+│       │   │   └── douyin_desktop feature "default" (command-line)
+│       │   └── douyinhehe-desktop-spike v0.1.0 (/workspace/Douyinhehe/rust/desktop-spike)
+│       │       └── douyinhehe-desktop-spike feature "default"
+│       │           └── douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop) (*)
+│       ├── wgpu feature "std"
+│       │   ├── eframe v0.33.3
+│       │   │   ├── eframe feature "default_fonts"
+│       │   │   │   ├── douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop) (*)
+│       │   │   │   └── douyinhehe-desktop-spike v0.1.0 (/workspace/Douyinhehe/rust/desktop-spike) (*)
+│       │   │   └── eframe feature "wgpu"
+│       │   │       ├── douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop) (*)
+│       │   │       └── douyinhehe-desktop-spike v0.1.0 (/workspace/Douyinhehe/rust/desktop-spike) (*)
+│       │   └── egui-wgpu v0.33.3
+│       │       └── egui-wgpu feature "winit"
+│       │           └── eframe v0.33.3 (*)
+│       │           └── egui-wgpu feature "winit" (*)
+│       └── wgpu feature "wgsl"
+│           └── egui-wgpu v0.33.3 (*)
+├── wgpu-core feature "dx12"
+│   └── wgpu feature "dx12" (*)
+├── wgpu-core feature "portable-atomic"
+│   └── wgpu v27.0.1 (*)
+├── wgpu-core feature "raw-window-handle"
+│   └── wgpu v27.0.1 (*)
+├── wgpu-core feature "renderdoc"
+│   └── wgpu v27.0.1 (*)
+├── wgpu-core feature "std"
+│   ├── wgpu feature "std" (*)
+│   └── wgpu-core feature "default" (*)
+├── wgpu-core feature "wgpu-core-deps-windows-linux-android"
+│   ├── wgpu-core feature "dx12" (*)
+│   └── wgpu-core feature "renderdoc" (*)
+└── wgpu-core feature "wgsl"
+    └── wgpu v27.0.1 (*)
+    └── wgpu feature "wgsl" (*)

@@ -1,0 +1,1 @@
+Rust native desktop capture success=true captures=54/54 pixels_per_point=1.000 null_audio=true output=/workspace/scratch/rust-desktop-ui-final-fixed-100 failure=

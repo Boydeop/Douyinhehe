@@ -1,0 +1,27 @@
+{
+  "unit": "rust/reference/metrics_oracle.py",
+  "files": 1,
+  "fingerprint": "bd5634c50a83c31b",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 331,
+  "cases_hash": "bac37db45ec65a2e",
+  "coverage": {
+    "lines": 3,
+    "reached": 3,
+    "files": [
+      {
+        "file": "rust/reference/metrics_oracle.py",
+        "lines": 3,
+        "reached": 3,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 331,
+  "dropped": 0,
+  "inapplicable": 0
+}

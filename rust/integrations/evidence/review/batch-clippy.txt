@@ -1,0 +1,6 @@
+    Checking douyin_domain v0.1.0 (/workspace/Douyinhehe/rust/domain)
+    Checking douyin_storage v0.1.0 (/workspace/Douyinhehe/rust/storage)
+    Checking douyin_runtime v0.1.0 (/workspace/Douyinhehe/rust/runtime)
+    Checking douyin_media v4.0.0 (/workspace/Douyinhehe/rust/media)
+    Checking douyin_batch v0.1.0 (/workspace/Douyinhehe/rust/batch)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.82s

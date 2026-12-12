@@ -1,0 +1,123 @@
+name: Rust core contracts
+on:
+  push:
+    branches: ['rewrite/rust-feature-parity']
+    paths: ['rust/**', '.github/workflows/rust-core.yml']
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust-core.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-core-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/core-target
+      CARGO_BUILD_JOBS: '2'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Native storage prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev pkg-config ffmpeg
+      - name: Windows media prerequisites
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+      - uses: Swatinem/rust-cache@v2
+        env:
+          CACHE_ON_FAILURE: 'true'
+        with:
+          workspaces: |
+            rust/redaction -> ../../core-target
+            rust/domain -> ../../core-target
+            rust/storage -> ../../core-target
+            rust/runtime -> ../../core-target
+            rust/integrations -> ../../core-target
+            rust/batch -> ../../core-target
+            rust/f2-worker -> ../../core-target
+          save-if: 'true'
+          key: native-core-${{ matrix.os }}-v1
+      - name: Linux format, clippy and actual native contracts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          task_failed=0
+          for crate in redaction domain storage runtime integrations batch f2-worker; do
+            manifest="rust/$crate/Cargo.toml"
+            features=()
+            if [[ "$crate" == f2-worker ]]; then features=(--features test-fixtures); fi
+            bash rust/tooling/ci-command.sh cargo fmt --manifest-path "$manifest" --check || task_failed=1
+            bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path "$manifest" "${features[@]}" --all-targets -- -D warnings || task_failed=1
+            bash rust/tooling/ci-command.sh cargo test --locked --manifest-path "$manifest" "${features[@]}" --no-fail-fast || task_failed=1
+          done
+          exit "$task_failed"
+      - name: Paired Windows same-length asset integrity diagnostics
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./rust/desktop-spike/ci/checked.ps1
+          $evidence = Join-Path $env:RUNNER_TEMP 'core-contract-evidence'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          $env:PYTHONPATH = 'src'
+          Invoke-DouyinChecked 'Original integrity probe' { & python rust/storage/tests/diagnostics/original_file_integrity.py | Set-Content -Encoding utf8 (Join-Path $evidence 'original-file-integrity.json') } $evidence
+          Invoke-DouyinChecked 'Native integrity probe' { & cargo run --locked --manifest-path rust/storage/Cargo.toml --example file_integrity_probe | Set-Content -Encoding utf8 (Join-Path $evidence 'native-file-integrity.json') } $evidence
+          Invoke-DouyinChecked 'Summarize paired integrity probes' { & python rust/storage/tests/diagnostics/summarize_file_integrity.py (Join-Path $evidence 'original-file-integrity.json') (Join-Path $evidence 'native-file-integrity.json') } $evidence
+      - name: Windows format, clippy and actual native contracts
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = $linker
+          . ./rust/desktop-spike/ci/checked.ps1
+          . ./rust/packaging/native_font_headers.ps1
+          $evidence = Join-Path $env:RUNNER_TEMP 'core-contract-evidence'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          $failed = $false
+          foreach ($crate in @('redaction','domain','storage','runtime','integrations','batch','f2-worker')) {
+            $manifest = "rust/$crate/Cargo.toml"
+            if ($crate -eq 'batch') {
+              try { Set-DouyinNativeFontHeaders -ManifestPath $manifest -Evidence $evidence -Target x86_64-pc-windows-msvc } catch { Write-Host $_; $failed = $true }
+            }
+            $features = @()
+            if ($crate -eq 'f2-worker') { $features = @('--features','test-fixtures') }
+            try { Invoke-DouyinChecked "$crate formatting" { & cargo fmt --manifest-path $manifest --check } $evidence } catch { Write-Host $_; $failed = $true }
+            try { Invoke-DouyinChecked "$crate clippy" { & cargo clippy --locked --manifest-path $manifest @features --all-targets -- -D warnings } $evidence } catch { Write-Host $_; $failed = $true }
+            try { Invoke-DouyinChecked "$crate contracts" { & cargo test --locked --manifest-path $manifest @features --no-fail-fast } $evidence } catch { Write-Host $_; $failed = $true }
+          }
+          if ($failed) { throw 'Native core checks failed; see individual command annotations.' }
+      - name: Preserve core contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-core-${{ matrix.os }}
+          path: ${{ runner.temp }}/core-contract-evidence/
+          if-no-files-found: warn

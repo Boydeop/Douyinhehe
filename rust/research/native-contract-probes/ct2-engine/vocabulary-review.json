@@ -1,0 +1,243 @@
+{
+  "native_sdk_version": "4.9.1",
+  "abi": 2,
+  "fixtures": 15,
+  "matched": 15,
+  "capacity_errors_preserve_output": true,
+  "relative_rust_client_loads": 3,
+  "windows_execution": "not performed; native ModelFileReader owns Windows CRT handling",
+  "results": [
+    {
+      "fixture": "json_timestamp",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "tokens": [
+          "a",
+          "<|endoftext|>",
+          "<|notimestamps|>",
+          "<|0.00|>",
+          "<|0.02|>"
+        ]
+      }
+    },
+    {
+      "fixture": "json_append_eot",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "a",
+          "b",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "json_empty",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0
+        ],
+        "tokens": [
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "json_duplicates",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          0,
+          2
+        ],
+        "tokens": [
+          "a",
+          "a",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "json_duplicate_eot",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          0
+        ],
+        "tokens": [
+          "<|endoftext|>",
+          "a",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "json_bom",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1
+        ],
+        "tokens": [
+          "a",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_empty",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0
+        ],
+        "tokens": [
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_lf",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "a",
+          "b",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_all_crlf",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "a",
+          "b",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_mixed_crlf_lf",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "tokens": [
+          "a\r",
+          "b",
+          "",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_double_cr",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "a\r",
+          "b",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_final_cr",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1
+        ],
+        "tokens": [
+          "a",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_incomplete_line",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "a",
+          "b",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_emptyline",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1
+        ],
+        "tokens": [
+          "",
+          "<|endoftext|>"
+        ]
+      }
+    },
+    {
+      "fixture": "text_blank_cr",
+      "matched": true,
+      "answer": {
+        "roundtrip_ids": [
+          0,
+          1,
+          2
+        ],
+        "tokens": [
+          "\r",
+          "",
+          "<|endoftext|>"
+        ]
+      }
+    }
+  ]
+}

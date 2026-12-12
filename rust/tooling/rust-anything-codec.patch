@@ -1,0 +1,396 @@
+diff --git a/src/codegen_py.rs b/src/codegen_py.rs
+index 6b2bc97..151c215 100644
+--- a/src/codegen_py.rs
++++ b/src/codegen_py.rs
+@@ -1162,7 +1162,10 @@ def _enc(v):
+         return {"$bytes": list(bytes(v))}
+     if isinstance(v, dict):
+         if all(isinstance(k, str) for k in v):
+-            return {k: _enc(x) for k, x in v.items()}
++            plain = {k: _enc(x) for k, x in v.items()}
++            if (len(plain) == 1 and next(iter(plain)).startswith("$")) or set(plain) == {"$object", "attrs"}:
++                return {"$dict": [[k, x] for k, x in plain.items()]}
++            return plain
+         return {"$dict": [[_enc(k), _enc(x)] for k, x in v.items()]}
+     return {"$repr": repr(v)}
+ 
+@@ -1326,14 +1329,14 @@ fn marked(key: &str, inner: Value) -> Value {
+     Value::Object(Map::from_iter([(key.to_string(), inner)]))
+ }
+ 
+-fn items(obj: &Bound<'_, PyAny>) -> Result<Vec<Value>, String> {
++fn items(obj: &Bound<'_, PyAny>, escape_dicts: bool) -> Result<Vec<Value>, String> {
+     let size = match obj.cast::<PyList>() {
+         Ok(list) => list.len(),
+         Err(_) => obj.cast::<PyTuple>().map_or(0, |t| t.len()),
+     };
+     let mut out = Vec::with_capacity(size);
+     for item in obj.try_iter().map_err(|e| e.to_string())? {
+-        out.push(from_py(&item.map_err(|e| e.to_string())?)?);
++        out.push(encode_py(&item.map_err(|e| e.to_string())?, escape_dicts)?);
+     }
+     Ok(out)
+ }
+@@ -1414,6 +1417,12 @@ fn py_string_value(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+ 
+ /// A Python object as a JSON value.
+ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
++    encode_py(obj, true)
++}
++
++// `Value` uses the transport representation. Custom serde types instead need ordinary maps:
++// their fields may legitimately have reserved names such as `$num`.
++fn encode_py(obj: &Bound<'_, PyAny>, escape_dicts: bool) -> Result<Value, String> {
+     if obj.is_none() {
+         return Ok(Value::Null);
+     }
+@@ -1452,13 +1461,13 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
+             return Ok(json!({"$cycle": true}));
+         };
+-        return Ok(Value::Array(items(obj)?));
++        return Ok(Value::Array(items(obj, escape_dicts)?));
+     }
+     if obj.is_instance_of::<PyTuple>() {
+         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
+             return Ok(json!({"$cycle": true}));
+         };
+-        return Ok(marked("$tuple", Value::Array(items(obj)?)));
++        return Ok(marked("$tuple", Value::Array(items(obj, escape_dicts)?)));
+     }
+     if obj.is_instance_of::<PyDict>() {
+         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
+@@ -1467,14 +1476,18 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+         let dict = obj.cast::<PyDict>().map_err(|e| e.to_string())?;
+         let mut entries: Vec<(Result<String, Value>, Value)> = Vec::with_capacity(dict.len());
+         for (k, v) in dict.iter() {
+-            let value = from_py(&v)?;
++            let value = encode_py(&v, escape_dicts)?;
+             let key = match k.extract::<String>() {
+                 Ok(key) => Ok(key),
+-                Err(_) => Err(from_py(&k)?),
++                Err(_) => Err(encode_py(&k, escape_dicts)?),
+             };
+             entries.push((key, value));
+         }
+-        return Ok(if entries.iter().all(|(k, _)| k.is_ok()) {
++        let marker_shaped = (entries.len() == 1 && entries[0].0.as_ref().is_ok_and(|key| key.starts_with('$')))
++            || (entries.len() == 2
++                && entries.iter().any(|(key, _)| key.as_deref() == Ok("$object"))
++                && entries.iter().any(|(key, _)| key.as_deref() == Ok("attrs")));
++        return Ok(if entries.iter().all(|(k, _)| k.is_ok()) && !(escape_dicts && marker_shaped) {
+             Value::Object(entries.into_iter().filter_map(|(k, v)| Some((k.ok()?, v))).collect::<Map<_, _>>())
+         } else {
+             let pairs: Vec<Value> = entries
+@@ -1485,7 +1498,7 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+         });
+     }
+     if obj.is_instance_of::<PySet>() || obj.is_instance_of::<PyFrozenSet>() {
+-        return Ok(marked("$set", Value::Array(items(obj)?)));
++        return Ok(marked("$set", Value::Array(items(obj, escape_dicts)?)));
+     }
+     if let Some(bytes) = extract_bytes(obj) {
+         return Ok(json!({"$bytes": bytes?}));
+@@ -1507,7 +1520,7 @@ pub fn from_py(obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+         let Some(_guard) = enter_cycle(obj.as_ptr() as usize) else {
+             return Ok(json!({"$cycle": true}));
+         };
+-        let attrs = from_py(&fields)?;
++        let attrs = encode_py(&fields, escape_dicts)?;
+         let name = obj.get_type().name().map_err(|e| e.to_string())?;
+         return Ok(Value::Object(Map::from_iter([
+             ("$object".to_string(), Value::String(name.to_string())),
+@@ -1571,8 +1584,11 @@ fn path_to_py(py: Python<'_>, path: &std::path::Path) -> PyResult<Py<PyAny>> {
+ }
+ 
+ /// A structured argument, converted to the port's parameter type.
++/// Retains ordinary dictionaries for serde's named fields. A `Value` nested inside a custom
++/// serde type retains the legacy marker ambiguity; use `FromPy`'s direct `Value` conversion
++/// (also in `Vec`, `Option` and `HashMap`) when marker-shaped dictionaries must be escaped.
+ pub fn arg<T: serde::de::DeserializeOwned>(obj: &Bound<'_, PyAny>) -> Result<T, String> {
+-    let value = from_py(obj)?;
++    let value = encode_py(obj, false)?;
+     let lone = holds_utf16(&value);
+     serde_json::from_value(value).map_err(|e| {
+         if lone && e.to_string().starts_with("invalid type: map, expected a string") {
+@@ -3075,4 +3091,47 @@ print('ok')
+             String::from_utf8_lossy(&ran.stderr)
+         );
+     }
++
++    #[test]
++    fn wrapper_codec_preserves_ordinary_marker_shaped_dicts() {
++        let script = format!(
++            "{CODEC_PY}\n{}",
++            r#"
++values = [
++    {"$num": "NaN"}, {"$int": "7"}, {"$tuple": []}, {"$set": []},
++    {"$bytes": [65]}, {"$dict": []}, {"$object": "Point", "attrs": {"x": 1}},
++    {"$object": {"$num": "NaN"}}, {"$future-marker": 1},
++    {"nested": [{"$int": "7"}, {"$dict": [["$tuple", []]]}]},
++]
++for value in values:
++    encoded = _enc(value)
++    assert _dec(encoded) == value, (value, encoded, _dec(encoded))
++    assert _enc(_dec(encoded)) == encoded
++assert _enc({"$num": "NaN"}) != _enc(_math.nan)
++assert _enc({"$tuple": []}) != _enc(())
++assert _math.isnan(_dec(_enc(_math.nan)))
++assert _dec(_enc((1, 2))) == (1, 2)
++assert _dec(_enc({1: "one"})) == {1: "one"}
++"#
++        );
++        let python = if std::process::Command::new("python3")
++            .arg("--version")
++            .output()
++            .is_ok_and(|o| o.status.success())
++        {
++            "python3"
++        } else {
++            "python"
++        };
++        let output = std::process::Command::new(python)
++            .arg("-c")
++            .arg(script)
++            .output()
++            .unwrap();
++        assert!(
++            output.status.success(),
++            "{}",
++            String::from_utf8_lossy(&output.stderr)
++        );
++    }
+ }
+diff --git a/src/harness_py.rs b/src/harness_py.rs
+index 14c8d01..9cdb54e 100644
+--- a/src/harness_py.rs
++++ b/src/harness_py.rs
+@@ -332,7 +332,12 @@ def enc(v, stack=()):
+     if isinstance(v, dict):
+         keys = [enc(k, stack) for k in v]
+         if all(isinstance(k, str) for k in keys):
+-            return {k: enc(x, stack) for k, x in zip(keys, v.values())}
++            plain = {k: enc(x, stack) for k, x in zip(keys, v.values())}
++            # An ordinary dict must not revive as a transport value or dataclass.
++            # The existing pair-form dict marker preserves its literal keys.
++            if (len(plain) == 1 and next(iter(plain)).startswith("$")) or set(plain) == {"$object", "attrs"}:
++                return {"$dict": [[k, x] for k, x in plain.items()]}
++            return plain
+         return {"$dict": [[k, enc(x, stack)] for k, x in zip(keys, v.values())]}
+     by_value = standard_value(v, stack)
+     if by_value is not None:
+@@ -1111,4 +1116,65 @@ print(json.dumps(out))
+             assert_eq!(ok, &Value::Bool(true), "{name}: {checks:?}");
+         }
+     }
++
++    #[test]
++    fn ordinary_python_dicts_cannot_collide_with_transport_markers() {
++        if !Command::new(python())
++            .arg("--version")
++            .output()
++            .is_ok_and(|o| o.status.success())
++        {
++            return;
++        }
++        let dir = std::env::temp_dir().join(format!(
++            "rust-anything-python-marker-dicts-{}",
++            std::process::id()
++        ));
++        std::fs::create_dir_all(&dir).unwrap();
++        let driver = dir.join("driver.py");
++        std::fs::write(&driver, DRIVER_PY).unwrap();
++        let output = Command::new(python())
++            .arg("-c")
++            .arg(
++                r#"
++import importlib.util, sys, math, dataclasses
++spec = importlib.util.spec_from_file_location("driver", sys.argv[1])
++m = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(m)
++@dataclasses.dataclass
++class Point:
++    x: int
++literal = [
++    {"$num": "NaN"}, {"$int": "7"}, {"$float": "1.0"}, {"$tuple": []},
++    {"$set": []}, {"$bytes": [65]}, {"$dict": []}, {"$path": "abc"},
++    {"$utf16": [65]}, {"$codepoints": [65]}, {"$object": "Point"},
++    {"$object": "Point", "attrs": {"x": 1}}, {"$cycle": True},
++    {"$decimal": "1.2"}, {"$future-marker": {"$num": "NaN"}},
++    {"nested": [{"$int": "7"}, {"$dict": [["$tuple", []]]}]},
++]
++for value in literal:
++    encoded = m.enc(value)
++    assert m.dec(encoded) == value, (value, encoded, m.dec(encoded))
++    assert m.enc(m.dec(encoded)) == encoded
++assert m.enc({"$num": "NaN"}) != m.enc(math.nan)
++assert m.enc({"$int": "7"}) != m.enc(7)
++assert m.enc({"$tuple": []}) != m.enc(())
++assert m.enc({"$object": "Point", "attrs": {"x": 1}}) != m.enc(Point(1))
++assert m.dec(m.enc(Point({"$num": "NaN"}))) == Point({"$num": "NaN"})
++assert math.isnan(m.dec(m.enc(math.nan)))
++assert m.dec(m.enc((1, 2))) == (1, 2)
++assert m.dec(m.enc({1: "one"})) == {1: "one"}
++print("marker dictionaries remain ordinary dictionaries")
++"#,
++            )
++            .arg(&driver)
++            .output()
++            .unwrap();
++        let _ = std::fs::remove_dir_all(&dir);
++        assert!(
++            output.status.success(),
++            "{}",
++            String::from_utf8_lossy(&output.stderr)
++        );
++    }
+ }
+diff --git a/tests/python_marker_dictionaries.rs b/tests/python_marker_dictionaries.rs
+new file mode 100644
+index 0000000..e3d28a0
+--- /dev/null
++++ b/tests/python_marker_dictionaries.rs
+@@ -0,0 +1,143 @@
++//! Ordinary dictionaries in the Value transport must not become special values.
++//! Custom serde arguments retain their existing map shape. Exercise real generated bindings.
++mod common;
++
++use rust_anything::{
++    bridge::{self, Kind},
++    harness,
++};
++use std::{fs, process::Command};
++
++#[test]
++fn generated_pyo3_bridge_round_trips_literals_and_actual_special_values() {
++    let Some(python) = common::python() else {
++        return;
++    };
++    let scratch = common::Scratch::new(std::env::temp_dir().join(format!(
++        "rust-anything-py-marker-dicts-{}",
++        std::process::id()
++    )));
++    fs::write(
++        scratch.join("pyproject.toml"),
++        "[project]\nname = \"marker-dicts\"\nversion = \"0.1.0\"\n",
++    )
++    .unwrap();
++    fs::write(
++        scratch.join("identity.py"),
++        "def identity(value: dict) -> dict:\n    return value\ndef reserved(value: dict) -> str:\n    return value[\"$num\"]\ndef nested(value: dict) -> str:\n    return value[\"typed\"][\"$num\"]\ndef flattened(value: dict) -> str:\n    return value[\"$num\"]\ndef untagged(value: dict) -> str:\n    return value[\"$num\"]\ndef values(value: list) -> list:\n    return value\ndef optional(value=None):\n    return value\ndef mapping(value: dict) -> dict:\n    return value\n",
++    )
++    .unwrap();
++    let dir = scratch.join("rust/identity-rs");
++    bridge::bridge(&bridge::Options {
++        root: &scratch,
++        unit: "identity.py",
++        kind: Some(Kind::Pyo3),
++        out: Some(dir.clone()),
++        name: Some("identity-rs".into()),
++        force: false,
++        keep: Vec::new(),
++        lang: None,
++        batch: Vec::new(),
++        as_json: Vec::new(),
++        allocator: Default::default(),
++    })
++    .unwrap();
++    fs::write(dir.join("src/port.rs"), r#"
++pub fn identity(value: serde_json::Value) -> Result<serde_json::Value, String> { Ok(value) }
++#[derive(serde::Deserialize)]
++pub struct Reserved { #[serde(rename = "$num")] value: String }
++pub fn reserved(value: Reserved) -> String { value.value }
++#[derive(serde::Deserialize)]
++pub struct Nested { typed: Reserved, raw: serde_json::Value }
++pub fn nested(value: Nested) -> String {
++    assert_eq!(value.raw, serde_json::json!({"plain": [1, "two"]}));
++    value.typed.value
++}
++#[derive(serde::Deserialize)]
++pub struct Flattened { #[serde(flatten)] value: Reserved }
++pub fn flattened(value: Flattened) -> String { value.value.value }
++#[derive(serde::Deserialize)]
++#[serde(untagged)]
++pub enum Untagged { Reserved(Reserved), Text(String) }
++pub fn untagged(value: Untagged) -> String {
++    match value { Untagged::Reserved(value) => value.value, Untagged::Text(value) => value }
++}
++pub fn values(value: Vec<serde_json::Value>) -> Vec<serde_json::Value> { value }
++pub fn optional(value: Option<serde_json::Value>) -> Option<serde_json::Value> { value }
++pub fn mapping(value: std::collections::HashMap<String, serde_json::Value>) -> std::collections::HashMap<String, serde_json::Value> { value }
++"#).unwrap();
++    let cargo = dir.join("Cargo.toml");
++    let config = fs::read_to_string(&cargo).unwrap();
++    fs::write(
++        cargo,
++        config.replace(
++            "serde = \"1\"",
++            "serde = { version = \"1\", features = [\"derive\"] }",
++        ),
++    )
++    .unwrap();
++    bridge::refresh(&dir).unwrap();
++    harness::build(&dir).unwrap();
++    let script = r#"
++import sys, math, struct, pathlib
++sys.path.insert(0, sys.argv[1])
++from identity_rs import identity, reserved, nested, values, optional, mapping, flattened, untagged
++def shape(value):
++    if isinstance(value, float):
++        return ("float", "nan" if math.isnan(value) else struct.pack("d", value).hex())
++    if isinstance(value, dict):
++        return ("dict", [(shape(k), shape(v)) for k, v in value.items()])
++    if isinstance(value, (list, tuple)):
++        return (type(value).__name__, [shape(x) for x in value])
++    if isinstance(value, set):
++        return ("set", sorted(shape(x) for x in value))
++    return (type(value).__name__, value)
++literal = [
++    {"$num": "NaN"}, {"$num": "Infinity"}, {"$int": "7"},
++    {"$tuple": []}, {"$set": []}, {"$bytes": [65]}, {"$dict": []},
++    {"$path": "abc"}, {"$utf16": [65]}, {"$codepoints": [65]},
++    {"$object": "Point"}, {"$object": "Point", "attrs": {"x": 1}},
++    {"$object": {"$num": "NaN"}}, {"$future-marker": 1},
++    {"attrs": {"$bytes": [0, 255]}, "$object": "Point"},
++    {"$dict": [["$dict", [["$num", "NaN"]]]]},
++    {"nested": [{"$int": "7"}, {"$dict": [["$tuple", []]]}]},
++]
++actual = [
++    math.nan, math.inf, -math.inf, -0.0, 1 << 100, -(1 << 100), (),
++    (1, {"$int": "7"}), {1, 2}, bytes([0, 65, 255]),
++    {1: "one", (2, 3): {"$num": "NaN"}, b"key": "bytes"},
++    "\ud800", "\ud800\udc00", "a\udc00\U00010000", {"\ud800": {"$tuple": []}},
++    pathlib.Path("/tmp/codec-path"),
++]
++for value in literal + actual:
++    result = identity(value)
++    assert shape(result) == shape(value), (value, result, shape(value), shape(result))
++assert reserved({"$num": "literal"}) == "literal"
++assert flattened({"$num": "literal"}) == "literal"
++assert untagged({"$num": "literal"}) == "literal"
++assert nested({"typed": {"$num": "literal"}, "raw": {"plain": [1, "two"]}}) == "literal"
++for raw in literal + actual:
++    assert shape(values([raw])) == shape([raw])
++    assert shape(optional(raw)) == shape(raw)
++    assert shape(mapping({"item": raw})) == shape({"item": raw})
++assert optional(None) is None
++class Point:
++    def __init__(self, x):
++        self.x = x
++assert identity(Point({"$num": "NaN"})) == {"$object": "Point", "attrs": {"x": {"$num": "NaN"}}}
++mixed = {"literal": literal, "actual": actual}
++assert shape(identity(mixed)) == shape(mixed)
++print("native conversion distinguishes literal dictionaries from special values")
++"#;
++    let output = Command::new(python)
++        .arg("-c")
++        .arg(script)
++        .arg(dir.join("python"))
++        .output()
++        .unwrap();
++    assert!(
++        output.status.success(),
++        "{}",
++        String::from_utf8_lossy(&output.stderr)
++    );
++}

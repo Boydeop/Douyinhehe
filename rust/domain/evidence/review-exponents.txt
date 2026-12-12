@@ -1,0 +1,6 @@
+1e-9223372036854775807 ValueError:Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>] [0, '{"error":{"kind":"ValueError","message":"Dòng 1 không hợp lệ: [<class \'decimal.InvalidOperation\'>]"}}\n', '']
+1e-9223372036854775806 ValueError:Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>] [0, '{"error":{"kind":"ValueError","message":"Dòng 1 không hợp lệ: [<class \'decimal.InvalidOperation\'>]"}}\n', '']
+1e-9223372036854775781 ValueError:Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>] [0, '{"error":{"kind":"ValueError","message":"Dòng 1 không hợp lệ: [<class \'decimal.InvalidOperation\'>]"}}\n', '']
+1e9223372036854775806 ValueError:Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>] [0, '{"error":{"kind":"ValueError","message":"Dòng 1 không hợp lệ: [<class \'decimal.InvalidOperation\'>]"}}\n', '']
+1e999999999999999999 Overflow:[<class 'decimal.Overflow'>] [0, '{"error":{"kind":"decimal.Overflow","message":"[<class \'decimal.Overflow\'>]"}}\n', '']
+0e-9223372036854775807 ValueError:Dòng 1 không hợp lệ: [<class 'decimal.InvalidOperation'>] [0, '{"error":{"kind":"ValueError","message":"Dòng 1 không hợp lệ: [<class \'decimal.InvalidOperation\'>]"}}\n', '']

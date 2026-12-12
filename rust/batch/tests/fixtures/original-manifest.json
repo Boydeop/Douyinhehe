@@ -1,0 +1,740 @@
+{
+  "reference_commit": "80ede5664f4b3b0d37368019853272dd572626df",
+  "base": "/workspace/scratch/batch-original-fixtures/inputs",
+  "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+  "subtitle": "/workspace/scratch/batch-original-fixtures/inputs/../字幕.srt",
+  "video_bytes": [
+    111,
+    114,
+    105,
+    103,
+    105,
+    110,
+    97,
+    108,
+    32,
+    115,
+    111,
+    117,
+    114,
+    99,
+    101,
+    32,
+    102,
+    105,
+    120,
+    116,
+    117,
+    114,
+    101,
+    0,
+    118,
+    105,
+    100,
+    101,
+    111
+  ],
+  "subtitle_text": "1\n00:00:00,000 --> 00:00:01,000\n字幕\n",
+  "rows": [
+    {
+      "name": "defaults",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "zero-and-null",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "trim_start": 0,
+        "trim_end": 0
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 0.0,
+          "saturation": 0.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "explicit-null-defaults",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "brightness": null,
+        "contrast": null,
+        "saturation": null,
+        "trim_start": null,
+        "trim_end": null
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "csv-strings",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": " Có ",
+        "derivative": "yes",
+        "saturation": "0",
+        "contrast": "1.25",
+        "trim_end": ""
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.25,
+          "saturation": 0.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "bool-number-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "saturation": false
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "saturation cần là số."
+      }
+    },
+    {
+      "name": "null-permission-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": null,
+        "derivative": true
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "commercial phải là true/false"
+      }
+    },
+    {
+      "name": "empty-number-default",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": " \t "
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "python-blank-controls-default",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "\u001c"
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "python-numeric-underscores",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "trim_start": "1_000"
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 1000.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "python-unicode-digits",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "١.٢٥"
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.25,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "invalid-number-text",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "brightness": "oops"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'oops'"
+      }
+    },
+    {
+      "name": "string-coercion",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "niche": 42,
+        "cta": true
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "42",
+          "fit": "crop",
+          "cta": "True",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "nonblank-c0-number-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "\u001c1\u001c"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '\\x1c1\\x1c'"
+      }
+    },
+    {
+      "name": "unicode-underscore-exponent",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "١_٢.٥e-١"
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.25,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "underscore-leading-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "_1"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '_1'"
+      }
+    },
+    {
+      "name": "underscore-double-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1__0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1__0'"
+      }
+    },
+    {
+      "name": "underscore-dot-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1_.0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1_.0'"
+      }
+    },
+    {
+      "name": "underscore-exponent-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1e_0"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1e_0'"
+      }
+    },
+    {
+      "name": "underscore-trailing-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1_"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '1_'"
+      }
+    },
+    {
+      "name": "nondecimal-number-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "²"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '²'"
+      }
+    },
+    {
+      "name": "nan-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "NaN"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "infinity-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "infinity"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "unicode-blank-default",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": " "
+      },
+      "answer": {
+        "ok": true,
+        "payload": {
+          "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+          "original_url": "local://fixture",
+          "commercial": true,
+          "derivative": true,
+          "platforms": "facebook,tiktok,youtube,instagram,threads",
+          "niche": "",
+          "fit": "crop",
+          "cta": "",
+          "subtitle": null,
+          "brightness": 0.0,
+          "contrast": 1.0,
+          "saturation": 1.0,
+          "expires_on": "",
+          "masks": "",
+          "trim_start": 0.0,
+          "trim_end": null,
+          "creator": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "name": "float-overflow-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "1e400"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "contrast cần là số hữu hạn."
+      }
+    },
+    {
+      "name": "int-overflow-rejected",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "answer": {
+        "ok": false,
+        "kind": "OverflowError",
+        "message": "int too large to convert to float"
+      }
+    },
+    {
+      "name": "apostrophe-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a'b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: \"a'b\""
+      }
+    },
+    {
+      "name": "double-quote-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a\"b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'a\"b'"
+      }
+    },
+    {
+      "name": "both-quote-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "a'\"b"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: 'a\\'\"b'"
+      }
+    },
+    {
+      "name": "control-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": "\n'bad'\t"
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: \"\\n'bad'\\t\""
+      }
+    },
+    {
+      "name": "private-use-error-repr",
+      "input": {
+        "file": "video.mp4",
+        "original_url": "local://fixture",
+        "commercial": true,
+        "derivative": true,
+        "contrast": ""
+      },
+      "answer": {
+        "ok": false,
+        "kind": "ValueError",
+        "message": "could not convert string to float: '\\ue000'"
+      }
+    }
+  ],
+  "key_case": {
+    "input": {
+      "file": "video.mp4",
+      "original_url": "local://fixture",
+      "commercial": true,
+      "derivative": true,
+      "subtitle": "../字幕.srt",
+      "brightness": 0,
+      "contrast": 1,
+      "saturation": 0,
+      "masks": [
+        {
+          "width": 0.2,
+          "x": 0.1,
+          "height": 0.1,
+          "y": 0.7,
+          "mode": "blur"
+        }
+      ]
+    },
+    "payload": {
+      "file": "/workspace/scratch/batch-original-fixtures/inputs/video.mp4",
+      "original_url": "local://fixture",
+      "commercial": true,
+      "derivative": true,
+      "platforms": "facebook,tiktok,youtube,instagram,threads",
+      "niche": "",
+      "fit": "crop",
+      "cta": "",
+      "subtitle": "/workspace/scratch/batch-original-fixtures/inputs/../字幕.srt",
+      "brightness": 0.0,
+      "contrast": 1.0,
+      "saturation": 0.0,
+      "expires_on": "",
+      "masks": "[{\"width\": 0.2, \"x\": 0.1, \"height\": 0.1, \"y\": 0.7, \"mode\": \"blur\"}]",
+      "trim_start": 0.0,
+      "trim_end": null,
+      "creator": "",
+      "evidence": ""
+    },
+    "preimage": "douyinhehe-v4-render\u0000{\"brightness\": 0.0, \"commercial\": true, \"contrast\": 1.0, \"creator\": \"\", \"cta\": \"\", \"derivative\": true, \"evidence\": \"\", \"expires_on\": \"\", \"file\": \"/workspace/scratch/batch-original-fixtures/inputs/video.mp4\", \"fit\": \"crop\", \"input_sha256\": {\"file\": \"75c82f01e906269aa9077fc293d58f4e04dd82244da0dbac5bdd0c9c1a7bfa91\", \"subtitle\": \"398a1c400b0ae9a28d6e8a38b36ee961c34128ddd6f736bffd25b04709d6becc\"}, \"masks\": \"[{\\\"width\\\": 0.2, \\\"x\\\": 0.1, \\\"height\\\": 0.1, \\\"y\\\": 0.7, \\\"mode\\\": \\\"blur\\\"}]\", \"niche\": \"\", \"original_url\": \"local://fixture\", \"platforms\": \"facebook,tiktok,youtube,instagram,threads\", \"saturation\": 0.0, \"subtitle\": \"/workspace/scratch/batch-original-fixtures/inputs/../字幕.srt\", \"trim_end\": null, \"trim_start\": 0.0}",
+    "key": "39cb5a780e0c93df0a7fa0727e9db1bfc07c703871ffcb5689662311ef4a466a"
+  }
+}

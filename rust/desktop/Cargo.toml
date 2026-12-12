@@ -1,0 +1,45 @@
+[package]
+name = "douyin_desktop"
+version = "4.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+default = []
+benchmark-support = []
+native-models = ["douyin_media/native-ocr", "douyin_media/native-asr"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+crossbeam-channel = "0.5"
+eframe = { version = "0.33", default-features = false, features = ["default_fonts"] }
+egui_extras = { version = "0.33", default-features = false, features = ["datepicker"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rfd = "0.15"
+regex = "1"
+unicode-casefold = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+douyin_runtime = { path = "../runtime" }
+douyin_storage = { path = "../storage" }
+douyin_domain = { path = "../domain" }
+douyin_media = { path = "../media" }
+douyin_integrations = { path = "../integrations" }
+douyin_batch = { path = "../batch" }
+douyinhehe-desktop-spike = { path = "../desktop-spike" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# eframe/wgpu with default-features=false does not select a native backend.
+wgpu = { version = "27.0.1", default-features = false, features = ["dx12"] }
+eframe = { version = "0.33", default-features = false, features = ["wgpu"] }
+
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+eframe = { version = "0.33", default-features = false, features = ["glow", "x11"] }
+
+[dev-dependencies]

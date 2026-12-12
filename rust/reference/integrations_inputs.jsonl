@@ -1,0 +1,54 @@
+{"fn": "contract", "args": [{"op": "url", "value": "https://api.postiz.com"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test/path///"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "http://host.test"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://u:p@host.test"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test?q=1"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test/#x"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "bad"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test?"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test#"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test:99999"}]}
+{"fn": "contract", "args": [{"op": "url", "value": "https://host.test:wrong"}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": null, "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": {"id": "bad"}, "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "b"}, {"postId": "q", "integration": "a"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}, {"postId": "p", "integration": "b"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}, {"postId": "q", "integration": "a"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "", "integration": "b"}, {"postId": "p", "integration": "a"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [3, {"postId": "p", "integration": "a"}], "expected": ["a", "b"]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": " raw ", "integration": "a"}], "expected": ["a"]}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"n": {"type": ["null", "integer"]}}}, "enabled": ["n"], "values": {"n": 3}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"n": {"type": ["null", "integer"]}}}, "values": {"n": 3}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string"}}, "required": ["title"]}, "values": {"title": "   "}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string"}}, "required": ["title"]}, "values": {"title": "  Tiếng Việt  "}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"count": {"type": "integer", "minimum": 1, "maximum": 5}}, "required": ["count"]}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string", "enum": ["one", "two"]}}, "required": ["title"]}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string", "enum": ["one", "two"]}}, "required": ["title"]}, "values": {"title": "two"}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"data": {"type": "object"}}, "required": ["data"]}, "values": {"data": "{\"a\":1}"}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {}}, "error": "Schema unavailable"}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["[\"lưu trữ\", \"nhà bếp\"]"], "glossary": {"厨房": "nhà bếp", "收纳": "lưu trữ"}, "context": "Gia dụng"}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["```json\n[\" bản dịch \",\" nháp \"]\n```", "[\"hậu kiểm\", \"đã sửa\"]"], "review": true}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["[\"one\"]"]}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": [{"error": 429}]}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": [{"error": 500}]}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["[\"a\", \"b\"]"], "confirmed": false}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["[\"a\", \"b\"]"], "context": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+{"fn": "contract", "args": [{"op": "gemini", "entries": [{"start_end": "00:00:00,000 --> 00:00:01,000", "text": "收纳"}, {"start_end": "00:00:01,000 --> 00:00:02,000", "text": "厨房"}], "responses": ["[\"a\", \"b\"]"], "glossary": {"a": 3}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"duet": {"type": "boolean"}}, "required": ["duet"]}, "values": {"duet": true}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"n": {"type": "integer"}}, "required": ["n"]}, "values": {"n": -2.5}}]}
+{"fn": "contract", "args": [{"op": "form", "schema": {"properties": {"title": {"type": "string", "enum": ["one", "two"]}}, "required": ["title"]}, "values": {"title": "other"}}]}
+{"fn": "contract", "args": [{"op": "unknown"}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", 123]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", true, 1]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", 1.0, 1]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [], "expected": [["x"]]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [], "expected": [{"x": "y"}]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", null]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": " a "}], "expected": [" a "]}]}
+{"fn": "contract", "args": [{"op": "receipt", "body": [{"postId": "p", "integration": "a"}], "expected": ["a", "a"]}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a"], "body": [{"postId": "remote-p", "integration": "a"}], "fail_accepted": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a", "b"], "body": [{"postId": "remote-p", "integration": "a"}, {"postId": "remote-q", "integration": "b"}], "fail_accepted": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a"], "body": [{"postId": "remote-p", "integration": "a"}], "fail_accepted": true, "lose_owner": true}]}
+{"fn": "contract", "args": [{"op": "submission", "expected": ["a", "b"], "body": [{"postId": "remote-p", "integration": "a"}], "lose_owner": true}]}

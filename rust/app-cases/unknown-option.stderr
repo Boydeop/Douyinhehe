@@ -1,0 +1,3 @@
+usage: DouyinhehePro [-h] [--self-test] [--ui-smoke-test] [--ocr-self-test]
+                     [--render-self-test] [--version] [--doctor]
+DouyinhehePro: error: unrecognized arguments: --not-a-real-option
