@@ -166,3 +166,23 @@ original recordings are stable and 56/60 match. The experiment exposed three
 actual candidate filesystem/decoder error differences and one generated
 argument-count message mismatch. Preserve the original evidence and do not
 include the experimental bridge in the product while its gate is red.
+
+## 385b028 checkpoint
+
+The Windows same-file observations at c575926 match Python exactly for all
+five fields on the regular file, pre-epoch file and directory. The full
+Windows core run still fails the changed-asset rejection test. Evidence is in
+`storage/evidence/windows-file-identity/c575926-windows-same-file.json`.
+The isolated verification patch remains pending the user's decision.
+
+The latest compiler diagnostics established LNK1104 when MSVC linked the
+verbatim-path import library. The fix runs the tools in the output directory
+and passes local basenames. The pinned CT2 source, ABI2 and /MD checks are
+retained. Linux release tools tests and clippy passed. Windows verification at
+385b028 is running in weighted run 49032211697 and queued in product run
+49032212028. The prior product attempt at a15033b may still be active.
+
+The independently reviewed glossary UTF-8 and file-read repair is on the
+branch. Domain tests 37/37, clippy and the fresh original comparison gate
+1228/1228 passed. The direct glossary experiment remains outside the app.
+Its JSON diagnostic and generated binding message discrepancies remain open.
