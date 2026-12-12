@@ -2,8 +2,8 @@
 
 Build: `/workspace/scratch/rust-target/debug/douyinhehepro`
 
-Passed: 4/4
+Passed: 5/5
 
-Fallback rate: 0.0% (0/4 cases answered by the original)
+Fallback rate: 0.0% (0/5 cases answered by the original)
 
 Every case matches.
