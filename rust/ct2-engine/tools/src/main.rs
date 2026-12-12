@@ -241,6 +241,80 @@ fn pe_exports(bytes: &[u8]) -> Result<Vec<Export>> {
     exports.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(exports)
 }
+fn archive_symbols(bytes: &[u8]) -> Result<std::collections::BTreeSet<String>> {
+    ensure!(
+        bytes.starts_with(b"!<arch>\n"),
+        "Invalid COFF archive header"
+    );
+    let mut at = 8_usize;
+    while at < bytes.len() {
+        let header = bytes
+            .get(at..at + 60)
+            .context("Truncated COFF archive member")?;
+        ensure!(
+            &header[58..] == b"`\n",
+            "Invalid COFF archive member trailer"
+        );
+        let size = std::str::from_utf8(&header[48..58])?
+            .trim()
+            .parse::<usize>()?;
+        let body_at = at.checked_add(60).context("COFF archive offset overflow")?;
+        let end = body_at
+            .checked_add(size)
+            .context("COFF archive size overflow")?;
+        let body = bytes
+            .get(body_at..end)
+            .context("Truncated COFF archive body")?;
+        if std::str::from_utf8(&header[..16])?.trim() == "/" {
+            let count = u32::from_be_bytes(
+                body.get(..4)
+                    .context("Missing linker symbol count")?
+                    .try_into()?,
+            ) as usize;
+            let names_at = 4_usize
+                .checked_add(count.checked_mul(4).context("COFF symbol count overflow")?)
+                .context("COFF names offset overflow")?;
+            let mut names = body
+                .get(names_at..)
+                .context("Truncated COFF linker symbol offsets")?;
+            let mut symbols = std::collections::BTreeSet::new();
+            for _ in 0..count {
+                let end = names
+                    .iter()
+                    .position(|value| *value == 0)
+                    .context("Unterminated COFF linker symbol")?;
+                symbols.insert(std::str::from_utf8(&names[..end])?.to_owned());
+                names = &names[end + 1..];
+            }
+            return Ok(symbols);
+        }
+        at = end
+            .checked_add(size % 2)
+            .context("COFF member alignment overflow")?;
+    }
+    bail!("COFF archive has no linker symbol index")
+}
+fn verify_import_library(path: &Path, exports: &[Export]) -> Result<serde_json::Value> {
+    let symbols = archive_symbols(&fs::read(path)?)?;
+    let mut missing = Vec::new();
+    for export in exports {
+        if !symbols.contains(&format!("__imp_{}", export.name)) {
+            missing.push(format!("__imp_{}", export.name));
+        }
+        if !export.data && !symbols.contains(&export.name) {
+            missing.push(export.name.clone());
+        }
+    }
+    ensure!(
+        missing.is_empty(),
+        "Import library lacks {} exact DLL symbols; first missing: {:?}",
+        missing.len(),
+        missing.iter().take(6).collect::<Vec<_>>()
+    );
+    Ok(
+        json!({"code_exports":exports.iter().filter(|e|!e.data).count(),"data_exports":exports.iter().filter(|e|e.data).count(),"archive_symbols":symbols.len(),"all_exact_imports_verified":true,"sha256":sha(path)?}),
+    )
+}
 fn windows_shim_command(source: &Path, include: &Path, out: &Path) -> Command {
     let mut command = Command::new("cl.exe");
     command
@@ -283,7 +357,7 @@ fn build(root: &Path, out: &Path) -> Result<()> {
             "Integer Whisper API not exported"
         );
         let mut definition = String::from("LIBRARY ctranslate2.dll\nEXPORTS\n");
-        for export in exports {
+        for export in &exports {
             definition.push_str(&format!(
                 " \"{}\"{}\n",
                 export.name,
@@ -292,15 +366,38 @@ fn build(root: &Path, out: &Path) -> Result<()> {
         }
         let def = out.join("ctranslate2.def");
         fs::write(&def, definition)?;
+        // Use the librarian shipped with the selected Rust toolchain, not a
+        // different application linker. MSVC still builds/links the /MD shim.
         run(
-            Command::new("lib.exe").current_dir(out).args([
-                "/NOLOGO",
-                "/MACHINE:X64",
-                "/DEF:ctranslate2.def",
-                "/OUT:ctranslate2.lib",
+            Command::new("rustc").args(["--print", "sysroot"]),
+            "rust-sysroot",
+            out,
+        )?;
+        let sysroot = fs::read_to_string(out.join("rust-sysroot.stdout.txt"))?;
+        let librarian =
+            Path::new(sysroot.trim()).join("lib/rustlib/x86_64-pc-windows-msvc/bin/rust-lld.exe");
+        ensure!(
+            librarian.is_file(),
+            "Missing Rust-bundled LLVM librarian: {}",
+            librarian.display()
+        );
+        run(
+            Command::new(&librarian).current_dir(out).args([
+                "-flavor",
+                "link",
+                "/lib",
+                "/machine:x64",
+                "/def:ctranslate2.def",
+                "/out:ctranslate2.lib",
             ]),
             "import-library",
             out,
+        )?;
+        let mut verified = verify_import_library(&out.join("ctranslate2.lib"), &exports)?;
+        verified["librarian"] = json!({"path":librarian,"sha256":sha(&librarian)?});
+        fs::write(
+            out.join("import-library-verification.json"),
+            serde_json::to_vec_pretty(&verified)?,
         )?;
         let mut compile = windows_shim_command(&source, &include, out);
         run(&mut compile, "shim-compile", out)?;
@@ -455,6 +552,69 @@ fn main() -> Result<()> {
 mod tests {
     use super::*;
     #[test]
+    fn coff_index_requires_every_exact_code_and_data_import() -> Result<()> {
+        let names = b"?function@@YAXXZ\0__imp_?function@@YAXXZ\0__imp_?data@@3HA\0";
+        let mut body = 3_u32.to_be_bytes().to_vec();
+        body.extend_from_slice(&[0; 12]);
+        body.extend_from_slice(names);
+        let header = format!(
+            "{:<16}{:<12}{:<6}{:<6}{:<8}{:<10}`\n",
+            "/",
+            0,
+            0,
+            0,
+            0,
+            body.len()
+        );
+        let mut archive = b"!<arch>\n".to_vec();
+        archive.extend_from_slice(header.as_bytes());
+        archive.extend_from_slice(&body);
+        let symbols = archive_symbols(&archive)?;
+        ensure!(
+            symbols.len() == 3 && symbols.contains("?function@@YAXXZ"),
+            "COFF names differ"
+        );
+        ensure!(
+            !symbols.contains("?data@@3HA"),
+            "Data must not require a callable thunk"
+        );
+        let root =
+            std::env::temp_dir().join(format!("ct2-import-index-probe-{}", std::process::id()));
+        fs::create_dir_all(&root)?;
+        let path = root.join("fixture.lib");
+        fs::write(&path, &archive)?;
+        let mut exports = vec![
+            Export {
+                name: "?function@@YAXXZ".into(),
+                data: false,
+            },
+            Export {
+                name: "?data@@3HA".into(),
+                data: true,
+            },
+        ];
+        verify_import_library(&path, &exports)?;
+        exports.push(Export {
+            name: "?missing@@YAXXZ".into(),
+            data: false,
+        });
+        ensure!(
+            verify_import_library(&path, &exports).is_err(),
+            "Missing exact import symbols accepted"
+        );
+        fs::remove_dir_all(root)?;
+        ensure!(
+            archive_symbols(b"bad archive").is_err(),
+            "Invalid archive accepted"
+        );
+        archive.pop();
+        ensure!(
+            archive_symbols(&archive).is_err(),
+            "Truncated archive accepted"
+        );
+        Ok(())
+    }
+    #[test]
     fn windows_linkage_uses_local_basenames_with_verbatim_space_cwd() {
         let source = Path::new(r"D:\source folder\native\bridge.cpp");
         let include = Path::new(r"D:\source folder\vendor\include");
@@ -573,6 +733,22 @@ mod tests {
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         );
+        Ok(())
+    }
+    #[test]
+    fn actual_full_import_library_matches_every_pinned_dll_export() -> Result<()> {
+        let dll = std::env::var_os("DOUYINHEHE_CT2_WINDOWS_DLL")
+            .context("Set DOUYINHEHE_CT2_WINDOWS_DLL to the pinned research DLL")?;
+        let library = std::env::var_os("DOUYINHEHE_CT2_WINDOWS_IMPORT_LIB").context(
+            "Set DOUYINHEHE_CT2_WINDOWS_IMPORT_LIB to the full LLVM-generated import library",
+        )?;
+        let exports = pe_exports(&fs::read(dll)?)?;
+        let report = verify_import_library(Path::new(&library), &exports)?;
+        ensure!(
+            report["all_exact_imports_verified"] == true,
+            "Full import library did not verify"
+        );
+        println!("{report}");
         Ok(())
     }
     #[test]
