@@ -1,0 +1,23 @@
+{
+  "schema": "glossary-direct-evidence@1",
+  "scratch_experiment": "/workspace/scratch/glossary-direct-experiment",
+  "files": {
+    "diff.json": "144fcb86deb70195b2b45d720a6569cf3d3b5cb7dff49f048226e3539fc0d55f",
+    "gate.json": "66e6364609e980718edba2393a4c505126c5dff107f27e76dab193b427cab2e1",
+    "production-repro.json": "4a5d392014f514577d975ef00bae6dcbed9dfd3fc41cac0f7b115e195cad922d",
+    "inputs.jsonl": "5ca7e47d5b45268e9ccade8a7c5a4cd79537bd999c1e1d45cfd75a9579996d7a",
+    "cases-first.jsonl": "f94466f1a7ccf8f44a3de40a529c154d9ea32d2c8afd33ee07575f19bf068d2b",
+    "cases-second.jsonl": "f94466f1a7ccf8f44a3de40a529c154d9ea32d2c8afd33ee07575f19bf068d2b",
+    "record-first.txt": "b55649a771d80af518f063d3ef899754803f9eacd45fe4c5c311101392e24b4a",
+    "record-second.txt": "b55649a771d80af518f063d3ef899754803f9eacd45fe4c5c311101392e24b4a",
+    "prepare.py": "d1d72124233b21ab04235f9a0e5a082c453d21d33f34900fafc0d3fdba182748",
+    "repro.py": "509a78cee2a5391b7094a524a60b2411f3e9c60b75ba33cf3d58ba47aa336c0e",
+    "bridge-metadata.json": "132a1bc90265755a05502b4bde4cc5af7019c0042d41de493f3a0b2be2870776",
+    "experimental-port.txt": "4cdb5f767269d92bfa95fed02ab05c390d90725077aebd228750b1b9c5d3dd06"
+  },
+  "recordings_byte_identical": true,
+  "original_sha256": "38c2e97fbfc0dfe1c786fa5a73581ff6a964bbb071e9699ba1471c470fa78053",
+  "case_count": 60,
+  "native_production_source_changed": false,
+  "application_bridge_added": false
+}

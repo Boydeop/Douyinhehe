@@ -1,0 +1,103 @@
+//! Direct experimental glossary bridge using the application's existing native services.
+#![forbid(unsafe_code)]
+use douyin_domain::{glossary, numbers};
+use serde_json::{Map, Value};
+use std::path::PathBuf;
+
+fn top_error() -> String {
+    "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.".into()
+}
+fn pair_error() -> String {
+    "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.".into()
+}
+fn validated(value: Value) -> Result<Map<String, Value>, String> {
+    if numbers::python_type(&value) != "dict" {
+        return Err(top_error());
+    }
+    let plain = if let Some(pairs) = value
+        .as_object()
+        .filter(|m| m.len() == 1)
+        .and_then(|m| m.get("$dict"))
+        .and_then(Value::as_array)
+    {
+        if pairs.len() > 100 {
+            return Err(top_error());
+        }
+        let mut output = Map::new();
+        for pair in pairs {
+            let pair = pair.as_array().ok_or_else(pair_error)?;
+            let source = pair
+                .first()
+                .and_then(Value::as_str)
+                .ok_or_else(pair_error)?;
+            let target = pair.get(1).ok_or_else(pair_error)?;
+            output.insert(source.to_owned(), target.clone());
+        }
+        Value::Object(output)
+    } else {
+        value
+    };
+    glossary::validate_glossary(&plain).map_err(|e| e.to_string())
+}
+fn niche_text(value: &Value) -> Result<&str, String> {
+    if let Some(text) = value.as_str() {
+        return Ok(text);
+    }
+    let kind = numbers::python_type(value);
+    if kind == "str" {
+        return Err("ValueError: Tên ngách không hợp lệ.".into());
+    }
+    if kind == "bytes" {
+        return Err("TypeError: cannot use a string pattern on a bytes-like object".into());
+    }
+    Err(format!(
+        "TypeError: expected string or bytes-like object, got '{kind}'"
+    ))
+}
+fn transport(terms: Map<String, Value>) -> Value {
+    numbers::json_to_python_transport(&Value::Object(terms))
+}
+
+pub fn validate_glossary(value: Value) -> Result<Value, String> {
+    validated(value).map(transport)
+}
+pub fn glossary_path(niche: Value) -> Result<PathBuf, String> {
+    glossary::glossary_path(&douyin_storage::user_data_dir(), niche_text(&niche)?)
+        .map_err(|e| e.to_string())
+}
+pub fn load_glossary(niche: Value) -> Result<Value, String> {
+    glossary::load_glossary(&douyin_storage::user_data_dir(), niche_text(&niche)?)
+        .map(transport)
+        .map_err(|e| e.to_string())
+}
+pub fn save_glossary(niche: Value, value: Value) -> Result<PathBuf, String> {
+    let terms = validated(value)?;
+    let path = glossary_path(niche)?;
+    let text = glossary::glossary_document(&Value::Object(terms)).map_err(|e| e.to_string())?;
+    douyin_storage::files::atomic_write_text(&path, &text).map_err(|e| format!("OSError: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn trimmed_collision_and_dictionary_marker_preserve_strings() {
+        assert_eq!(
+            validate_glossary(json!({" 中 ":"one", "中":"two"})).unwrap(),
+            json!({"$dict":[["中","two"]]})
+        );
+        assert_eq!(
+            validate_glossary(json!({"$dict":[["$int","literal"]]})).unwrap(),
+            json!({"$dict":[["$int","literal"]]})
+        );
+    }
+    #[test]
+    fn invalid_values_are_errors() {
+        assert_eq!(validate_glossary(Value::Null), Err(top_error()));
+        assert_eq!(
+            niche_text(&Value::Null),
+            Err("TypeError: expected string or bytes-like object, got 'NoneType'".into())
+        );
+    }
+}

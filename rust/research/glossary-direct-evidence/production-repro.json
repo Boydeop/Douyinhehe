@@ -1,0 +1,119 @@
+{
+  "schema": "glossary-direct-repro@1",
+  "original_sha256": "38c2e97fbfc0dfe1c786fa5a73581ff6a964bbb071e9699ba1471c470fa78053",
+  "native_glossary_sha256": "a94cfc7497d89b8d645b2c449ea696ba368a921b23bb43d6b0784d582062d5c0",
+  "cases": [
+    {
+      "niche": "Invalid JSON",
+      "original": [
+        {
+          "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+          "module": "json.decoder"
+        },
+        {
+          "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+          "module": "json.decoder"
+        }
+      ],
+      "original_stable": true,
+      "native": [
+        {
+          "error": "JSONDecodeError: key must be a string at line 1 column 2",
+          "module": "json.decoder"
+        },
+        {
+          "error": "JSONDecodeError: key must be a string at line 1 column 2",
+          "module": "json.decoder"
+        }
+      ],
+      "native_stable": true
+    },
+    {
+      "niche": "Directory",
+      "original": [
+        {
+          "error": "IsADirectoryError: [Errno 21] Is a directory: '/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Directory.json'",
+          "module": "builtins"
+        },
+        {
+          "error": "IsADirectoryError: [Errno 21] Is a directory: '/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Directory.json'",
+          "module": "builtins"
+        }
+      ],
+      "original_stable": true,
+      "native": [
+        {
+          "error": "OSError: Is a directory (os error 21)",
+          "module": "builtins"
+        },
+        {
+          "error": "OSError: Is a directory (os error 21)",
+          "module": "builtins"
+        }
+      ],
+      "native_stable": true
+    },
+    {
+      "niche": "Bad UTF8",
+      "original": [
+        {
+          "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+          "module": "builtins"
+        },
+        {
+          "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+          "module": "builtins"
+        }
+      ],
+      "original_stable": true,
+      "native": [
+        {
+          "error": "OSError: stream did not contain valid UTF-8",
+          "module": "builtins"
+        },
+        {
+          "error": "OSError: stream did not contain valid UTF-8",
+          "module": "builtins"
+        }
+      ],
+      "native_stable": true
+    }
+  ],
+  "persistence": [
+    {
+      "engine": "original",
+      "save": {
+        "ok": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/ByteProof.json",
+        "type": "PosixPath"
+      },
+      "load": {
+        "ok": {
+          "折叠": "gấp",
+          "收纳": "lưu trữ"
+        },
+        "type": "dict"
+      },
+      "bytes_hex": "7b0a202022e68a98e58fa0223a202267e1baa570222c0a202022e694b6e7bab3223a20226cc6b075207472e1bbaf220a7d",
+      "sha256": "a557f8d56f25b6ea5468cfb1e0f46ae9fdc8e6adc38d868721b6ff546916ef6b",
+      "temp_files": []
+    },
+    {
+      "engine": "native",
+      "save": {
+        "ok": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/ByteProof.json",
+        "type": "PosixPath"
+      },
+      "load": {
+        "ok": {
+          "折叠": "gấp",
+          "收纳": "lưu trữ"
+        },
+        "type": "dict"
+      },
+      "bytes_hex": "7b0a202022e68a98e58fa0223a202267e1baa570222c0a202022e694b6e7bab3223a20226cc6b075207472e1bbaf220a7d",
+      "sha256": "a557f8d56f25b6ea5468cfb1e0f46ae9fdc8e6adc38d868721b6ff546916ef6b",
+      "temp_files": []
+    }
+  ],
+  "equal_saved_bytes": true
+}

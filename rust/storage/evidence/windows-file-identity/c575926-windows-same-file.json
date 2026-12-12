@@ -1,0 +1,38 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/Boydeop/Douyinhehe/blob/c575926f40b54dc7195d3fb41371e26e0c1232eb/.github",
+    "start_line": 293,
+    "start_column": null,
+    "end_line": 293,
+    "end_column": null,
+    "annotation_level": "notice",
+    "title": "Same-file public identity directory",
+    "message": "{\"case\":\"directory\",\"original\":{\"device\":333453060169384722,\"inode\":1407374885286795,\"size\":0,\"modified_ns\":1797112483261805100,\"changed_ns\":1797112483261805100},\"native\":{\"identity\":{\"device\":333453060169384722,\"inode\":1407374885286795,\"size\":0,\"modified_ns\":1797112483261805100,\"changed_ns\":1797112483261805100},\"path_last_write_ticks\":134415860832618051,\"path_creation_ticks\":134415860832618051,\"handle_metadata_last_write_ticks\":134415860832618051,\"handle_metadata_creation_ticks\":134415860832618051,\"by_handle_last_write_ticks\":134415860832618051,\"by_handle_creation_ticks\":134415860832618051,\"basic_last_write_ticks\":134415860832618051,\"basic_change_ticks\":134415860832618051,\"basic_creation_ticks\":134415860832618051},\"differences\":{}}",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/Boydeop/Douyinhehe/blob/c575926f40b54dc7195d3fb41371e26e0c1232eb/.github",
+    "start_line": 263,
+    "start_column": null,
+    "end_line": 263,
+    "end_column": null,
+    "annotation_level": "notice",
+    "title": "Same-file public identity pre-epoch",
+    "message": "{\"case\":\"pre-epoch\",\"original\":{\"device\":333453060169384722,\"inode\":2251799815418762,\"size\":7,\"modified_ns\":-1000000100,\"changed_ns\":1797112483261805100},\"native\":{\"identity\":{\"device\":333453060169384722,\"inode\":2251799815418762,\"size\":7,\"modified_ns\":-1000000100,\"changed_ns\":1797112483261805100},\"path_last_write_ticks\":116444735989999999,\"path_creation_ticks\":134415860832618051,\"handle_metadata_last_write_ticks\":116444735989999999,\"handle_metadata_creation_ticks\":134415860832618051,\"by_handle_last_write_ticks\":116444735989999999,\"by_handle_creation_ticks\":134415860832618051,\"basic_last_write_ticks\":116444735989999999,\"basic_change_ticks\":134415860832618051,\"basic_creation_ticks\":134415860832618051},\"differences\":{}}",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/Boydeop/Douyinhehe/blob/c575926f40b54dc7195d3fb41371e26e0c1232eb/.github",
+    "start_line": 233,
+    "start_column": null,
+    "end_line": 233,
+    "end_column": null,
+    "annotation_level": "notice",
+    "title": "Same-file public identity regular",
+    "message": "{\"case\":\"regular\",\"original\":{\"device\":333453060169384722,\"inode\":1407374884233932,\"size\":7,\"modified_ns\":1797112483261805100,\"changed_ns\":1797112483261805100},\"native\":{\"identity\":{\"device\":333453060169384722,\"inode\":1407374884233932,\"size\":7,\"modified_ns\":1797112483261805100,\"changed_ns\":1797112483261805100},\"path_last_write_ticks\":134415860832618051,\"path_creation_ticks\":134415860832618051,\"handle_metadata_last_write_ticks\":134415860832618051,\"handle_metadata_creation_ticks\":134415860832618051,\"by_handle_last_write_ticks\":134415860832618051,\"by_handle_creation_ticks\":134415860832618051,\"basic_last_write_ticks\":134415860832618051,\"basic_change_ticks\":134415860832618051,\"basic_creation_ticks\":134415860832618051},\"differences\":{}}",
+    "raw_details": ""
+  }
+]
