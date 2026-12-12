@@ -188,5 +188,6 @@ jobs:
           path: |
             asr-windows-evidence/
             .native/ctranslate2/*.txt
+            .native/ctranslate2/*.command.json
           if-no-files-found: warn
           retention-days: 30

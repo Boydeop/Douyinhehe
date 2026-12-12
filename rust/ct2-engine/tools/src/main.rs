@@ -54,14 +54,51 @@ fn pin() -> Result<Pin> {
         bail!("Unpinned native engine platform")
     }
 }
+fn bounded_output(bytes: &[u8], budget: usize) -> String {
+    let text = String::from_utf8_lossy(bytes);
+    if text.len() <= budget {
+        return text.into_owned();
+    }
+    let mut head = budget / 2;
+    while !text.is_char_boundary(head) {
+        head -= 1;
+    }
+    let mut tail = text.len() - budget / 2;
+    while !text.is_char_boundary(tail) {
+        tail += 1;
+    }
+    format!(
+        "{}\n[... output shortened; full bytes retained in log ...]\n{}",
+        &text[..head],
+        &text[tail..]
+    )
+}
 fn run(command: &mut Command, name: &str, out: &Path) -> Result<()> {
-    let output = command.output().with_context(|| format!("Start {name}"))?;
+    let invocation = json!({
+        "program": command.get_program().to_string_lossy(),
+        "args": command.get_args().map(|v|v.to_string_lossy().into_owned()).collect::<Vec<_>>(),
+        "cwd": command.get_current_dir().map(|v|v.to_string_lossy().into_owned()),
+        "environment_overrides": command.get_envs().map(|(k,v)|
+            (k.to_string_lossy().into_owned(),v.map(|v|v.to_string_lossy().into_owned())))
+            .collect::<std::collections::BTreeMap<_,_>>(),
+    });
+    fs::write(
+        out.join(format!("{name}.command.json")),
+        serde_json::to_vec_pretty(&invocation)?,
+    )?;
+    let output = command
+        .output()
+        .with_context(|| format!("Start {name}: {invocation}"))?;
     fs::write(out.join(format!("{name}.stdout.txt")), &output.stdout)?;
     fs::write(out.join(format!("{name}.stderr.txt")), &output.stderr)?;
     ensure!(
         output.status.success(),
-        "{name} failed; see {}",
-        out.display()
+        "{name} failed (status {}); see {}\nCommand: {}\nstdout (bounded):\n{}\nstderr (bounded):\n{}",
+        output.status,
+        out.display(),
+        bounded_output(invocation.to_string().as_bytes(), 2048),
+        bounded_output(&output.stdout, 4096),
+        bounded_output(&output.stderr, 4096)
     );
     Ok(())
 }
@@ -413,6 +450,58 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn failed_native_command_retains_raw_logs_and_bounded_diagnostics() -> Result<()> {
+        const CHILD: &str = "DOUYINHEHE_CT2_COMMAND_FAILURE_PROBE_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            use std::io::Write;
+            let stdout = format!("stdout-head:{}:stdout-tail\n", "测试%".repeat(5000));
+            let stderr = format!("stderr-head:{}:stderr-tail\n", "诊断%".repeat(5000));
+            std::io::stdout().write_all(stdout.as_bytes())?;
+            std::io::stderr().write_all(stderr.as_bytes())?;
+            std::process::exit(23);
+        }
+        let root = std::env::temp_dir().join(format!("ct2-command-probe-{}", std::process::id()));
+        fs::create_dir_all(&root)?;
+        let mut command = Command::new(std::env::current_exe()?);
+        command
+            .args([
+                "--exact",
+                "tests::failed_native_command_retains_raw_logs_and_bounded_diagnostics",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .env_remove("CL")
+            .current_dir(&root);
+        let error = run(&mut command, "fixture-compiler", &root)
+            .expect_err("Native exit23 must fail")
+            .to_string();
+        ensure!(
+            error.contains("23")
+                && error.contains("stdout-head:")
+                && error.contains("stdout-tail")
+                && error.contains("stderr-head:")
+                && error.contains("stderr-tail"),
+            "Missing bounded diagnostic context: {error}"
+        );
+        ensure!(error.len() < 12000, "Diagnostic exceeded byte budget");
+        for stream in ["stdout", "stderr"] {
+            let raw = fs::read(root.join(format!("fixture-compiler.{stream}.txt")))?;
+            ensure!(
+                raw.len() > 30000 && raw.ends_with(format!("{stream}-tail\n").as_bytes()),
+                "Raw native stream was shortened"
+            );
+        }
+        let metadata: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("fixture-compiler.command.json"))?)?;
+        ensure!(
+            metadata["environment_overrides"]["CL"].is_null()
+                && metadata["cwd"] == root.to_string_lossy().as_ref(),
+            "Invocation metadata differs"
+        );
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
     #[test]
     fn sha_matches_reference_on_windows_sized_stack() -> Result<()> {
         const CHILD: &str = "DOUYINHEHE_CT2_SHA_STACK_PROBE_CHILD";
