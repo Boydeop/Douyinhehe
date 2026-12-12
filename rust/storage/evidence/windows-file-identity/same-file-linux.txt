@@ -1,0 +1,63 @@
+{
+  "case": "regular",
+  "original": {
+    "device": 27,
+    "inode": 1864549,
+    "size": 7,
+    "modified_ns": 1797112183479567756,
+    "changed_ns": 1797112183479567756
+  },
+  "native": {
+    "identity": {
+      "device": 27,
+      "inode": 1864549,
+      "size": 7,
+      "modified_ns": 1797112183479567756,
+      "changed_ns": 1797112183479567756
+    }
+  },
+  "differences": {}
+}
+::notice title=Same-file public identity regular::{"case":"regular","original":{"device":27,"inode":1864549,"size":7,"modified_ns":1797112183479567756,"changed_ns":1797112183479567756},"native":{"identity":{"device":27,"inode":1864549,"size":7,"modified_ns":1797112183479567756,"changed_ns":1797112183479567756}},"differences":{}}
+{
+  "case": "pre-epoch",
+  "original": {
+    "device": 27,
+    "inode": 1864550,
+    "size": 7,
+    "modified_ns": -1000000100,
+    "changed_ns": 1797112183479736795
+  },
+  "native": {
+    "identity": {
+      "device": 27,
+      "inode": 1864550,
+      "size": 7,
+      "modified_ns": -1000000100,
+      "changed_ns": 1797112183479736795
+    }
+  },
+  "differences": {}
+}
+::notice title=Same-file public identity pre-epoch::{"case":"pre-epoch","original":{"device":27,"inode":1864550,"size":7,"modified_ns":-1000000100,"changed_ns":1797112183479736795},"native":{"identity":{"device":27,"inode":1864550,"size":7,"modified_ns":-1000000100,"changed_ns":1797112183479736795}},"differences":{}}
+{
+  "case": "directory",
+  "original": {
+    "device": 27,
+    "inode": 1864551,
+    "size": 4096,
+    "modified_ns": 1797112183479736795,
+    "changed_ns": 1797112183479736795
+  },
+  "native": {
+    "identity": {
+      "device": 27,
+      "inode": 1864551,
+      "size": 4096,
+      "modified_ns": 1797112183479736795,
+      "changed_ns": 1797112183479736795
+    }
+  },
+  "differences": {}
+}
+::notice title=Same-file public identity directory::{"case":"directory","original":{"device":27,"inode":1864551,"size":4096,"modified_ns":1797112183479736795,"changed_ns":1797112183479736795},"native":{"identity":{"device":27,"inode":1864551,"size":4096,"modified_ns":1797112183479736795,"changed_ns":1797112183479736795}},"differences":{}}

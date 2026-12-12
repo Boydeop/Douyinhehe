@@ -9,13 +9,20 @@ use std::{fs, path::Path};
 fn metadata_diagnostic(path: &Path) -> Result<Value> {
     #[cfg(windows)]
     {
-        use std::os::windows::{fs::MetadataExt, io::AsRawHandle};
+        use std::os::windows::{
+            fs::{MetadataExt, OpenOptionsExt},
+            io::AsRawHandle,
+        };
         use windows_sys::Win32::Storage::FileSystem::{
-            BY_HANDLE_FILE_INFORMATION, FILE_BASIC_INFO, FileBasicInfo, GetFileInformationByHandle,
+            BY_HANDLE_FILE_INFORMATION, FILE_BASIC_INFO, FILE_FLAG_BACKUP_SEMANTICS,
+            FILE_READ_ATTRIBUTES, FileBasicInfo, GetFileInformationByHandle,
             GetFileInformationByHandleEx,
         };
         let path_metadata = fs::metadata(path)?;
-        let file = fs::File::open(path)?;
+        let file = fs::OpenOptions::new()
+            .access_mode(FILE_READ_ATTRIBUTES)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(path)?;
         let handle_metadata = file.metadata()?;
         let mut info = std::mem::MaybeUninit::<BY_HANDLE_FILE_INFORMATION>::uninit();
         let mut basic = std::mem::MaybeUninit::<FILE_BASIC_INFO>::uninit();
