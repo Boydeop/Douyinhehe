@@ -20,7 +20,7 @@ An async question asks approval of the intentional integrity fix described in [p
 
 Actual Windows diagnostics proved a shared original bug: Python accepted 239/256 changed same-length files; native accepted 238/256. All observed timestamps, even FILE_BASIC_INFO ChangeTime, can remain identical. Metadata-only cache freshness cannot fix those cases. The existing changed-asset-before-network test must remain unchanged; no sleeps/skips.
 
-The isolated proposal at `/workspace/scratch/storage-integrity-proposal` hashes fresh during `AssetRef::verify_with`, preserving ordinary hash caching. It passed 17 storage +17 integration tests, fmt/clippy and a negative control. Current Postiz verifies twice, so a full attempt incurs two fresh full scans. Root requested an additional proposal-only fix: invalidate the stale path cache on verification mismatch, otherwise following “reimport manifest” captures the same stale digest again. Port_integrations is updating patch/tests/report with reject → recapture → successful verify. Active storage source is unchanged.
+The isolated proposal at `/workspace/scratch/storage-integrity-proposal` hashes fresh during `AssetRef::verify_with`, preserving ordinary hash caching. It passed 17 storage +17 integration tests, fmt/clippy and a negative control. Current Postiz verifies twice, so a full attempt incurs two fresh full scans. The reviewed proposal also invalidates the changed path’s cache on a mismatch. Its regression verifies rejection, manifest reimport and successful verification with the new hash. The proposal remains isolated.
 
 The separate Windows FileIdentity timestamp epoch defect (FILETIME1601 versus Python Unix1970) is not part of that intentional change. Same-file observation was dropped as the eleventh warning; next diagnostic run reduces samples from4 to2 per implementation, retaining all256 raw cases. Await actual identity/volume/inode observations before a fidelity fix.
 
@@ -120,3 +120,25 @@ Current push runs are Windows ZIP 49029689731, Windows weighted ASR 49029689870,
 math matrix 49029689748, Linux weighted ASR 49029689802, core 49029689771,
 OCR 49029689730 and migration checks 49029689729. Read their conclusions
 before pushing a successor that might interrupt an active run.
+
+## Follow-up CI results
+
+The d909934 Linux weighted run, OCR, Linux core, Windows core and both math
+matrix jobs succeeded. Windows core still observed the original integrity
+defect. Its diagnostic measured 233 accepted rewrites in the original and
+221 in Rust out of 256 each. Its same-file identity comparison also found
+two independent fidelity errors. Rust retained the FILETIME epoch and used
+a 32-bit volume serial while the original returned the 64-bit serial.
+Port_integrations owns the identity repair. The fresh hash proposal still
+awaits authorization.
+
+The Windows weighted job failed before inference when the official eSpeak
+binary crashed on startup. A separate Ubuntu job now prepares the corpus with
+the unchanged generator, and Windows verifies the transferred bytes and
+source hash before comparing both implementations. Six verifier tests pass.
+The local workflow commits await the current Windows ZIP run before pushing
+so the next checkpoint does not cancel that run.
+
+The added CLI render case was recorded from two stable original runs. The
+prior four CLI cases are byte-identical. All five replay cases passed with
+zero fallbacks. The registry reports 913 uncovered items and six families.
