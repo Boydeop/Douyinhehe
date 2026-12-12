@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  # Preserve the result and validated engine cache from an active build.
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
