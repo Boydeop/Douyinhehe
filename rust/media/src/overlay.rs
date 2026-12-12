@@ -168,7 +168,8 @@ fn glyphs(text: &str, size: u32, data: &[u8]) -> Result<Vec<GlyphPosition>> {
         })
         .collect())
 }
-fn pixel(value: i64) -> i32 {
+fn pixel(value: impl Into<i64>) -> i32 {
+    let value = value.into();
     ((value + 32) & -64) as i32 / 64
 }
 pub fn text_bounds(text: &str, size: u32) -> Result<(i32, i32, i32, i32)> {
