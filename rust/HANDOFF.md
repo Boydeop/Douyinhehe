@@ -208,3 +208,10 @@ differ, including grammar diagnostics and accepted Python value boundaries.
 A small prefix-only proposal is isolated and under review. No parser
 equivalence or registry closure is claimed. See
 `research/glossary-json-diagnostics.md`.
+
+Local commit `ca83561` integrates the reviewed glossary JSON prefix rules.
+The rebuilt production probe matched 6,824 out of 6,919 fresh pairs and
+retained the 95 failures. Domain tests 38/38, clippy and the unchanged domain
+bridge gate 1,228/1,228 pass. This local commit is held until the current
+Windows run reports its result so the next push does not cancel that evidence.
+The pending asset verification proposal still applies cleanly.
