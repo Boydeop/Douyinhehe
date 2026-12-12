@@ -100,3 +100,23 @@ Use `followup_task` to reactivate completed agents after a credit interruption; 
 - Review_native_contracts: conservative registry reach candidates; math independent review completed.
 
 Next: obtain current362 ZIP conclusion, finish proposal review/user decision and metadata work, coordinate next checkpoint with giant fix +Windows weighted/matrix jobs, and keep closing actual failures. Final native defaults/docs/launchers, no-original fallback/lift, zero approved registry standing, final checks and safe main merge are still required. Never report completion merely because one model or ZIP job passed.
+
+## d909934 checkpoint
+
+The branch and draft PR now contain the giant FFT fix, the Windows weighted ASR
+workflow, both CT2 stack fixes, the four bridge ownership migrations and the
+credential whitespace fix. Both streaming digest functions pass their release
+tests with a 1 MiB stack after direct heap allocation. The storage suite passed
+all 16 tests and warnings-denied clippy. The rebuilt Linux debug app passed all
+four CLI replay cases with zero recorded fallbacks.
+
+The four migrated bridges passed normal gates with unchanged case bytes.
+The execution reach report lists 66 candidate mappings supported by exact
+original output and poststate across 2,399 replays. The actual registry
+still reports 913 uncovered obligations and six unattested families.
+The integrity patch remains isolated pending the specific user decision.
+
+Current push runs are Windows ZIP 49029689731, Windows weighted ASR 49029689870,
+math matrix 49029689748, Linux weighted ASR 49029689802, core 49029689771,
+OCR 49029689730 and migration checks 49029689729. Read their conclusions
+before pushing a successor that might interrupt an active run.

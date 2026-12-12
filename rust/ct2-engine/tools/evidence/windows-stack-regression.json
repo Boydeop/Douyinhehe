@@ -1,0 +1,34 @@
+{
+  "cause": "Tools sha and runtime hash each placed a 1048576-byte streaming buffer on the stack; SDK digest checks reach this before network, exceeding Windows default main stack with caller/hash frames.",
+  "actual_windows_failure": {
+    "check_run": 150693411358,
+    "exit": "0xc00000fd",
+    "stage": "packaging-0008-cargo-run; optimized douyin_ct2_prepare main"
+  },
+  "reproduction_platform": "Linux x86_64; optimized release; isolated subprocess launches 1048576-byte stack thread calling actual helper",
+  "fixture": {
+    "bytes": 3145745,
+    "value": 90,
+    "expected": "sha2::Sha256::digest of same heap-backed bytes"
+  },
+  "before": {
+    "tools_sha": {
+      "result": "isolated child SIGABRT; parent regression failed",
+      "diagnostic": "thread windows-default-stack has overflowed its stack; fatal runtime error: stack overflow, aborting"
+    },
+    "runtime_hash": {
+      "result": "isolated child SIGABRT; parent regression failed",
+      "diagnostic": "thread windows-default-stack has overflowed its stack; fatal runtime error: stack overflow, aborting"
+    }
+  },
+  "after": {
+    "tools_sha": "pass",
+    "runtime_hash": "pass",
+    "runtime_tests": 4,
+    "tools_tests": 2,
+    "both_release_all_target_clippy": "pass"
+  },
+  "change": "Direct vec![0_u8;1024*1024] allocation in both helpers; unchanged chunk size, SHA256, TLS, pin/hash/ABI/manifest checks; no linker/thread stack increase.",
+  "math_builder_review": "digest buffer is 65536 bytes, not the failing 1MiB array; unchanged.",
+  "windows_fix_execution": "pending next CI; local bounded-stack evidence does not claim a completed Windows product ZIP."
+}

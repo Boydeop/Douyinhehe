@@ -1,6 +1,6 @@
 # App replay
 
-Build: `/workspace/Douyinhehe/rust/app/target/debug/douyinhehepro`
+Build: `/workspace/scratch/rust-target/debug/douyinhehepro`
 
 Passed: 4/4
 
