@@ -25,6 +25,8 @@ jobs:
       CARGO_INCREMENTAL: '0'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -88,7 +90,7 @@ jobs:
           Invoke-DouyinChecked 'Native integrity probe' { & cargo run --locked --manifest-path rust/storage/Cargo.toml --example file_integrity_probe | Set-Content -Encoding utf8 (Join-Path $evidence 'native-file-integrity.json') } $evidence
           Invoke-DouyinChecked 'Summarize paired integrity probes' { & python rust/storage/tests/diagnostics/summarize_file_integrity.py (Join-Path $evidence 'original-file-integrity.json') (Join-Path $evidence 'native-file-integrity.json') } $evidence
       - name: Windows format, clippy and actual native contracts
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
