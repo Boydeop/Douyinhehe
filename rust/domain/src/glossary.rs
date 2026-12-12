@@ -89,8 +89,7 @@ pub fn default_glossary(niche: &str) -> Map<String, Value> {
 pub fn load_glossary(data_root: &Path, niche: &str) -> Result<Map<String, Value>> {
     let path = glossary_path(data_root, niche)?;
     if path.exists() {
-        let bytes = std::fs::read_to_string(&path)
-            .map_err(|error| DomainError::new("OSError", error.to_string()))?;
+        let bytes = crate::file_text::read_utf8_text(&path)?;
         let value = serde_json::from_str(&bytes)
             .map_err(|error| DomainError::new("json.decoder.JSONDecodeError", error.to_string()))?;
         validate_glossary(&value)

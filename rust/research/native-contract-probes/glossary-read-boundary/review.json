@@ -1,0 +1,1803 @@
+{
+  "status": "PASS",
+  "cases": 128,
+  "mismatches": 0,
+  "binary_sha256": "5c86286c17d4e989511a7815348debf448775a4149e1ce5f491beaa20a1f1d31",
+  "proposed_patch_sha256": "e0f0cfb2d2b37f666cec09ad2979aae9fe82a0c593e587f5d439ddbeb216581c",
+  "helper_sha256": "a13cccc83aa0e509b2d4f442b2a5351cb6109883d1f48f0f2615aa3febb5740a",
+  "scope": "Linux strict UTF8 real-file byte offsets/newlines/directory errors; Python original file boundary evaluated twice. Windows runtime and JSON diagnostics unverified.",
+  "observations": [
+    {
+      "label": "offset0-e09f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/0.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-eda0",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/1.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-f08f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/2.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-f490",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/3.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-f09080",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/4.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-2: unexpected end of data"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-2: unexpected end of data"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-e28278",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/5.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-f0908078",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/6.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-2: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 0-2: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset0-ff",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/7.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-e09f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/8.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 1: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 1: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-eda0",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/9.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 1: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 1: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-f08f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/10.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 1: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 1: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-f490",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/11.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 1: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 1: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-f09080",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/12.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-3: unexpected end of data"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-3: unexpected end of data"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-e28278",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/13.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-2: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-2: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-f0908078",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/14.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-3: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 1-3: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset1-ff",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/15.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 1: invalid start byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 1: invalid start byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-e09f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/16.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 8191: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 8191: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-eda0",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/17.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 8191: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 8191: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-f08f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/18.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 8191: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 8191: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-f490",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/19.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 8191: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 8191: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-f09080",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/20.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8193: unexpected end of data"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8193: unexpected end of data"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-e28278",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/21.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8192: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8192: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-f0908078",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/22.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8193: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8191-8193: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8191-ff",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/23.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 8191: invalid start byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 8191: invalid start byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-e09f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/24.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 8192: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 8192: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-eda0",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/25.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 8192: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 8192: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-f08f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/26.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 8192: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 8192: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-f490",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/27.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 8192: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 8192: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-f09080",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/28.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8194: unexpected end of data"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8194: unexpected end of data"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-e28278",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/29.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8193: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8193: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-f0908078",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/30.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8194: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 8192-8194: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset8192-ff",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/31.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 8192: invalid start byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 8192: invalid start byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-e09f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/32.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 65535: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe0 in position 65535: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-eda0",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/33.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 65535: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xed in position 65535: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-f08f",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/34.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 65535: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 65535: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-f490",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/35.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 65535: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf4 in position 65535: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-f09080",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/36.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65537: unexpected end of data"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65537: unexpected end of data"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-e28278",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/37.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65536: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65536: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-f0908078",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/38.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65537: invalid continuation byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 65535-65537: invalid continuation byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "offset65535-ff",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/39.txt"
+      },
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 65535: invalid start byte"
+      },
+      "actual": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 65535: invalid start byte"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/40.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/41.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/42.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/43.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/44.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/45.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/46.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/47.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/48.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/49.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/50.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/51.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/52.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/53.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/54.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/55.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/56.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/57.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/58.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/59.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/60.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/61.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/62.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/63.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/64.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/65.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r', '\\r\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/66.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/67.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/68.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/69.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/70.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/71.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/72.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/73.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/74.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/75.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/76.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/77.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/78.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/79.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/80.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/81.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/82.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/83.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/84.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/85.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/86.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/87.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/88.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/89.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/90.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/91.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/92.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\n', '\\r\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/93.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/94.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/95.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/96.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/97.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/98.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/99.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/100.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/101.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/102.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/103.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/104.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/105.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/106.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/107.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/108.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/109.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/110.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/111.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/112.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/113.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/114.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/115.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/116.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/117.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r\\n', '\\r')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/118.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r\\n', '\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/119.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "universal-('\\r\\n', '\\r\\n', '\\r\\n', '\\r\\n')",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/120.txt"
+      },
+      "expected": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "actual": {
+        "ok": "\u4e2d\n\n\n\n\u0085\u2028\u2029\ud83d\ude00"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-\"single'\"",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/single'"
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: \"/tmp/glossary-peer-jon8qfrw/single'\""
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: \"/tmp/glossary-peer-jon8qfrw/single'\""
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'double\"'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/double\""
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/double\"'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/double\"'"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'both\\'\"'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/both'\""
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/both\\'\"'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/both\\'\"'"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'tab\\treturn\\rline\\n'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/tab\treturn\rline\n"
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/tab\\treturn\\rline\\n'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/tab\\treturn\\rline\\n'"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'private\\ue000'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/private\ue000"
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/private\\ue000'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/private\\ue000'"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'line\\u2028format\\u200b'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/line\u2028format\u200b"
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/line\\u2028format\\u200b'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/line\\u2028format\\u200b'"
+      },
+      "matches": true
+    },
+    {
+      "label": "directory-'emoji\ud83d\ude00'",
+      "request": {
+        "op": "read",
+        "path": "/tmp/glossary-peer-jon8qfrw/emoji\ud83d\ude00"
+      },
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/emoji\ud83d\ude00'"
+      },
+      "actual": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/tmp/glossary-peer-jon8qfrw/emoji\ud83d\ude00'"
+      },
+      "matches": true
+    }
+  ]
+}

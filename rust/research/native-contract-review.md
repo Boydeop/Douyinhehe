@@ -134,3 +134,15 @@ Independently reviewed the subsequent `rfftfreq_bins` correction and the float64
 Fresh original computations were stable across two runs. **58/58** independent constructor/extraction outcomes match, covering threshold `n_fft=18446744073709550590` at ±3 nearby values and usize endpoints, feature sizes 0/80/usize::MAX, and combined zero hop/rate/FFT and oversized-feature precedence. The same set was rerun after the final ramp-size guard rebuild and still passes 58/58. Successful giant constructors report an actual zero-width frequency axis; extraction retains the original Maximum-allowed-size error. No original/gate inputs or verdict rules were edited.
 
 Evidence: `native-contract-probes/asr-math/giant-review.py` and `giant-review.json`. No remaining giant-boundary finding in this exercised scope; actual Windows numeric/CRT behavior remains separate acceptance evidence.
+
+## Scratch glossary read-boundary review (2026-12-12)
+
+Reviewed the frozen `glossary-read-boundary/proposed-domain.patch` without applying it. Baseline production hashes remain unchanged. The four core helper bodies in the proposed new module match the executed scratch helper; binary/helper hashes also match the owner's frozen evidence.
+
+**128/128 independent actual-file observations pass**, with unchanged Python `Path.read_text(encoding="utf-8")` evaluated twice. This includes invalid/restricted/truncated sequences at byte offsets 0, 1, 8191, 8192 and 65535, including CR/CRLF bytes before the failure; 81 combinations of universal newlines with Unicode non-newline separators; and seven Linux directory paths with quotes, controls, private-use and non-ASCII characters. Decoder errors retain byte positions before newline conversion, first-invalid-byte/range and exact reason/message. Successful text retains BOM and Unicode separators.
+
+No remaining source-level correctness finding in this bounded Linux UTF-8/newline/directory-error repair. `Utf8Error::valid_up_to/error_len` classifies the first invalid sequence without unchecked offsets; the length/range arithmetic stays within the borrowed byte slice. The platform branches use existing std APIs and the project's existing Unicode-category dependency. The Windows PermissionDenied mapping remains a plausible source-level implementation requiring actual Windows execution; no cross-platform acceptance is claimed. Other I/O error classes retain the existing fallback.
+
+Existing helper reuse: the Python path repr algorithm matches the existing private reports helper; sharing it later would avoid duplication, but this is not a functional blocker. The SRT file helper is unsuitable for direct reuse because it deliberately strips a UTF-8 BOM; this glossary boundary must preserve it. No existing helper or parser source was modified.
+
+The separate malformed-JSON diagnostic mismatch and generated PyO3 singular/plural argument-message mismatch remain OPEN. This review does not change the failed direct-glossary gate or claim save/write/durability coverage. Evidence: `native-contract-probes/glossary-read-boundary/review.py` and `review.json`.

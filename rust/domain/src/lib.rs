@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cta;
+mod file_text;
 pub mod glossary;
 pub mod metrics;
 pub mod numbers;

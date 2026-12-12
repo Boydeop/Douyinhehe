@@ -80,7 +80,7 @@ Only exact original Python function-call frames and actual exception/RAISE_VARAR
 
 ## Review limits and archive
 
-These 66 IDs remain uncovered. Each requires a separate user decision about whether the cited case exercises enough of the item to justify a binding. No binding text or registry edit was generated. Existing automatic redaction and the two matched environment IDs are excluded from USER candidates. The standing snapshot still has 913 uncovered items.
+These 66 IDs remain uncovered. Each requires a separate user decision about whether the cited case exercises enough of the item to justify a binding. No binding text or registry edit was generated. Existing automatic redaction and the two matched environment IDs are excluded from USER candidates. The standing snapshot still has 913 uncovered items. Of these, 66 have observed candidate witnesses and 847 have no qualifying witness; `unresolved.json` lists those exact currently uncovered IDs separately.
 
 Mocked Client/Store/cache/network boundaries do not demonstrate real HTTP, storage SQL, model inference or publish side effects. The identity unit runs stdlib serialization/hash code and reaches no original business frame; it does not demonstrate `PublishRequest.key`. Classes/data fields and generated dataclass constructors have no inferred function binding. Error evidence records an actual `RAISE_VARARGS` exception event at the ledger site, rather than a line visit or propagated exception. Only the first qualifying event per ID within each case is retained, not every repeated call.
 
