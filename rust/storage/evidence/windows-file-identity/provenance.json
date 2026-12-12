@@ -19,5 +19,18 @@
     "production_struct_function_helpers_extracted_verbatim": true,
     "actual_windows_execution_after_fix": false
   },
-  "hash_cache_policy_changed": false
+  "hash_cache_policy_changed": false,
+  "linux_validation": {
+    "storage_passed": 19,
+    "integrations_passed": 17,
+    "same_file_cases": [
+      "regular",
+      "pre-epoch",
+      "directory"
+    ],
+    "storage_all_target_clippy": true
+  },
+  "active_hash_helpers_byte_identical_to_HEAD": true,
+  "observed_windows_run": 49029689771,
+  "ordinary_fix_commit": "c575926"
 }

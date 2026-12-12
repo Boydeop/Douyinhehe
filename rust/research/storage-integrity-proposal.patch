@@ -1,8 +1,8 @@
 diff --git a/rust/storage/src/files.rs b/rust/storage/src/files.rs
-index fbdfffa..2718b3a 100644
+index 000efe5..fc6ae3c 100644
 --- a/rust/storage/src/files.rs
 +++ b/rust/storage/src/files.rs
-@@ -142,6 +142,21 @@ type HashCache = VecDeque<((PathBuf, FileIdentity), String)>;
+@@ -212,6 +212,21 @@ type HashCache = VecDeque<((PathBuf, FileIdentity), String)>;
  static HASH_CACHE: OnceLock<Mutex<HashCache>> = OnceLock::new();
  static WRITE_LOCK: Mutex<()> = Mutex::new(());
  
@@ -24,7 +24,7 @@ index fbdfffa..2718b3a 100644
  pub fn file_sha256(path: &Path) -> Result<String> {
      file_sha256_with(path, &|| Ok(()), &mut |_, _| {})
  }
-@@ -150,13 +165,33 @@ pub fn file_sha256_with(
+@@ -220,13 +235,33 @@ pub fn file_sha256_with(
      path: &Path,
      check: &dyn Fn() -> Result<()>,
      progress: &mut dyn FnMut(u64, u64),
@@ -59,7 +59,7 @@ index fbdfffa..2718b3a 100644
          let mut cached = cache
              .lock()
              .map_err(|_| DataError::runtime("Hash cache lock poisoned"))?;
-@@ -192,12 +227,14 @@ pub fn file_sha256_with(
+@@ -262,12 +297,14 @@ pub fn file_sha256_with(
          .into());
      }
      let result = format!("{:x}", digest.finalize());
@@ -80,9 +80,9 @@ index fbdfffa..2718b3a 100644
      }
      Ok(result)
  }
-@@ -244,3 +281,130 @@ pub fn modified_epoch(path: &Path) -> Result<f64> {
-         .duration_since(UNIX_EPOCH)?
-         .as_secs_f64())
+@@ -374,3 +411,130 @@ mod windows_identity_tests {
+         Ok(())
+     }
  }
 +
 +#[cfg(test)]

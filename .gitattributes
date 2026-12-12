@@ -36,3 +36,4 @@ rust/research/storage-integrity-proposal.patch -text -whitespace
 # Corpus provenance verifies these source bytes across the Linux and Windows jobs.
 rust/reference/asr_audio_fixture.py text eol=lf
 rust/storage/evidence/windows-file-identity/*-linux.txt -text -whitespace
+rust/research/storage-integrity-evidence/*.patch -text -whitespace

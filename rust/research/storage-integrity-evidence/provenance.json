@@ -1,9 +1,8 @@
 {
   "schema": "douyinhehe/storage-integrity-proposal@1",
-  "base": "3625424",
-  "active_application_behavior_changed": false,
+  "base": "c575926 Windows identity fidelity baseline",
   "proposal_copy": "/workspace/scratch/storage-integrity-proposal",
-  "patch_sha256": "de70ee5a7ee882a81efd556dedef5b305790b71f3a424ca02c624d7ed9215de8",
+  "patch_sha256": "68c12975abe222be7e06a25c29b5bb47ca09d746ac88de942e21fc5971e1d492",
   "windows_evidence": {
     "run": 48993563860,
     "job": 150693411187,
@@ -16,7 +15,7 @@
   },
   "local_validation": {
     "os": "Linux",
-    "storage_tests_passed": 17,
+    "storage_tests_passed": 21,
     "integration_tests_passed": 17,
     "storage_all_target_clippy": true,
     "integration_all_target_clippy": true,
@@ -28,5 +27,10 @@
   "recorded_cases_changed": false,
   "known_diffs_added": 0,
   "waivers_added": 0,
-  "proposal_revision": "2-critical-mismatch-cache-eviction"
+  "proposal_revision": "3-rebased-on-Windows-identity-fidelity",
+  "baseline_source_sha256": {
+    "rust/storage/src/files.rs": "ee2df59eb301c5f5c19c0605e9e9505599f69daaccd32b64711fd0ba88fc4881",
+    "rust/storage/src/assets.rs": "dec048e45909eb579e8b454b2c8f2951a4e98e3d756029f9df2a3bcc195cc6eb"
+  },
+  "active_critical_hash_policy_changed": false
 }

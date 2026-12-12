@@ -1,6 +1,6 @@
 # Proposed fresh hash at asset verification
 
-Status: reviewable proposal only. The active application's storage sources are unchanged. Apply neither this patch nor an intentional-difference waiver without the user's explicit decision required by the migration skill.
+Status: reviewable proposal only. The active application's critical hash-verification policy is unchanged; the separate ordinary Windows identity fidelity correction is recorded in `rust/storage/evidence/windows-file-identity/`. Apply neither this patch nor an intentional-difference waiver without the user's explicit decision required by the migration skill.
 
 ## Observed failure
 
@@ -12,7 +12,7 @@ The exact API annotations are retained under `storage-integrity-evidence/`. All 
 
 ## Proposed behavior
 
-[storage-integrity-proposal.patch](storage-integrity-proposal.patch), based on `3625424`, adds an uncached streaming SHA-256 helper and uses it in `AssetRef::verify_with`. Normal `file_sha256[_with]` retains its cache for valid files. When critical asset verification detects a digest mismatch, it evicts every cached signature for that canonical path, so importing the changed file again captures its current digest. Unrelated cache entries retain their values and relative LRU order. The uncached helper itself still neither reads nor writes cached digest entries. Asset verification checks the actual current bytes even when the metadata-keyed cache contains the captured digest. Changed content returns the existing `ValueError` before upload in the current submission flow. The original Python source, recorded cases, bindings, tolerances and known-difference settings are untouched.
+[storage-integrity-proposal.patch](storage-integrity-proposal.patch), rebased on the ordinary Windows identity correction (exact baseline file hashes are retained in provenance), adds an uncached streaming SHA-256 helper and uses it in `AssetRef::verify_with`. Normal `file_sha256[_with]` retains its cache for valid files. When critical asset verification detects a digest mismatch, it evicts every cached signature for that canonical path, so importing the changed file again captures its current digest. Unrelated cache entries retain their values and relative LRU order. The uncached helper itself still neither reads nor writes cached digest entries. Asset verification checks the actual current bytes even when the metadata-keyed cache contains the captured digest. Changed content returns the existing `ValueError` before upload in the current submission flow. The original Python source, recorded cases, bindings, tolerances and known-difference settings are untouched.
 
 This intentionally rejects changed assets that the original sometimes accepted. It is therefore a proposed safety correction requiring the user's explicit intended-difference decision, rather than a claim that the original behavior was reproduced exactly.
 
@@ -20,9 +20,9 @@ The same streaming loop preserves cancellation checks, progress callbacks, a 1 M
 
 ## Verification in the isolated copy
 
-Source copy: `/workspace/scratch/storage-integrity-proposal`; active application sources were not changed.
+Source copy: `/workspace/scratch/storage-integrity-proposal`; the proposed critical hash-verification behavior is not active. The copy includes the ordinary Windows identity correction and current credential code.
 
-- 17 storage tests pass, including two new regressions.
+- 21 storage tests pass, including two new regressions.
 - 17 existing integrations tests pass, including changed-asset rejection before any network call.
 - Storage and integrations all-target clippy pass with `-D warnings`; formatting passes.
 - The new deterministic regression recreates the observed stale-cache entry using the exact original/native diagnostic hashes. Normal hashing demonstrably returns the stale digest while proposed asset verification rejects the changed bytes.
@@ -32,7 +32,7 @@ Source copy: `/workspace/scratch/storage-integrity-proposal`; active application
 - The streaming regression verifies actual progress and cancellation with a warm cache.
 - `git apply --check` succeeds against the active source. Proposed Windows execution is not yet established by the Linux tests.
 
-Logs, provenance and patch digest are in `storage-integrity-evidence/`. The separate Windows FILETIME/Unix epoch DTO question remains outside this patch, pending the same-file observation.
+Logs, provenance and patch digest are in `storage-integrity-evidence/`. The ordinary Windows FILETIME/Unix epoch and extended-volume DTO correction is outside this proposal; its separate evidence is in `rust/storage/evidence/windows-file-identity/`. The proposed hash patch has been rebased onto that correction without activating fresh verification.
 
 ## Why the proposal is not active
 

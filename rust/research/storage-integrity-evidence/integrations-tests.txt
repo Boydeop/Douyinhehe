@@ -1,6 +1,6 @@
    Compiling douyin_storage v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/storage)
    Compiling douyin_integrations v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/integrations)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.58s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.96s
      Running unittests src/lib.rs (/workspace/scratch/rust-target/debug/build/douyin_integrations/a62057fa8999a71f/out/douyin_integrations-a62057fa8999a71f)
 
 running 0 tests
@@ -16,19 +16,19 @@ test gemini_free_tier_is_required_and_quota_never_falls_back ... ok
 test nullable_integer_and_optional_fields_keep_correct_types ... ok
 test gemini_batches_reviews_caches_and_preserves_timestamps ... ok
 test real_http_transport_streams_multipart_and_does_not_follow_redirects ... ok
-test changed_asset_is_rejected_before_any_network_call ... ok
 test remote_receipts_survive_accepted_write_failure_and_never_bypass_owner_fence ... ok
 test schema_cache_is_account_server_and_channel_specific_and_detached ... ok
+test changed_asset_is_rejected_before_any_network_call ... ok
 test srt_file_translation_normalizes_cr_and_consumes_exactly_one_bom ... ok
-test srt_translation_publishes_atomically_and_preserves_target_on_quota ... ok
 test persistent_submission_reopens_without_duplicate_remote_write ... ok
 test uncertain_receipt_keeps_media_partial_ids_and_prevents_resend ... ok
-test validated_urls_reject_secrets_non_https_and_fragments ... ok
 test upload_schedule_contract_and_callback_order ... ok
+test validated_urls_reject_secrets_non_https_and_fragments ... ok
+test srt_translation_publishes_atomically_and_preserves_target_on_quota ... ok
 test schema_requests_are_bounded_ordered_and_encoded ... ok
 test every_original_publishing_target_is_required_and_error_categories_survive ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 
    Doc-tests douyin_integrations
 

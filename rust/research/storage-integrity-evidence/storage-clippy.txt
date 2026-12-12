@@ -1,2 +1,2 @@
     Checking douyin_storage v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/storage)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
