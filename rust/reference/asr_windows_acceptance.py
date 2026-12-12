@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import wave
 
 
 PINS = {
@@ -59,6 +60,40 @@ def json_result(result):
     return rows[0]
 
 
+def verify_corpus(root, expected_sha):
+    provenance_path = root / 'provenance.json'
+    if not re.fullmatch('[0-9a-f]{64}', expected_sha) or digest(provenance_path) != expected_sha:
+        raise RuntimeError('Transferred corpus provenance digest differs from the generating job')
+    provenance = json.loads(provenance_path.read_text(encoding='utf-8'))
+    if (provenance.get('schema') != 'douyinhehe/asr-authored-audio@1'
+            or provenance.get('generator_sha256') != digest('rust/reference/asr_audio_fixture.py')):
+        raise RuntimeError('Transferred corpus generator identity differs')
+    files = provenance.get('files', {})
+    if 'manifest.json' not in files or set(files) != {p.name for p in root.iterdir() if p.is_file() and p.name != 'provenance.json'}:
+        raise RuntimeError('Transferred corpus file inventory differs')
+    for name, record in files.items():
+        if not re.fullmatch('[A-Za-z0-9_.-]+', name):
+            raise RuntimeError('Unsafe transferred corpus filename')
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != record['bytes'] or digest(path) != record['sha256']:
+            raise RuntimeError(f'Transferred corpus file changed: {name}')
+    manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+    expected = {f'{name}.wav' for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence')}
+    if (set(manifest.get('files', {})) != expected or manifest.get('sample_rate') != 16000
+            or manifest.get('channels') != 1 or manifest.get('sample_format') != 's16le'):
+        raise RuntimeError('Authored corpus fixture set or PCM format differs')
+    for name, record in manifest['files'].items():
+        path = root / name
+        if name not in files or digest(path) != record['sha256']:
+            raise RuntimeError(f'Authored WAV digest differs: {name}')
+        with wave.open(str(path), 'rb') as reader:
+            if (reader.getnchannels() != 1 or reader.getsampwidth() != 2 or reader.getframerate() != 16000
+                    or reader.getcomptype() != 'NONE' or reader.getnframes() / 16000 != record['seconds']):
+                raise RuntimeError(f'Authored WAV format or duration differs: {name}')
+    return {'provenance_sha256': expected_sha, 'manifest_sha256': digest(root / 'manifest.json'),
+        'generator_sha256': provenance['generator_sha256'], 'files': manifest['files']}
+
+
 def classify_case(report, returncode):
     original = report.get('original', [])
     exact = (returncode == 0 and report.get('status') == 'pass'
@@ -88,11 +123,15 @@ def main():
     parser.add_argument('--binary', required=True, type=Path)
     parser.add_argument('--evidence', required=True, type=Path)
     parser.add_argument('--model-cache', required=True, type=Path)
+    parser.add_argument('--corpus-dir', required=True, type=Path)
+    parser.add_argument('--corpus-sha', required=True)
     args = parser.parse_args()
     if os.name != 'nt':
         parser.error('This acceptance job requires actual Windows native execution')
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
+    corpus = args.corpus_dir.resolve(strict=True)
+    write_json(evidence / 'transferred-corpus-verification.json', verify_corpus(corpus, args.corpus_sha))
     binary = args.binary.resolve(strict=True)
     packages = {name: importlib.metadata.version(name) for name in PINS}
     if packages != PINS:
@@ -111,7 +150,7 @@ def main():
         'reference_sources': {str(path): digest(path) for path in (Path(__file__),
             Path('rust/reference/asr_audio_fixture.py'), Path('rust/reference/asr_parity.py'))},
         'fixture_tools': {name: {'path': str(Path(shutil.which(name)).resolve(strict=True)),
-            'sha256': digest(shutil.which(name))} for name in ('espeak-ng', 'ffmpeg')},
+            'sha256': digest(shutil.which(name))} for name in ('ffmpeg',)},
     })
     native_runtime = json_result(run([binary, '--mode', 'runtime'], evidence / 'native-runtime'))
     write_json(evidence / 'native-runtime.json', native_runtime)
@@ -141,13 +180,11 @@ def main():
         file.name: {'bytes': file.stat().st_size, 'sha256': digest(file)}
         for file in sorted(model.iterdir()) if file.is_file()
     })
-    run([sys.executable, 'rust/reference/asr_audio_fixture.py', '--output-dir', evidence / 'audio'],
-        evidence / 'authored-fixture-generator')
     results = []
     for mode in ('vad', 'asr'):
         for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence'):
             folder = evidence / mode / name
-            common = ['--rust-binary', binary, '--model-dir', model, '--audio', evidence / f'audio/{name}.wav',
+            common = ['--rust-binary', binary, '--model-dir', model, '--audio', corpus / f'{name}.wav',
                 '--vad-model', vad, '--runtime', runtime]
             command = [sys.executable, 'rust/reference/asr_parity.py', *common,
                 '--threads', '2', '--seed', '42', '--output-dir', folder]
