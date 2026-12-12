@@ -32,3 +32,6 @@ rust/research/credentials-strip/isolated-test.txt -text -whitespace
 rust/research/credentials-strip/proposed.patch -text -whitespace
 rust/research/storage-integrity-evidence/*.txt -text -whitespace
 rust/research/storage-integrity-proposal.patch -text -whitespace
+
+# Corpus provenance verifies these source bytes across the Linux and Windows jobs.
+rust/reference/asr_audio_fixture.py text eol=lf
