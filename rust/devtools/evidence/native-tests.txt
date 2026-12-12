@@ -1,0 +1,52 @@
+   Compiling douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop)
+   Compiling douyin_devtools v0.1.0 (/workspace/Douyinhehe/rust/devtools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.89s
+     Running unittests src/lib.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/baee2dfbdcf43fa7/out/douyin_devtools-baee2dfbdcf43fa7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/benchmark_history_discovery.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/59fc7ab5a9884b98/out/benchmark_history_discovery-59fc7ab5a9884b98)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/benchmark_overlay_queries.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/4891a0e75c562302/out/benchmark_overlay_queries-4891a0e75c562302)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/benchmark_task_resources.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/fc95afefb5643c00/out/benchmark_task_resources-fc95afefb5643c00)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/ci_check.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/03e79020d6b0c870/out/ci_check-03e79020d6b0c870)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contracts.rs (/workspace/scratch/desktop-full-target/debug/build/douyin_devtools/433df6e131210500/out/contracts-433df6e131210500)
+
+running 7 tests
+test annotations_keep_unicode_tail_bound_and_escape_github_protocol ... ok
+test original_two_runs_have_the_same_result_contracts ... ok
+test ci_wrapper_executes_command_and_propagates_exit_and_failure_annotations ... ok
+test history_workload_counts_match_seeded_small_fixture ... ok
+test task_cli_measures_real_output_progress_schema_cache_and_project_save ... ok
+test history_cli_runs_actual_discovery_store_and_count_workloads ... ok
+test overlay_cli_measures_real_concurrency_paging_and_cache_reuse ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.61s
+
+   Doc-tests douyin_devtools
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

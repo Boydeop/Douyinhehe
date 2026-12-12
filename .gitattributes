@@ -20,3 +20,7 @@ rust/research/native-contract-probes/layout-font-fallback*.txt -whitespace
 rust/ct2-engine/vendor/** text eol=lf -whitespace
 rust/ct2-engine/native/** text eol=lf
 rust/asr-math/vendor/** text eol=lf -whitespace
+
+# Preserve complete raw validation transcripts, including their final newline.
+rust/devtools/evidence/native-tests.txt -text -whitespace
+rust/reference/asr-evidence/integrated-math/tests.txt -text -whitespace

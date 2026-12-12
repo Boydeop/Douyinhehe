@@ -106,3 +106,23 @@ Reran all common actual-library ABI/error ownership fixtures against the frozen 
 The production transcription path passes integer IDs directly; it no longer performs the duplicate-name round trip or the extra Rust vocabulary-file read. Thus the earlier custom vocabulary findings are resolved by removing that adapter from production. The new diagnostic fixture exposes the SDK's actual duplicate `roundtrip_ids` without using those aliases for generation. Windows file loading is delegated to the same SDK reader as the reference; this review still does not claim local Windows execution or model inference.
 
 Final scoped result: no remaining ordinary ABI/signature/ownership/buffer/provenance finding in the reviewed ABI 2 source. Evidence: `ct2-engine/abi-review-v2.json`, `vocabulary-review.json`, reproducible driver sources and README. Model-inference equality, actual Windows build/loading and artifact packaging remain separate coordinator gates.
+
+## Independent `asr-math` FFI/bounds review
+
+Root requested review of the frozen native speech frontend's ABI, sizes, dispatch, dimension arithmetic, lifetimes, threading, loading and cancellation. The separate numeric review and author kernel evidence were not treated as substitutes for this check. No implementation or original cases were edited.
+
+Fresh findings, now independently verified closed:
+
+- **P1:** `feature_size=2^60,n_fft=1` bounded only the f32 filter allocation and allowed the f64 frequency vector's byte count to overflow. Both filter mode and real extraction of one f32 sample panicked with exit 101. The rebuilt candidate returns the unchanged original's exact array-too-big ValueError. The owner's fix bounds the real intermediate types and uses fallible reservations.
+- **P2:** public Hann (`feature_size=0,n_fft=usize::MAX`) and stride-zero logarithm (`count=usize::MAX`) likewise panicked on capacity overflow. Both unchanged probes now return typed ValueError without a panic; Hann retains the confirmed original `Maximum allowed size exceeded` message.
+- **P2:** NaN/±Inf audio lost NumPy's NaN propagation through Rust `f32::max`, producing finite features. All three unchanged one-sample inputs now match a fresh original frontend exactly: 80 NaNs with zero uint32 mismatches, each bit pattern `0x7fc00000`.
+
+Reviewed final oracle SHA-256: `70b4dc8320718b47c3c4b178b989da536a3f5c93c6b4509eb4a81a75edfc14b0`.
+
+FFI/ownership conclusion: pinned OpenBLAS's `scipy_*64_` calls use 32-bit CBLAS enums and 64-bit dimensions/strides; the Rust declarations agree. For nonzero matrix operations, checked shape products and valid f32 slice lengths also bound every dimension/leading dimension before its i64 cast. Zero dimensions return without crossing FFI. Row/column layouts describe the validated allocations; the new output never aliases borrowed inputs. Function pointers remain private and their library handle remains owned while called. Configuration/core strings are copied while that handle is live. Dispatch fields are private, originate from runtime CPUID/OS feature checks and only enter AVX-512 assembly on the checked Linux x64 route. The C tail reads only real validated lanes and pads its temporary lanes.
+
+Actual local public-API checks passed: cancellation is propagated unchanged during asset hashing and at all five extract checkpoints; zero and huge-zero matrix shapes return correctly; shape mismatches reject; eight threads made 160 BLAS calls with exact agreement against serial uint32 outputs and unchanged inputs. Cancellation checks occur around synchronous native phases, not by interrupting SGEMM internally.
+
+No remaining FFI-width, ordinary slice-bound, lifetime, concurrency or cancellation-propagation finding in the reviewed final Linux candidate. Windows asset/profile/dependency loading is being implemented separately and is not claimed here. This bounded review does not replace the numeric/original-tensor/model-inference gates.
+
+Evidence: `native-contract-probes/asr-math/` contains unchanged repro scripts, initial observation notes, final outputs and the tiny reproducible public-API Rust fixture.

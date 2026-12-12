@@ -1,0 +1,66 @@
+{
+  "schema": "douyinhehe/asr-math-assets@1",
+  "numpy_version": "2.5.5",
+  "linux_x86_64": {
+    "wheel": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+    "native_member": "numpy.libs/libscipy_openblas64_-4b78795a.so",
+    "native_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472",
+    "abi": "ILP64 scipy_cblas_sgemm64_",
+    "openblas_version": "0.3.34.237.2",
+    "dependencies_observed": [
+      "libm.so.6",
+      "libpthread.so.0",
+      "libc.so.6"
+    ],
+    "python_runtime_dependency": false,
+    "notices": "licenses/NUMPY-2.5.5-LICENSE.txt"
+  },
+  "svml": {
+    "repository": "https://github.com/numpy/SVML",
+    "revision": "bd9d46e0c627ab16f3d2641f7cdb1bc15d303ba4",
+    "source": "linux/avx512/svml_z0_log10_s_la.s",
+    "sha256": "3371033a385755eb5d5e11bfd8be4b6a98497dfa826d6fe3e0f49dcae7721739",
+    "license": "BSD-3-Clause",
+    "notices": "licenses/SVML-BSD-3-Clause.txt"
+  },
+  "windows_x86_64": {
+    "wheel": "numpy-2.5.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl",
+    "wheel_sha256": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30",
+    "native_member": "numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll",
+    "native_sha256": "4e39871015dc1470c682dc512497ee22cc0dd189fc35aac1d6767605843f2a7a",
+    "native_bytes": 20589568,
+    "abi": "ILP64 scipy_cblas_sgemm64_",
+    "openblas_version": "0.3.34.237.2",
+    "dependencies_observed": [
+      "KERNEL32.dll",
+      "api-ms-win-crt-conio-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll"
+    ],
+    "exports_verified": [
+      "scipy_cblas_sgemm64_",
+      "scipy_cblas_sgemv64_",
+      "scipy_cblas_sdot64_",
+      "scipy_openblas_get_config64_",
+      "scipy_openblas_get_corename64_"
+    ],
+    "python_runtime_dependency": false,
+    "notices": "licenses/NUMPY-2.5.5-WINDOWS-LICENSE.txt",
+    "wheel_license_member": "numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+    "wheel_license_sha256": "a804dff0ead9fadc5293456410bcbfc32bf024be9c4513459663fb7b442d2341",
+    "proof_scope": "Wheel/native/notice digests, PE imports/exports and wheel build configuration inspected on Linux; Windows load/tensor parity pending CI."
+  }
+}

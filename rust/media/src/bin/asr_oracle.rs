@@ -19,8 +19,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     use douyin_media::{
         MediaError,
         models::{
-            ASRSettings, default_model_cache, features_for_file, resolve_model_revision,
-            transcribe_to_srt, transcribe_to_srt_from_features, vad_for_file,
+            ASRSettings, asr_math_runtime_info, default_model_cache, features_for_file,
+            resolve_model_revision, transcribe_to_srt, transcribe_to_srt_from_features,
+            vad_for_file,
         },
         render::MediaContext,
     };
@@ -42,9 +43,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     douyin_ct2_engine::set_random_seed(args.get("--seed").copied().unwrap_or("42").parse()?)?;
     if args.get("--mode").copied() == Some("runtime") {
+        let native_math = asr_math_runtime_info()?;
         println!(
             "{}",
-            serde_json::json!({"status":"ok","native_ctranslate2":douyin_ct2_engine::VERSION,"bridge_abi_version":2,"runtime_path":douyin_ct2_engine::default_library_path()?,"weights_loaded":false,"native_seed_call_succeeded":true})
+            serde_json::json!({"status":"ok","native_ctranslate2":douyin_ct2_engine::VERSION,"bridge_abi_version":2,"runtime_path":douyin_ct2_engine::default_library_path()?,"weights_loaded":false,"native_seed_call_succeeded":true,"native_math":native_math})
         );
         return Ok(());
     }

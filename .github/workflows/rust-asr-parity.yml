@@ -43,6 +43,8 @@ jobs:
             rust/media -> ../../asr-target
             rust/ct2-engine -> ../../asr-target
             rust/ct2-engine/tools -> ../../../asr-target
+            rust/asr-math -> ../../asr-target
+            rust/asr-math/tools -> ../../../asr-target
           key: native-ctranslate2-4.9.1-cabi-v1
           save-if: 'true'
       - name: Native build and synthetic Mandarin dependencies
@@ -57,7 +59,7 @@ jobs:
           python -m venv asr-reference
           asr-reference/bin/python -m pip install --upgrade pip
           asr-reference/bin/python -m pip install -e '.[asr]' \
-            'faster-whisper==1.2.1' 'ctranslate2==4.9.1' 'av==16.1.0' \
+            'faster-whisper==1.2.1' 'ctranslate2==4.9.1' 'av==16.1.0' 'numpy==2.5.5' \
             'onnxruntime==1.32.0' 'tokenizers==0.22.2' 'huggingface-hub==0.36.0'
           asr-reference/bin/python -m pip freeze > asr-evidence/reference-packages.txt
           asr-reference/bin/python - <<'PY'
@@ -82,6 +84,12 @@ jobs:
             --output "$GITHUB_WORKSPACE/.native/ctranslate2" --cache "$RUNNER_TEMP/ct2-wheels"
           echo "DOUYINHEHE_CT2_BRIDGE=$GITHUB_WORKSPACE/.native/ctranslate2/libdouyin_ct2_bridge.so" >> "$GITHUB_ENV"
           cp .native/ctranslate2/ct2-runtime.json asr-evidence/native-engine.json
+      - name: Prepare verified native feature mathematics runtime
+        run: |
+          cargo run --locked --manifest-path rust/asr-math/tools/Cargo.toml -- \
+            --output "$GITHUB_WORKSPACE/.native/asr-math" --cache "$RUNNER_TEMP/math-wheels"
+          echo "DOUYINHEHE_ASR_MATH_RUNTIME=$GITHUB_WORKSPACE/.native/asr-math/asr-math-runtime.json" >> "$GITHUB_ENV"
+          cp .native/asr-math/asr-math-runtime.json asr-evidence/native-feature-math.json
       - name: Check real native bridge interfaces and result ownership
         env:
           DOUYINHEHE_CT2_BRIDGE: ${{ github.workspace }}/.native/ctranslate2/libdouyin_ct2_bridge.so

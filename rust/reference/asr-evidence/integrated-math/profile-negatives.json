@@ -1,0 +1,37 @@
+[
+  {
+    "field": "schema",
+    "value": "wrong",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "RuntimeError: Native ASR math runtime does not match the pinned NumPy profile\n"
+  },
+  {
+    "field": "native_file",
+    "value": "../other.so",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "RuntimeError: Native ASR math runtime does not match the pinned NumPy profile\n"
+  },
+  {
+    "field": "native_sha256",
+    "value": "0000000000000000000000000000000000000000000000000000000000000000",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "RuntimeError: Native ASR math runtime does not match the pinned NumPy profile\n"
+  },
+  {
+    "field": "wheel_sha256",
+    "value": "0000000000000000000000000000000000000000000000000000000000000000",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "RuntimeError: Native ASR math runtime does not match the pinned NumPy profile\n"
+  },
+  {
+    "field": "platform",
+    "value": "windows-x86_64",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "RuntimeError: Native ASR math runtime does not match the pinned NumPy profile\n"
+  }
+]

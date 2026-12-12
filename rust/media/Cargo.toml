@@ -10,7 +10,7 @@ benchmark-support = []
 test-fixtures = []
 native-ocr = ["dep:opencv", "dep:ort", "dep:ndarray", "dep:geo-clipper", "dep:geo-types"]
 native-asr-cuda = ["native-asr"]
-native-asr = ["dep:douyin_ct2_engine", "dep:hound", "dep:rustfft", "dep:tokenizers", "dep:flate2", "dep:sha1", "dep:ort", "dep:ndarray"]
+native-asr = ["dep:douyin_ct2_engine", "dep:douyin_asr_math", "dep:hound", "dep:tokenizers", "dep:flate2", "dep:sha1", "dep:ort", "dep:ndarray"]
 
 [dependencies]
 douyin_runtime = { path = "../runtime" }
@@ -37,8 +37,8 @@ geo-types = { version = "0.7", optional = true }
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-24"], optional = true }
 ndarray = { version = "0.17", optional = true }
 douyin_ct2_engine = { path = "../ct2-engine", optional = true }
+douyin_asr_math = { path = "../asr-math", optional = true }
 hound = { version = "3.5", optional = true }
-rustfft = { version = "6", optional = true }
 tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }
 flate2 = { version = "1", default-features = false, features = ["zlib"], optional = true }
 

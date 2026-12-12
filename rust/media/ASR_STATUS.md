@@ -234,3 +234,35 @@ Primary sources read: installed `faster_whisper/transcribe.py`, `vad.py`,
 https://github.com/SYSTRAN/faster-whisper/tree/v1.2.1/faster_whisper ; raw engine
 https://github.com/jkawamoto/ctranslate2-rs/tree/main/ct2rs-sys ; native model API
 https://github.com/OpenNMT/CTranslate2/blob/master/include/ctranslate2/models/whisper.h .
+
+
+## Current native math integration checkpoint (Dec12)
+
+This supersedes the earlier active-backend statements while preserving their
+failure history. `rust/ct2-engine` now uses official standalone CTranslate2 4.9.1
+and integer prompt/result APIs through reviewed C ABI2. In actual runner
+48930854940,7/8 VAD/SRT cases passed; only short Mandarin remained different with
+our earlier frontend. Injecting the unchanged original tensor then matched token
+IDs, score, no-speech probability and encoder SHA exactly. The duplicate-token
+string API limitation is removed by the direct integer API.
+
+The candidate now computes its own features with `rust/asr-math`, using verified
+NumPy2.5.5 native OpenBLAS and the original platform-specific log/complex dispatch,
+without a Python runtime. Original sources and frozen corpus remain unchanged.
+Independent Linux arithmetic checks pass70cases (64 exact-bit tensors,6 exact
+errors),4 capacity-panic repros, nonfinite propagation, cancellation and160
+concurrent BLAS calls. Provenance distinguishes refreshed checks from historical
+six-profile/380-kernel/codec runs; see `../asr-math/evidence/frozen-source.json`.
+
+Integrated native-asr10tests, all-target clippy and binary build pass. The actual
+FFmpeg/Silero/frontend path matches all4local WAV tensors bit for bit against two
+stable original runs:150800/315360/610960/80cells. Runtime default/explicit-profile
+checks and5altered-manifest rejection probes pass on Linux. Evidence and source
+hashes: `../reference/asr-evidence/integrated-math/`.
+
+Weighted model/SRT acceptance and Windows math/clean-ZIP loading still require
+new CI results. One concrete malformed configuration remains unresolved:
+`n_fft=usizeMAX` gives an empty80x0 filter in the original constructor, then
+ValueError `Maximum allowed size exceeded` at extraction; the native bound rejects
+it earlier with the array-too-big message. This is recorded, not waived or counted
+as exact. No whole-application or all-custom-model claim follows from these checks.

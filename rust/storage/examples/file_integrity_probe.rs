@@ -59,6 +59,14 @@ fn metadata_diagnostic(path: &Path) -> Result<Value> {
 }
 
 fn main() -> Result<()> {
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    if arguments.len() == 2 && arguments[0] == "--identity" {
+        println!(
+            "{}",
+            serde_json::to_string(&metadata_diagnostic(Path::new(&arguments[1]))?)?
+        );
+        return Ok(());
+    }
     let folder = tempfile::tempdir()?;
     let mut cases = Vec::new();
     for index in 0..256 {

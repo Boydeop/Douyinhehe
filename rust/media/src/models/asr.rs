@@ -2,6 +2,7 @@
 //! This ports orchestration; it deliberately does not call ct2rs' higher-level
 //! generate_segments, whose windowing/VAD/alignment differs from the reference.
 use crate::{MediaError, Result, render::MediaContext};
+use douyin_asr_math::{self as feature_math, BlasAsset, Dispatch, NativeBlas};
 use douyin_ct2_engine::{
     Config, Device, Encoded, Whisper, WhisperGenerationResult, WhisperOptions,
 };
@@ -9,7 +10,6 @@ use douyin_runtime::{ProcessSpec, run_process};
 use flate2::{Compression, write::ZlibEncoder};
 use ndarray::{Array2, Array3};
 use ort::{environment::Environment, session::Session, value::Tensor};
-use rustfft::{FftPlanner, num_complex::Complex};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeSet, VecDeque},
@@ -61,43 +61,29 @@ impl FeatureConfig {
         } else {
             Self::default()
         };
-        if config.feature_size == 0
-            || config.sampling_rate == 0
-            || config.hop_length == 0
-            || config.chunk_length == 0
-            || config.n_fft == 0
-        {
-            return Err(MediaError::value(
-                "Invalid Whisper feature extractor configuration",
-            ));
-        }
-        // NumPy rejects impossible array dimensions before allocating. Check all
-        // derived sizes before any addition/multiplication or Rust Vec allocation.
-        let maximum = isize::MAX as usize / std::mem::size_of::<f64>();
-        let bins = config.n_fft / 2 + 1;
-        if config
-            .feature_size
-            .checked_add(2)
-            .is_none_or(|size| size > maximum)
-            || config
-                .feature_size
-                .checked_mul(bins)
-                .is_none_or(|size| size > maximum)
-            || config.n_fft > maximum
-            || config
-                .chunk_length
-                .checked_mul(config.sampling_rate)
-                .is_none_or(|size| size > maximum)
-        {
-            return Err(MediaError::value("Maximum allowed size exceeded"));
-        }
+        // The original constructor creates its mel filters here. Delegate its
+        // exact dimension validation/error order, including zero-sized cases.
+        feature_math::mel_filters(&config.math()).map_err(math_error)?;
         Ok(config)
     }
     fn max_frames(&self) -> usize {
-        self.chunk_length * self.sampling_rate / self.hop_length
+        // Python integers do not overflow. Any result above usize::MAX behaves
+        // identically when bounded by an actually allocated content frame count.
+        let frames =
+            (self.chunk_length as u128) * (self.sampling_rate as u128) / (self.hop_length as u128);
+        usize::try_from(frames).unwrap_or(usize::MAX)
     }
     fn time_per_frame(&self) -> f64 {
         self.hop_length as f64 / self.sampling_rate as f64
+    }
+    fn math(&self) -> feature_math::FeatureConfig {
+        feature_math::FeatureConfig {
+            feature_size: self.feature_size,
+            sampling_rate: self.sampling_rate,
+            hop_length: self.hop_length,
+            chunk_length: self.chunk_length,
+            n_fft: self.n_fft,
+        }
     }
 }
 
@@ -106,6 +92,112 @@ fn error(value: impl std::fmt::Display) -> MediaError {
 }
 fn engine_error(value: douyin_ct2_engine::EngineError) -> MediaError {
     MediaError::new(value.kind, value.message)
+}
+fn math_error(value: feature_math::MathError) -> MediaError {
+    MediaError::new(&value.kind, value.message)
+}
+fn math_check(ctx: &MediaContext) -> feature_math::Result<()> {
+    ctx.check().map_err(|error| feature_math::MathError {
+        kind: error.kind,
+        message: error.message,
+    })
+}
+
+#[derive(Deserialize)]
+struct MathRuntimeManifest {
+    schema: String,
+    numpy_version: String,
+    platform: String,
+    wheel_sha256: String,
+    native_file: String,
+    native_sha256: String,
+}
+struct MathRuntime {
+    blas: NativeBlas,
+    dispatch: Dispatch,
+}
+impl MathRuntime {
+    fn load(check: &dyn Fn() -> feature_math::Result<()>) -> Result<Self> {
+        check().map_err(math_error)?;
+        let path = if let Some(path) = std::env::var_os("DOUYINHEHE_ASR_MATH_RUNTIME") {
+            PathBuf::from(path)
+        } else {
+            std::env::current_exe()?
+                .parent()
+                .ok_or_else(|| error("Executable has no parent"))?
+                .join("native/asr-math/asr-math-runtime.json")
+        };
+        let path = std::fs::canonicalize(path)?;
+        let manifest: MathRuntimeManifest = serde_json::from_slice(&std::fs::read(&path)?)?;
+        let pin = feature_math::platform_asset_pin().map_err(math_error)?;
+        if manifest.schema != "douyinhehe/asr-math-runtime@1"
+            || manifest.numpy_version != "2.5.5"
+            || manifest.platform != pin.platform
+            || manifest.wheel_sha256 != pin.wheel_sha256
+            || manifest.native_file != pin.native_file
+            || manifest.native_sha256 != pin.native_sha256
+        {
+            return Err(MediaError::runtime(
+                "Native ASR math runtime does not match the pinned NumPy profile",
+            ));
+        }
+        let native = std::fs::canonicalize(
+            path.parent()
+                .ok_or_else(|| error("Math runtime has no parent"))?
+                .join(pin.native_file),
+        )?;
+        let blas = NativeBlas::load(
+            BlasAsset {
+                path: native,
+                sha256: pin.native_sha256.into(),
+            },
+            check,
+        )
+        .map_err(math_error)?;
+        let dispatch = Dispatch::detect().map_err(math_error)?;
+        Ok(Self { blas, dispatch })
+    }
+    fn extract(
+        &self,
+        audio: &[f32],
+        config: &FeatureConfig,
+        ctx: &MediaContext,
+    ) -> Result<Vec<f32>> {
+        feature_math::extract(audio, &config.math(), &self.blas, &self.dispatch, &|| {
+            math_check(ctx)
+        })
+        .map(|tensor| tensor.values)
+        .map_err(math_error)
+    }
+}
+
+/// No-weights native dependency/CPU matrix probe used by clean bundle checks.
+pub fn asr_math_runtime_info() -> Result<serde_json::Value> {
+    let math = MathRuntime::load(&|| Ok(()))?;
+    let tensor = feature_math::extract(
+        &[0.; 160],
+        &feature_math::FeatureConfig::default(),
+        &math.blas,
+        &math.dispatch,
+        &|| Ok(()),
+    )
+    .map_err(math_error)?;
+    if !tensor.values.iter().all(|value| value.is_finite()) {
+        return Err(MediaError::runtime(
+            "Native ASR math self-test produced non-finite values",
+        ));
+    }
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    for value in &tensor.values {
+        hash.update(value.to_le_bytes());
+    }
+    let pin = feature_math::platform_asset_pin().map_err(math_error)?;
+    Ok(
+        serde_json::json!({"status":"ok","numpy_version":"2.5.5","platform":pin.platform,"native_file":pin.native_file,"native_sha256":pin.native_sha256,
+        "native_path":math.blas.asset.path,"blas_config":math.blas.config,"blas_core":math.blas.core,"dispatch":math.dispatch,
+        "selftest":{"rows":tensor.rows,"columns":tensor.columns,"sha256":hex::encode(hash.finalize()),"finite":true}}),
+    )
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -436,7 +528,7 @@ struct NativeModel {
     tokenizer: tokenizers::Tokenizer,
     vad: Session,
     _environment: Environment,
-    mel_filters: Vec<f32>,
+    math: MathRuntime,
     n_mels: usize,
     features: FeatureConfig,
     eot: usize,
@@ -612,7 +704,7 @@ impl NativeModel {
             tokenizer,
             vad,
             _environment: environment,
-            mel_filters: mel_filters(n_mels, &features),
+            math: MathRuntime::load(&|| math_check(ctx))?,
             n_mels,
             features,
             eot,
@@ -705,7 +797,7 @@ impl NativeModel {
             }
             features
         } else {
-            generated_features = log_mel(&speech, &self.features, &self.mel_filters, ctx)?;
+            generated_features = self.math.extract(&speech, &self.features, ctx)?;
             &generated_features
         };
         let content_frames = (features.len() / self.n_mels).saturating_sub(1);
@@ -716,6 +808,9 @@ impl NativeModel {
         while seek < content_frames {
             ctx.check()?;
             let segment_size = self.features.max_frames().min(content_frames - seek);
+            if segment_size == 0 {
+                return Err(error("Whisper timestamp sequence did not advance"));
+            }
             let mut segment = vec![0.0_f32; self.n_mels * WINDOW];
             let frame_count = features.len() / self.n_mels;
             for mel in 0..self.n_mels {
@@ -928,12 +1023,7 @@ pub fn features_for_file(
         .iter()
         .flat_map(|chunk| audio[chunk.start..chunk.end].iter().copied())
         .collect();
-    let output = log_mel(
-        &speech,
-        &config,
-        &mel_filters(config.feature_size, &config),
-        ctx,
-    )?;
+    let output = MathRuntime::load(&|| math_check(ctx))?.extract(&speech, &config, ctx)?;
     Ok((
         config.feature_size,
         output.len() / config.feature_size,
@@ -1325,97 +1415,6 @@ fn speech_chunks(probabilities: &[f32], samples: usize) -> Vec<SpeechChunk> {
     chunks
 }
 
-fn mel_filters(n_mels: usize, config: &FeatureConfig) -> Vec<f32> {
-    let fft = config.n_fft;
-    let mut frequencies = Vec::with_capacity(n_mels + 2);
-    for i in 0..n_mels + 2 {
-        let mel = 45.245640471924965 * i as f64 / (n_mels + 1) as f64;
-        frequencies.push(if mel >= 15.0 {
-            1000.0 * ((6.4_f64).ln() / 27.0 * (mel - 15.0)).exp()
-        } else {
-            (200.0 / 3.0) * mel
-        });
-    }
-    let mut filters = vec![0.0_f32; n_mels * (fft / 2 + 1)];
-    for mel in 0..n_mels {
-        let norm = 2.0 / (frequencies[mel + 2] - frequencies[mel]);
-        for bin in 0..fft / 2 + 1 {
-            let frequency = bin as f64 * config.sampling_rate as f64 / fft as f64;
-            let lower = (frequency - frequencies[mel]) / (frequencies[mel + 1] - frequencies[mel]);
-            let upper =
-                (frequencies[mel + 2] - frequency) / (frequencies[mel + 2] - frequencies[mel + 1]);
-            filters[mel * (fft / 2 + 1) + bin] = (lower.min(upper).max(0.0) * norm) as f32;
-        }
-    }
-    filters
-}
-
-fn reflected(index: isize, length: usize) -> usize {
-    if length <= 1 {
-        return 0;
-    }
-    let period = 2 * (length - 1) as isize;
-    let point = index.rem_euclid(period);
-    if point < length as isize {
-        point as usize
-    } else {
-        (period - point) as usize
-    }
-}
-
-fn log_mel(
-    audio: &[f32],
-    config: &FeatureConfig,
-    filters: &[f32],
-    ctx: &MediaContext,
-) -> Result<Vec<f32>> {
-    let n_mels = config.feature_size;
-    let hop = config.hop_length;
-    let n_fft = config.n_fft;
-    let length = audio.len() + HOP;
-    let frames = (length + 2 * (n_fft / 2) - n_fft) / hop; // center-pad n_fft then drop final frame
-    let mut planner = FftPlanner::<f64>::new();
-    let fft = planner.plan_fft_forward(n_fft);
-    let window: Vec<f32> = (0..n_fft)
-        .map(|i| (0.5 - 0.5 * (2.0 * std::f64::consts::PI * i as f64 / n_fft as f64).cos()) as f32)
-        .collect();
-    let mut input = vec![Complex::new(0.0_f64, 0.0); n_fft];
-    let mut result = vec![0.0_f32; n_mels * frames];
-    let mut maximum = f32::NEG_INFINITY;
-    for frame in 0..frames {
-        if frame % 100 == 0 {
-            ctx.check()?;
-        }
-        for i in 0..n_fft {
-            let position = reflected((frame * hop + i) as isize - (n_fft / 2) as isize, length);
-            let sample = audio.get(position).copied().unwrap_or(0.0);
-            input[i] = Complex::new(f64::from(sample * window[i]), 0.0);
-        }
-        fft.process(&mut input);
-        let powers: Vec<f32> = input[..=n_fft / 2]
-            .iter()
-            .map(|v| {
-                let (re, im) = (v.re as f32, v.im as f32);
-                let magnitude = re.hypot(im);
-                magnitude * magnitude
-            })
-            .collect();
-        for mel in 0..n_mels {
-            let mut sum = 0.0_f32;
-            for bin in 0..=n_fft / 2 {
-                sum += filters[mel * (n_fft / 2 + 1) + bin] * powers[bin];
-            }
-            let value = sum.max(1e-10).log10();
-            result[mel * frames + frame] = value;
-            maximum = maximum.max(value);
-        }
-    }
-    for value in &mut result {
-        *value = ((*value).max(maximum - 8.0) + 4.0) / 4.0;
-    }
-    Ok(result)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1477,7 +1476,7 @@ mod tests {
         let config = FeatureConfig::load(dir.path())?;
         assert_eq!(config.max_frames(), 1600);
         assert_eq!(config.time_per_frame(), 0.0125);
-        let filters = mel_filters(config.feature_size, &config);
+        let filters = feature_math::mel_filters(&config.math()).map_err(math_error)?;
         assert_eq!(filters.len(), 128 * 257);
         let ctx = MediaContext {
             ffmpeg: PathBuf::new(),
@@ -1485,19 +1484,87 @@ mod tests {
             threads: 1,
             cancel: douyin_runtime::CancelToken::new(),
         };
-        let features = log_mel(&vec![0.0; 16000], &config, &filters, &ctx)?;
+        let features =
+            MathRuntime::load(&|| math_check(&ctx))?.extract(&vec![0.0; 16000], &config, &ctx)?;
         assert_eq!(features.len(), 128 * 80);
         assert!(features.iter().all(|value| value.is_finite()));
-        for field in ["feature_size", "sampling_rate", "chunk_length", "n_fft"] {
+        std::fs::write(
+            dir.path().join("preprocessor_config.json"),
+            r#"{"feature_size":18446744073709551615}"#,
+        )?;
+        let failure = FeatureConfig::load(dir.path())
+            .expect_err("oversized filter dimension must fail before allocation");
+        assert_eq!(failure.kind, "ValueError");
+        assert_eq!(failure.message, "Maximum allowed size exceeded");
+        // Fresh unchanged FeatureExtractor accepts these metadata values. Its
+        // Python integer product must not turn into a Rust arithmetic panic.
+        std::fs::write(
+            dir.path().join("preprocessor_config.json"),
+            r#"{"sampling_rate":18446744073709551615}"#,
+        )?;
+        assert_eq!(
+            FeatureConfig::load(dir.path())?.max_frames(),
+            3458764513820540927
+        );
+        std::fs::write(
+            dir.path().join("preprocessor_config.json"),
+            r#"{"chunk_length":18446744073709551615}"#,
+        )?;
+        assert_eq!(
+            FeatureConfig::load(dir.path())?.max_frames().min(1_000_000),
+            1_000_000
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn frontend_config_errors_and_zero_metadata_match_original() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        for (field, message) in [
+            ("hop_length", "integer division or modulo by zero"),
+            ("sampling_rate", "division by zero"),
+            ("n_fft", "float division by zero"),
+        ] {
             std::fs::write(
                 dir.path().join("preprocessor_config.json"),
-                format!("{{\"{field}\":18446744073709551615}}"),
+                format!("{{\"{field}\":0}}"),
             )?;
             let failure = FeatureConfig::load(dir.path())
-                .expect_err("oversized model dimensions must fail before arithmetic/allocation");
-            assert_eq!(failure.kind, "ValueError");
-            assert_eq!(failure.message, "Maximum allowed size exceeded");
+                .expect_err("original constructor rejects zero division");
+            assert_eq!(failure.kind, "ZeroDivisionError");
+            assert_eq!(failure.message, message);
         }
+        for field in ["feature_size", "chunk_length"] {
+            std::fs::write(
+                dir.path().join("preprocessor_config.json"),
+                format!("{{\"{field}\":0}}"),
+            )?;
+            let config = FeatureConfig::load(dir.path())?;
+            if field == "chunk_length" {
+                assert_eq!(config.max_frames(), 0);
+            } else {
+                assert_eq!(config.feature_size, 0);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn frontend_cancel_keeps_typed_error_before_runtime_io() -> Result<()> {
+        let ctx = MediaContext {
+            ffmpeg: PathBuf::new(),
+            ffprobe: PathBuf::new(),
+            threads: 1,
+            cancel: douyin_runtime::CancelToken::new(),
+        };
+        ctx.cancel.cancel();
+        let original = ctx.check().expect_err("cancellation should be visible");
+        let failure = match MathRuntime::load(&|| math_check(&ctx)) {
+            Ok(_) => return Err(error("Cancelled math loader succeeded")),
+            Err(error) => error,
+        };
+        assert_eq!(failure.kind, original.kind);
+        assert_eq!(failure.message, original.message);
         Ok(())
     }
 

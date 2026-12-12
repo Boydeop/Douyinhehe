@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $startLocation = Get-Location
 $environmentBefore = @{}
-foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CC','CXX','CFLAGS_x86_64_pc_windows_msvc','CC_SHELL_ESCAPED_FLAGS','DOUYINHEHE_CT2_BRIDGE')) {
+foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CC','CXX','CFLAGS_x86_64_pc_windows_msvc','CC_SHELL_ESCAPED_FLAGS','DOUYINHEHE_CT2_BRIDGE','DOUYINHEHE_ASR_MATH_RUNTIME')) {
     $environmentBefore[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 Set-StrictMode -Version Latest
@@ -53,6 +53,13 @@ function Copy-Licenses([string]$From, [string]$To) {
         Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
     }
 }
+function Convert-DouyinComparableWindowsPath([string]$Path) {
+    # Only assertion-side Win32 spelling equivalence; retain raw provenance.
+    if ($Path.StartsWith('\\?\UNC\',[StringComparison]::OrdinalIgnoreCase)) { return '\\' + $Path.Substring(8) }
+    if ($Path -cmatch '^\\\\\?\\[A-Za-z]:\\') { return $Path.Substring(4) }
+    return $Path
+}
+
 function Copy-DouyinCt2Runtime([string]$Source, [string]$Destination) {
     $metadata = Get-Content -Raw -LiteralPath (Join-Path $Source 'ct2-runtime.json') | ConvertFrom-Json
     if ($metadata.schema -ne 'douyinhehe/ct2-runtime@1' -or $metadata.ctranslate2_version -ne '4.9.1' -or $metadata.bridge_abi_version -ne 2 -or $metadata.python_runtime_required -ne $false) { throw 'Unexpected native CT2 runtime identity or Python dependency.' }
@@ -74,6 +81,29 @@ function Copy-DouyinCt2Runtime([string]$Source, [string]$Destination) {
     foreach ($name in ($dlls + @('douyin_ct2_bridge.dll','ct2-runtime.json'))) { Copy-Item -LiteralPath (Join-Path $Source $name) -Destination (Join-Path $Destination $name) -Force }
     Copy-Tree $notices $Destination
     if (@(Get-ChildItem -LiteralPath $Destination -Recurse -File | Where-Object { $_.Extension -in '.obj','.lib','.def','.exp','.pyd','.py','.pyc' }).Count -ne 0) { throw 'Build/Python artifacts leaked into the native CT2 runtime.' }
+    return $metadata
+}
+
+function Copy-DouyinMathRuntime([string]$Source, [string]$Destination) {
+    $metadata = Get-Content -Raw -LiteralPath (Join-Path $Source 'asr-math-runtime.json') | ConvertFrom-Json
+    $pin = (Get-Content -Raw -LiteralPath (Join-Path $Repo 'rust/asr-math/ASSETS.json') | ConvertFrom-Json).windows_x86_64
+    $name = [IO.Path]::GetFileName($pin.native_member)
+    if ($metadata.schema -cne 'douyinhehe/asr-math-runtime@1' -or $metadata.numpy_version -cne '2.5.5' -or $metadata.platform -cne 'windows-x86_64' -or $metadata.python_runtime_required -ne $false -or $metadata.native_file -cne $name -or $metadata.native_sha256 -cne $pin.native_sha256 -or $metadata.wheel_sha256 -cne $pin.wheel_sha256) { throw 'Unexpected native ASR math runtime identity.' }
+    $native = Get-Item -LiteralPath (Join-Path $Source $name)
+    if ($native.Length -ne $metadata.native_bytes -or (Get-FileHash -Algorithm SHA256 -LiteralPath $native.FullName).Hash.ToLowerInvariant() -cne $pin.native_sha256) { throw 'Native ASR math asset changed.' }
+    if (@($metadata.notices).Count -ne 2) { throw 'Missing native ASR math notices.' }
+    foreach ($notice in $metadata.notices) {
+        if ($notice.path -cnotmatch '^notices/[A-Za-z0-9_.-]+$') { throw 'Invalid native ASR math notice path.' }
+        $file = Get-Item -LiteralPath (Join-Path $Source $notice.path)
+        if ($file.Length -ne $notice.bytes -or (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant() -cne $notice.sha256) { throw 'Native ASR math notice changed.' }
+    }
+    New-Item -ItemType Directory -Force $Destination | Out-Null
+    foreach ($file in @($name,'asr-math-runtime.json')) { Copy-Item -LiteralPath (Join-Path $Source $file) -Destination (Join-Path $Destination $file) -Force }
+    foreach ($notice in $metadata.notices) {
+        $to = Join-Path $Destination $notice.path
+        New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName($to)) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $Source $notice.path) -Destination $to -Force
+    }
     return $metadata
 }
 
@@ -264,6 +294,8 @@ try {
     # The Rust build tool creates a separate /MD shim against the exact native
     # wheel DLL. Caller-buffer C ABI keeps it isolated from the app/OpenCV /MT.
     Invoke-Native cargo @('run','--locked','--release','--target',$target,'--manifest-path','rust/ct2-engine/tools/Cargo.toml','--','--output',$ct2Runtime,'--cache',$ct2Cache)
+    $mathRuntime = Join-Path $WorkRoot 'asr-math-runtime-build'
+    Invoke-Native cargo @('run','--locked','--release','--target',$target,'--manifest-path','rust/asr-math/tools/Cargo.toml','--','--output',$mathRuntime,'--cache',(Join-Path $Cache 'math-wheels'))
     $previousTestBridge = [Environment]::GetEnvironmentVariable('DOUYINHEHE_CT2_BRIDGE','Process')
     try {
         $env:DOUYINHEHE_CT2_BRIDGE = Join-Path $ct2Runtime 'douyin_ct2_bridge.dll'
@@ -292,6 +324,8 @@ try {
     Copy-Item (Join-Path $release 'asr_oracle.exe') (Join-Path $Bundle 'native-asr-check.exe')
     $ct2Destination = Join-Path $Bundle 'native/ctranslate2'
     $ct2Manifest = Copy-DouyinCt2Runtime $ct2Runtime $ct2Destination
+    $mathDestination = Join-Path $Bundle 'native/asr-math'
+    $mathManifest = Copy-DouyinMathRuntime $mathRuntime $mathDestination
 
     $opencvDlls | ForEach-Object { Copy-Item $_.FullName (Join-Path $Bundle $_.Name) -Force }
     $opencvNotices = @(Get-ChildItem $opencvInstall -Recurse -Directory | Where-Object { $_.Name -eq 'opencv5' -and $_.Parent.Name -eq 'licenses' })
@@ -412,7 +446,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
         foreach ($line in $dependencies) {
             if ($line -match '^\s+([A-Za-z0-9_.-]+\.dll)\s*$') {
                 $name = $Matches[1]
-                if ($binary.FullName.StartsWith($ct2Destination,[StringComparison]::OrdinalIgnoreCase) -and $name -match '(?i)python') { throw "Native CT2 runtime imports Python: $name" }
+                if (($binary.FullName.StartsWith($ct2Destination,[StringComparison]::OrdinalIgnoreCase) -or $binary.FullName.StartsWith($mathDestination,[StringComparison]::OrdinalIgnoreCase)) -and $name -match '(?i)python') { throw "Native CT2 runtime imports Python: $name" }
                 $resolved = @((Join-Path $binary.DirectoryName $name),(Join-Path $Bundle $name),(Join-Path $Bundle "bin/$name"),(Join-Path $env:WINDIR "System32/$name")) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
                 if (-not $resolved -and $name -notmatch '^(api-ms-win-|ext-ms-win-)') { throw "Unresolved DLL $name required by $($binary.FullName)" }
                 $imports += @{file=[IO.Path]::GetRelativePath($Bundle,$binary.FullName);dependency=$name;resolved=$resolved}
@@ -428,6 +462,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
         ffmpeg=@{version='9.0.2';distribution='Chocolatey ffmpeg 9.0.2';source='https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz';configuration='FFMPEG_BUILDINFO.txt';notices='licenses/ffmpeg-9.0.2'}
         opencv=@{version='5.1.0';ipp='2026.1.0';source='https://github.com/opencv/opencv/tree/e4f78fbcf1a773fbed69e14500e8b734963eb585';notices='licenses/opencv-5.1.0';build='OPENCV_BUILDINFO.txt'}
         ctranslate2=@{version=$ct2Manifest.ctranslate2_version;bridge_abi_version=$ct2Manifest.bridge_abi_version;wheel=$ct2Manifest.wheel_filename;wheel_sha256=$ct2Manifest.wheel_sha256;metadata='native/ctranslate2/ct2-runtime.json';notices='native/ctranslate2/notices';python_runtime_required=$false;crt_domain=$ct2Manifest.crt_domain}
+        asr_math=@{numpy_version=$mathManifest.numpy_version;openblas_version=$mathManifest.openblas_version;wheel_sha256=$mathManifest.wheel_sha256;native_sha256=$mathManifest.native_sha256;metadata='native/asr-math/asr-math-runtime.json';notices='native/asr-math/notices';python_runtime_required=$false}
         onnxruntime=@{version='1.32.0';source='onnxruntime-1.32.0-cp312-cp312-win_amd64.whl';notices='licenses/onnxruntime-1.32.0'}
         ocr_models=@{distribution='rapidocr 3.10.0';notices='licenses/rapidocr-3.10.0/MODEL_LICENSES.md';assets=$assets}
         silero_vad=@{version='v6';distribution='faster-whisper 1.2.1';notices='licenses/SILERO-VAD-LICENSE.txt'}
@@ -449,7 +484,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     }
     $buildPath = $env:PATH
     $env:PATH = "$env:WINDIR/System32;$env:WINDIR"
-    @('PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_CT2_BRIDGE') | ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
+    @('PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_CT2_BRIDGE','DOUYINHEHE_ASR_MATH_RUNTIME') | ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
     $env:DOUYINHEHE_HOME = Join-Path $WorkRoot 'smoke-userdata'
     $env:FFMPEG = Join-Path $clean 'bin/ffmpeg.exe'; $env:FFPROBE = Join-Path $clean 'bin/ffprobe.exe'
     Set-Location $clean
@@ -462,8 +497,12 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     if ($probeJson.Count -ne 1) { throw 'Native ASR runtime probe did not return one JSON result.' }
     $ct2Probe = $probeJson[0] | ConvertFrom-Json
     $expectedBridge = [IO.Path]::GetFullPath((Join-Path $clean 'native/ctranslate2/douyin_ct2_bridge.dll'))
-    if ($ct2Probe.status -ne 'ok' -or $ct2Probe.native_ctranslate2 -ne '4.9.1' -or $ct2Probe.bridge_abi_version -ne 2 -or $ct2Probe.weights_loaded -ne $false -or $ct2Probe.native_seed_call_succeeded -ne $true -or -not [String]::Equals([IO.Path]::GetFullPath($ct2Probe.runtime_path),$expectedBridge,[StringComparison]::OrdinalIgnoreCase)) { throw 'Native ASR default-discovery/ABI/no-weights probe failed.' }
+    if ($ct2Probe.status -ne 'ok' -or $ct2Probe.native_ctranslate2 -ne '4.9.1' -or $ct2Probe.bridge_abi_version -ne 2 -or $ct2Probe.weights_loaded -ne $false -or $ct2Probe.native_seed_call_succeeded -ne $true -or -not [String]::Equals([IO.Path]::GetFullPath((Convert-DouyinComparableWindowsPath $ct2Probe.runtime_path)),$expectedBridge,[StringComparison]::OrdinalIgnoreCase)) { throw 'Native ASR default-discovery/ABI/no-weights probe failed.' }
     $ct2Probe | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Evidence 'CT2_EXTRACTED_RUNTIME_PROBE.json')
+    $mathProbe = $ct2Probe.native_math
+    $expectedMath = [IO.Path]::GetFullPath((Join-Path $clean "native/asr-math/$($mathManifest.native_file)"))
+    if ($mathProbe.status -cne 'ok' -or $mathProbe.numpy_version -cne '2.5.5' -or $mathProbe.platform -cne 'windows-x86_64' -or $mathProbe.native_file -cne $mathManifest.native_file -or $mathProbe.native_sha256 -cne $mathManifest.native_sha256 -or $mathProbe.selftest.finite -ne $true -or -not [String]::Equals([IO.Path]::GetFullPath((Convert-DouyinComparableWindowsPath $mathProbe.native_path)),$expectedMath,[StringComparison]::OrdinalIgnoreCase)) { throw 'Native ASR math default-discovery/digest/matrix probe failed.' }
+    $mathProbe | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Evidence 'ASR_MATH_EXTRACTED_RUNTIME_PROBE.json')
 
     Invoke-Native $app @('--version'); Invoke-Native $app @('--self-test'); Invoke-Native $app @('--ocr-self-test'); Invoke-Native $app @('--render-self-test'); Invoke-Native $app @('--doctor'); Invoke-Native $app @('--ui-smoke-test')
     Invoke-Native (Join-Path $clean 'bin/DouyinF2Worker.exe') @('--doctor')
@@ -475,7 +514,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     Remove-Item Env:UI_AUDIT_SCREENSHOTS
     Set-Location $Repo
     $env:PATH = $buildPath
-    @{extracted_zip=$zip;python_on_path=$false;external_ffmpeg_on_path=$false;native_models=$true;ct2_default_discovery_verified=$true;ct2_bridge_abi=2;whisper_weights_bundled=$false;embedded_player_null_sink=$true;native_ui_captures=54;hardware_audio_accepted=$false;live_provider_accepted=$false;full_parity_accepted=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'SMOKE_SCOPE.json')
+    @{extracted_zip=$zip;python_on_path=$false;external_ffmpeg_on_path=$false;native_models=$true;ct2_default_discovery_verified=$true;ct2_bridge_abi=2;asr_math_default_discovery_verified=$true;asr_math_numpy_version='2.5.5';whisper_weights_bundled=$false;embedded_player_null_sink=$true;native_ui_captures=54;hardware_audio_accepted=$false;live_provider_accepted=$false;full_parity_accepted=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'SMOKE_SCOPE.json')
     $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
     "$hash  $([IO.Path]::GetFileName($zip))" | Set-Content -Encoding ascii (Join-Path $OutputRoot 'SHA256SUMS.txt')
     Write-Host "Engineering artifact verified: $zip"

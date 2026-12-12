@@ -23,6 +23,7 @@ jobs:
       CARGO_TARGET_DIR: ${{ github.workspace }}/core-target
       CARGO_BUILD_JOBS: '2'
       CARGO_INCREMENTAL: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,12 +84,16 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           . ./rust/desktop-spike/ci/checked.ps1
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = $linker
           $evidence = Join-Path $env:RUNNER_TEMP 'core-contract-evidence'
           New-Item -ItemType Directory -Force $evidence | Out-Null
           $env:PYTHONPATH = 'src'
           Invoke-DouyinChecked 'Original integrity probe' { & python rust/storage/tests/diagnostics/original_file_integrity.py | Set-Content -Encoding utf8 (Join-Path $evidence 'original-file-integrity.json') } $evidence
           Invoke-DouyinChecked 'Native integrity probe' { & cargo run --locked --manifest-path rust/storage/Cargo.toml --example file_integrity_probe | Set-Content -Encoding utf8 (Join-Path $evidence 'native-file-integrity.json') } $evidence
           Invoke-DouyinChecked 'Summarize paired integrity probes' { & python rust/storage/tests/diagnostics/summarize_file_integrity.py (Join-Path $evidence 'original-file-integrity.json') (Join-Path $evidence 'native-file-integrity.json') } $evidence
+          Invoke-DouyinChecked 'Compare same-file identity' { & python rust/storage/tests/diagnostics/paired_file_identity.py } $evidence
       - name: Windows format, clippy and actual native contracts
         if: always() && runner.os == 'Windows'
         shell: pwsh

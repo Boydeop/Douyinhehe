@@ -1038,6 +1038,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "douyin_asr_math"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "hex",
+ "libloading 0.8.9",
+ "rustfft",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "douyin_batch"
 version = "0.1.0"
 dependencies = [
@@ -1132,6 +1146,7 @@ name = "douyin_media"
 version = "4.0.0"
 dependencies = [
  "anyhow",
+ "douyin_asr_math",
  "douyin_ct2_engine",
  "douyin_domain",
  "douyin_runtime",
@@ -1148,7 +1163,6 @@ dependencies = [
  "ort",
  "regex",
  "reqwest",
- "rustfft",
  "rustybuzz",
  "serde",
  "serde_json",

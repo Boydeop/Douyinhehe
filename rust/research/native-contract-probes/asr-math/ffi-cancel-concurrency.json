@@ -1,0 +1,1 @@
+{"blas_config":"OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64","blas_core":"SkylakeX","concurrent_calls":160,"concurrent_threads":8,"extract_cancellation_sites":5,"inputs_unchanged":true,"load_cancel_during_hash":true,"outputs_match_serial_bits":true,"shape_rejection":true,"zero_and_huge_zero_shapes":true}

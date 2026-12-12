@@ -1,0 +1,3 @@
+# Preserve SHA-pinned upstream notices and SVML assembly bytes.
+licenses/** -text -whitespace
+native/svml_z0_log10_s_la.s -text -whitespace

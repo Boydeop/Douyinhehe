@@ -56,4 +56,4 @@ voice, model or portable-package acceptance.
 
 `evidence/source-sha256.txt` identifies the helper sources and native support
 implementation used for this checkpoint. Actual cargo output is retained in
-`evidence/native-tests.log` and `evidence/native-clippy.log`.
+`evidence/native-tests.txt` and `evidence/native-clippy.txt`.

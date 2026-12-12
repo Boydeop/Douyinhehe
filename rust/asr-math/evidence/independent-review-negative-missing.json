@@ -1,0 +1,11 @@
+{
+  "schema": "douyinhehe/asr-independent-cases@1",
+  "passed": false,
+  "comparison": "exact float32 shapes/bits and error kind/message; original twice; no tolerance",
+  "planned_cases": 70,
+  "cases": [],
+  "harness_error": {
+    "kind": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-native'"
+  }
+}

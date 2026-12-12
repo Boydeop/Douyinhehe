@@ -34,4 +34,4 @@ with tempfile.TemporaryDirectory(prefix='douyin-original-integrity-') as folder:
             cached_signatures=signatures))
 print(json.dumps(dict(implementation='unchanged-original',os=platform.system(),python=platform.python_version(),
     source_sha256={name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in SOURCES},
-    same_length_rewrites=len(cases),accepted_changes=sum(not row['rejected'] for row in cases),cases=cases),ensure_ascii=False,indent=2))
+    same_length_rewrites=len(cases),accepted_changes=sum(not row['rejected'] for row in cases),cases=cases),ensure_ascii=True,indent=2))

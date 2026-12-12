@@ -1,0 +1,193 @@
+{
+  "schema": "douyinhehe/asr-math-exact@1",
+  "comparison": "float32 bits; no tolerance or accepted differences",
+  "packages": {
+    "numpy": "2.5.5",
+    "faster-whisper": "1.2.1",
+    "av": "16.1.0",
+    "onnxruntime": "1.32.0"
+  },
+  "config": {
+    "feature_size": 80,
+    "sampling_rate": 16000,
+    "hop_length": 200,
+    "chunk_length": 20,
+    "n_fft": 512
+  },
+  "stages": {
+    "filters": {
+      "shape": [
+        80,
+        257
+      ],
+      "cells": 20560,
+      "different_bits": 0,
+      "original_sha256": "a13988a0bdf665fcc78e6f1f73b93e1283a3afab385b587384e0389c7776b001",
+      "native_sha256": "a13988a0bdf665fcc78e6f1f73b93e1283a3afab385b587384e0389c7776b001"
+    },
+    "hann": {
+      "shape": [
+        512
+      ],
+      "cells": 512,
+      "different_bits": 0,
+      "original_sha256": "fcc6282c8957eb883a7cbbe2052ea43dca5ee361761711554a62e884697863ed",
+      "native_sha256": "fcc6282c8957eb883a7cbbe2052ea43dca5ee361761711554a62e884697863ed"
+    }
+  },
+  "cases": [
+    {
+      "name": "mandarin-short",
+      "audio_sha256": "9398aa40706dd57b77cbe4b6b9f0401b0058455986ad4359edb24c047f616611",
+      "speech_sha256": "9c2b870945d92737e8d2b3e5bcff8003ba4c1d7000f162a1d79f01828fb9cc35",
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301542
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 1508,
+        "dispatch": {
+          "complex_fma": true,
+          "disabled": [],
+          "svml_log10": true,
+          "vector_lanes": 16
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        1508
+      ],
+      "cells": 120640,
+      "different_bits": 0,
+      "original_sha256": "25d89fc268f02c05a44dec16e2fbe9de5b0f2f0584aad687d3ebb8adb6548deb",
+      "native_sha256": "25d89fc268f02c05a44dec16e2fbe9de5b0f2f0584aad687d3ebb8adb6548deb",
+      "first_differences": []
+    },
+    {
+      "name": "mandarin-pauses",
+      "audio_sha256": "3dcb364ad56e943720cbbb85447c5e2c9f175f8077d192ea88593b8b4ce51c3e",
+      "speech_sha256": "2a0df1f3dcec69f9e0bf610248d1d6dac13d799789252e1ed3c9f595c47d693e",
+      "speech_chunks": [
+        {
+          "start": 9984,
+          "end": 317184
+        },
+        {
+          "start": 359680,
+          "end": 683084
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 3153,
+        "dispatch": {
+          "complex_fma": true,
+          "disabled": [],
+          "svml_log10": true,
+          "vector_lanes": 16
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        3153
+      ],
+      "cells": 252240,
+      "different_bits": 0,
+      "original_sha256": "2c1cbcc5513cf72318cbcdd757cfa6767094f25672839b9594171388f9881009",
+      "native_sha256": "2c1cbcc5513cf72318cbcdd757cfa6767094f25672839b9594171388f9881009",
+      "first_differences": []
+    },
+    {
+      "name": "mandarin-long",
+      "audio_sha256": "80035fc990bf40f6abece83ea6fc74ee538f9aad95e0be851e848c1bd4cc472c",
+      "speech_sha256": "96ea058a7fcf84f65d0926773eb29cd1cea1422a0176e3a57a3f4e09477157da",
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301312
+        },
+        {
+          "start": 343296,
+          "end": 649984
+        },
+        {
+          "start": 693504,
+          "end": 1000192
+        },
+        {
+          "start": 1042688,
+          "end": 1349888
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 6110,
+        "dispatch": {
+          "complex_fma": true,
+          "disabled": [],
+          "svml_log10": true,
+          "vector_lanes": 16
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        6110
+      ],
+      "cells": 488800,
+      "different_bits": 0,
+      "original_sha256": "b2ddddafd7bd63008fb58c23f76feeacb98e695b0d86f7219c75d7cd81a5d156",
+      "native_sha256": "b2ddddafd7bd63008fb58c23f76feeacb98e695b0d86f7219c75d7cd81a5d156",
+      "first_differences": []
+    },
+    {
+      "name": "silence",
+      "audio_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+      "speech_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "speech_chunks": [],
+      "original_stable": true,
+      "native": {
+        "error": {
+          "kind": "ValueError",
+          "message": "zero-size array to reduction operation maximum which has no identity"
+        }
+      },
+      "original_error": {
+        "kind": "ValueError",
+        "message": "zero-size array to reduction operation maximum which has no identity"
+      },
+      "exact_error": true
+    }
+  ],
+  "numpy_disabled": "",
+  "passed": true
+}

@@ -1,0 +1,125 @@
+[
+  {
+    "input": "nan",
+    "status": 0,
+    "original_shape": [
+      80,
+      1
+    ],
+    "original_nan_count": 80,
+    "original_values": [
+      "nan"
+    ],
+    "native_nan_count": 80,
+    "native_values": [
+      "nan"
+    ],
+    "bit_mismatches": 0,
+    "original_bits": [
+      "0x7fc00000"
+    ],
+    "native_bits": [
+      "0x7fc00000"
+    ],
+    "native_metadata": {
+      "columns": 1,
+      "dispatch": {
+        "complex_fma": true,
+        "disabled": [],
+        "svml_log10": true,
+        "vector_lanes": 16
+      },
+      "rows": 80,
+      "runtime": {
+        "blas_asset": {
+          "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+        },
+        "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+        "blas_core": "SkylakeX"
+      }
+    }
+  },
+  {
+    "input": "posinf",
+    "status": 0,
+    "original_shape": [
+      80,
+      1
+    ],
+    "original_nan_count": 80,
+    "original_values": [
+      "nan"
+    ],
+    "native_nan_count": 80,
+    "native_values": [
+      "nan"
+    ],
+    "bit_mismatches": 0,
+    "original_bits": [
+      "0x7fc00000"
+    ],
+    "native_bits": [
+      "0x7fc00000"
+    ],
+    "native_metadata": {
+      "columns": 1,
+      "dispatch": {
+        "complex_fma": true,
+        "disabled": [],
+        "svml_log10": true,
+        "vector_lanes": 16
+      },
+      "rows": 80,
+      "runtime": {
+        "blas_asset": {
+          "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+        },
+        "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+        "blas_core": "SkylakeX"
+      }
+    }
+  },
+  {
+    "input": "neginf",
+    "status": 0,
+    "original_shape": [
+      80,
+      1
+    ],
+    "original_nan_count": 80,
+    "original_values": [
+      "nan"
+    ],
+    "native_nan_count": 80,
+    "native_values": [
+      "nan"
+    ],
+    "bit_mismatches": 0,
+    "original_bits": [
+      "0x7fc00000"
+    ],
+    "native_bits": [
+      "0x7fc00000"
+    ],
+    "native_metadata": {
+      "columns": 1,
+      "dispatch": {
+        "complex_fma": true,
+        "disabled": [],
+        "svml_log10": true,
+        "vector_lanes": 16
+      },
+      "rows": 80,
+      "runtime": {
+        "blas_asset": {
+          "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+        },
+        "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+        "blas_core": "SkylakeX"
+      }
+    }
+  }
+]

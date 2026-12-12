@@ -1,0 +1,47 @@
+{
+  "schema": "douyinhehe/asr-math-freeze@1",
+  "scope": "Linux x86_64 pinned NumPy2.5.5 native asset; bounded/nonfinite repaired feature mathematics",
+  "source_sha256": {
+    "src/lib.rs": "f3004c915a3cf5b43ca714ad5d483e7006d7b88355e71093f80df4e09d519512",
+    "src/bin/math_oracle.rs": "eca752da0dc5170ed5838d39c6000ab193e2255eb3060f02621f3e46d61455cc",
+    "build.rs": "7fe5a59e04ce5797c7f80f573697b75faf27f295a187fa4455ad2e18a6e20a8e",
+    "native/scalar.c": "92f7f930b5d21b0174feccd7d9e1ff76c108096c4a9fabfbf2911e14030c9342",
+    "native/svml.c": "1a17d1b5b9cc937cebd314ab1ef13ea90e41a17ccdf3ee255b7856b64c96da60",
+    "native/svml_z0_log10_s_la.s": "3371033a385755eb5d5e11bfd8be4b6a98497dfa826d6fe3e0f49dcae7721739",
+    "ci/compare_features.py": "5863fb7a065588460963560c798ea2452b273f1f44590ea56c0d796a372eab03",
+    "ci/compare_kernels.py": "6573d774addd0c4acf23fa1c853be3c3f0602268381fb5da82d3567abb515147",
+    "ci/compare_codecs.py": "c0b81800a5e70d0439b950305237162ad99969c1340386d3189c9caeb9fa80d7",
+    "Cargo.toml": "7fe060160644e42a2b3a2b2e44a87e56004c8c71e5336bad3174c39525d80a61",
+    "Cargo.lock": "b64467a1190184e911f5111aa6de25072dbfb17998629276eebba0871e14253d",
+    "ASSETS.json": "76370448af386ebd0103fb48cb3fc98180c2397c38afe44111a4648f9ef37eb2",
+    "ci/independent_cases.py": "fa5e190a5cfdf6982c4437fe4a4911a351cb967c76a9cbb8de4180f9867dc2b4"
+  },
+  "oracle_sha256": "70b4dc8320718b47c3c4b178b989da536a3f5c93c6b4509eb4a81a75edfc14b0",
+  "original_feature_extractor_sha256": "e403966dbc592a53695eea2aea24fa60bab50ef6755e0076b311f907be7a397c",
+  "reports_sha256": {
+    "default-after-boundary.json": "bcbb805ecda6bc55fc6570ca7e33e6dadf0ffaa44ae2ba743ea922b740ccd756",
+    "boundary-repair.json": "5d14b37cddcda2ccf650e7b882ea32a4fa230f050962075e23ffe1a4013d775d",
+    "after-boundary-independent.json": "a15fed1155e98a94b6c269e25f7426035407d139a2e0f91e1724a09fc744341f"
+  },
+  "prior_complete_feature_kernel_codec_proof": {
+    "manifest": "pre-boundary-source.json",
+    "sha256": "6f5a9fb66a9e9389731882b312bb98e047a594cd9fbdd51ddfe4db168cc28a5b",
+    "scope": "Earlier algorithm freeze with6profiles/380kernels/AAC+MP3; retained historical provenance, not fresh executions by currentbinary"
+  },
+  "checks": {
+    "release_clippy_deny_warnings": "passed",
+    "release_unit_tests": 5,
+    "default_wav_tensors_exact": 4,
+    "independent_cases": 70,
+    "independent_tensor_cases_exact": 64,
+    "independent_error_cases_exact": 6,
+    "concrete_capacity_panics_repaired": 4,
+    "nonfinite_cases_uint32_exact": 3,
+    "tolerance": 0
+  },
+  "limitations": [
+    "No Windows tensor acceptance implied",
+    "No whole-application or ASR inference acceptance implied",
+    "Runtime builder/discovery/packaging supplied by integrating application; not included in this arithmetic source freeze"
+  ]
+}

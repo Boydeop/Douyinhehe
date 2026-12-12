@@ -143,9 +143,9 @@ pub use ocr::NativeOCR;
 mod asr;
 #[cfg(feature = "native-asr")]
 pub use asr::{
-    ASRSettings, SpeechChunk, default_model_cache, features_for_file, model_repository,
-    resolve_model, resolve_model_revision, transcribe_to_srt, transcribe_to_srt_from_features,
-    vad_for_file,
+    ASRSettings, SpeechChunk, asr_math_runtime_info, default_model_cache, features_for_file,
+    model_repository, resolve_model, resolve_model_revision, transcribe_to_srt,
+    transcribe_to_srt_from_features, vad_for_file,
 };
 
 /// One shared ONNX Runtime environment for both OCR and ASR in the desktop process.

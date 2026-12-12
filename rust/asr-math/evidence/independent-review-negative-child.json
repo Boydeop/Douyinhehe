@@ -1,0 +1,860 @@
+{
+  "schema": "douyinhehe/asr-independent-cases@1",
+  "passed": false,
+  "comparison": "exact float32 shapes/bits and error kind/message; original twice; no tolerance",
+  "planned_cases": 70,
+  "cases": [
+    {
+      "name": "pcm-config-00-samples-0000",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0001",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0005",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0040",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0080",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0159",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0160",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0161",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0319",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-0320",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-00-samples-1000",
+      "family": "normalized-s16",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0000",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0001",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0005",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0040",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0080",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0159",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0160",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0161",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0319",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-0320",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-01-samples-1000",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 1
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0000",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0001",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0005",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0040",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0080",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0159",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0160",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0161",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0319",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-0320",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-02-samples-1000",
+      "family": "normalized-s16",
+      "config": {
+        "feature_size": 2
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0000",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0001",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0005",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0040",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0080",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0159",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0160",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0161",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0319",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-0320",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-03-samples-1000",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0000",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0001",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0005",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0040",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0080",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0159",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0160",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0161",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0319",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-0320",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "pcm-config-04-samples-1000",
+      "family": "normalized-s16",
+      "config": {
+        "n_fft": 3,
+        "hop_length": 160
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-00",
+      "family": "config-boundary",
+      "config": {
+        "chunk_length": 0
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-01",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 0
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-02",
+      "family": "config-boundary",
+      "config": {
+        "sampling_rate": 0
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-03",
+      "family": "config-boundary",
+      "config": {
+        "hop_length": 0
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-04",
+      "family": "config-boundary",
+      "config": {
+        "n_fft": 0
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-05",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 1,
+        "sampling_rate": 16000,
+        "n_fft": 400
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-06",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 3,
+        "sampling_rate": 44100,
+        "n_fft": 511
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-07",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 17,
+        "sampling_rate": 11025,
+        "n_fft": 257
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-08",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 81,
+        "sampling_rate": 48000,
+        "n_fft": 1024
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-09",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 127,
+        "sampling_rate": 16000,
+        "n_fft": 401
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-10",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 129,
+        "sampling_rate": 22050,
+        "n_fft": 399
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "config-boundary-11",
+      "family": "config-boundary",
+      "config": {
+        "feature_size": 200,
+        "sampling_rate": 44100,
+        "n_fft": 1024
+      },
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "public-pcm-nan",
+      "family": "nonfinite-public-pcm",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "public-pcm-positive-infinity",
+      "family": "nonfinite-public-pcm",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    },
+    {
+      "name": "public-pcm-negative-infinity",
+      "family": "nonfinite-public-pcm",
+      "config": {},
+      "passed": false,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Missing native result: unknown option --mode\nusage: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+      }
+    }
+  ],
+  "packages": {
+    "numpy": "2.5.5",
+    "faster-whisper": "1.2.1"
+  },
+  "provenance": {
+    "native_binary_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "native_blas_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472",
+    "independent_driver_sha256": "fa5e190a5cfdf6982c4437fe4a4911a351cb967c76a9cbb8de4180f9867dc2b4",
+    "original_feature_extractor_sha256": "e403966dbc592a53695eea2aea24fa60bab50ef6755e0076b311f907be7a397c",
+    "numpy_disabled": ""
+  },
+  "completed_cases": 70,
+  "failed_cases": 70,
+  "tensor_cases": 0,
+  "error_cases": 0
+}

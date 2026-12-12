@@ -41,4 +41,40 @@ Windows build reached cargo after actual MSVC OpenCV build; the prior cargo erro
 - Next coordinated checkpoint should include completed fixture/core/redaction/spike/font/license fixes plus engine/client/media/CI/product only after owner freeze and relevant tests. Do not stage partial engine integration/locks. Root refreshed parent locks after new engine graph; engine owner owns media lock while integrating. Math remains isolated until verified. Main unchanged80ede56, PR21 draft, registry still913+6=919; zero waivers/attestations/hand bindings. No lift/main merge while blockers remain.
 - Disk tight (~2GB). Root removed only redundant old app/target/debug/build+incremental, preserving old328MB executable and heavy scratch/douyin-asr-target. Toolcodec binary preserved; its unused debug/build and incremental caches removed. Reuse shared targets, no duplicate fullmodel rebuilds. Active owners can be resumed with followup_task; send_message alone does not trigger completed agents.
 
-Engine ABI2 integration is now source-frozen and independently reviewed:8 ASR tests now exercise the actual SDK vocabulary reader, not the removed Rust loader. Engine/native-tool clippy/build and Linux default discovery pass. Source Word/Windows/GPU inference remains pending. Product PS now prepares/stages four native DLLs+manifest+notices and private root native-asr-check.exe; extracted clean-PATH probe validates default path/ABI2/seed without weights or public CLI changes. New checkpoint excludes isolated asr-math WIP, so backend/injected-original-tensor proof is separable from numerical frontend changes.
+Engine ABI2 integration is now source-frozen and independently reviewed:8 ASR tests now exercise the actual SDK vocabulary reader, not the removed Rust loader. Engine/native-tool clippy/build and Linux default discovery pass. Actual weighted-model/Windows/GPU inference remains pending at that checkpoint. Product PS now prepares/stages four native DLLs+manifest+notices and private root native-asr-check.exe; extracted clean-PATH probe validates default path/ABI2/seed without weights or public CLI changes. New checkpoint excludes isolated asr-math WIP, so backend/injected-original-tensor proof is separable from numerical frontend changes.
+
+
+## Latest Dec12 continuation (supersedes earlier open-status bullets)
+
+- Pushed checkpoints `43b5137` (exact CT2 ABI2/client/native runtime staging), `214836e` (Windows FreeType ascender width, batch native headers, paired integrity diagnostics) and `3ab3d18` (full baseline fetch for diagnostic provenance). Main still `80ede56`; PR21 remains draft. Do not claim cutover.
+- Actual43 push ASR48930854940:7/8 exact cases pass. Only short Mandarin differs using own frontend. **Injected unchanged original feature tensor now gives exactly matching backend token IDs/score/no-speech and encoder SHA**, isolating the remaining arithmetic difference. No tolerance/threshold/input changes. Original-tensor diagnostic is never application runtime.
+- Actual43 push OCR48930854981 **success** including10OCR+144font+244geometry/layout. Linuxcore success. Windowscore failed confirmed batch FreeType missing zlib headers (214source now wires shared exact-header helper) and mutated same-length asset detection. No production integrity fix selected before paired Windows evidence.
+- Actual43 migration48930854951: Linux success; Windows playback actual100/125/150percent DPI passed. Scale100 developer helper failed FreeType ascender i32 on Windows;214 uses lossless Into<i64> conversion at the existing pixel arithmetic. Linux media clippy and unchanged244case recorded_behavior test passed after this edit.
+- Windows native product actual43 job was canceled by next source push; it is **not** a pass. Actual214 push48931832300/job150495900765 now building/extracting/testing ZIP. Avoid unnecessary source pushes while heavy native acceptance runs. Duplicate PR native/core/migration runs are deliberately canceled to avoid duplicate workloads; use actual push runs and explicit conclusions.
+- Current3ab core push48931978177: Linux150496280264, Windows150496280626. Paired no-delay256rewrite diagnostics execute unchanged Python AssetRef/file_sha256 and Rust separately, retain complete metadata/hash evidence, emit bounded annotations. Original first attempt failed solely because shallow checkout lacked baseline object;3ab fetch-depth0 corrects provenance without changing either implementation. Port_integrations owns cause investigation after actual Windows observations.
+- Isolated new rust/asr-math source frozen and independently checked on Linux: all6WAV profiles,380kernel cases and2AAC/MP3 PCM/full-tensor cases exact. Reviewer found singleton GEMV/DOT dispatch and malformed configuration errors; owner repaired these; fresh55cases originally53tensors+2original errors, tracked independent driver now explicitly pairs both errors too.12config cases exact. Stale child/report negative tests now fail closed. Freeze hashes/evidence retained under newcrate/evidence. No Windows/integratedSRT success implied.
+- Integration ownership: research_rust_contracts media frontend/locks/platformmath profile; native_entry native asset builder+Windows product staging/notices/private runtime probe; port_domain independent reproducible math67case harness; review_native_contracts independent math FFI/safety review. Root owns new math workflow and existing ASRworkflow preparation. Coordinate before touching shared files. Library algorithm changes require reviewer followup; no abandoned evidence deletion.
+- Runtime asset policy: pinned NumPy2.5.5 wheel is only a native OpenBLAS container; no Python runtime used by math/app. Windows DLL verified UCRT/kernel imports, all five expected ILP64 symbols. Actual Windows tensor behavior still needs CI.
+- Fresh registry check still blockers; no waiver, manual binding or attestation authorized. Fullapp lift remains unpassed. Keep original app sources unchanged reference until safe acceptance and exact required registry user decisions.
+
+
+Current source freeze ready for next checkpoint: mathlib f3004c9 and oracle70b4dc83,
+canonical70/70 (64tensors+6errors),4typed-capacity repairs, exactNaNs and independent
+FFI/cancel/8thread160call review pass. Integrated native frontend10tests/clippy/build
+and actual4WAV tensor path exact twice; proof under reference/asr-evidence/integrated-math.
+Unresolved giantn_fft final error message retained explicitly in ASR_STATUS.md.
+Parent app/desktop/media locks refreshed without version drift. Newmathworkflow runs
+Linux+Windows canonical70 against original NumPy2.5.5/FW1.2.1 with pinned native assets.
+ASRworkflow prepares mathmanifest/env and pins NumPy. Current3abcore Linux passed;
+Windows failed only PythonCP1252 diagnostic/F2oracle transport (no paired integrity
+measurements yet); transports fixed, core usesUTF8 and explicitprobeMSVClinker.
+All3abmigration jobs Linux+Windows100/125/150percent now SUCCESS includingdevtools.
+Actual214product compiled nativeapp/worker thenfailed originalworkeroracle CP1252;
+not a ZIP success. F2harness nowexplicitUTF8 and11localtests pass. Toolsbuilder Linux
+smoke+2tests/clippy andWindows assetstaging/tamper tests pass; actualWindows mathloading
+awaitsCI. No productionstoragefix beforepairedWindowsdata. Fresh media bridge gate
+capture /workspace/scratch/native-final-gates/media-math-integration.
+Root removed only inactive retired ct2rs-sys4.9.2 debugbuildcache1.8GB; current4.9.1
+targets/evidence retained, ~3GBfree. No mainmerge/lift/waiver/binding done.
+
+Fresh normal media261/261 gate passed ALL checks after integration (including fresh build/bench); tracked evidence media/evidence/asr-math-integration. Final Windows assertion helper strips only verbatim drive/UNC spellings for equivalent absolute-path comparison;8PowerShell fixtures pass, raw reports retained unchanged. All owners source-frozen for checkpoint.

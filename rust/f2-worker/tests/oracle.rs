@@ -15,7 +15,9 @@ fn oracle(script: &str, args: &[&Path]) -> Result<Vec<u8>> {
             "python3".into()
         }
     });
+    // Oracle JSON is UTF-8 on every host, independent of Windows console codepage.
     let output = Command::new(python)
+        .env("PYTHONIOENCODING", "utf-8")
         .args(["-c", script])
         .arg(source)
         .args(args)

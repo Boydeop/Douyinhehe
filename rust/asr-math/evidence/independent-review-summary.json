@@ -1,0 +1,78 @@
+{
+  "schema": "douyinhehe/asr-independent-review@1",
+  "paired_cases": 70,
+  "tensor_cases": 64,
+  "exact_error_cases": 6,
+  "original_two_run_stable": true,
+  "existing67_inputs_and_results_unchanged": true,
+  "nonfinite": [
+    {
+      "name": "public-pcm-nan",
+      "cells": 80,
+      "different_bits": 0,
+      "original_u32_unique": [
+        2143289344
+      ],
+      "native_u32_unique": [
+        2143289344
+      ]
+    },
+    {
+      "name": "public-pcm-positive-infinity",
+      "cells": 80,
+      "different_bits": 0,
+      "original_u32_unique": [
+        2143289344
+      ],
+      "native_u32_unique": [
+        2143289344
+      ]
+    },
+    {
+      "name": "public-pcm-negative-infinity",
+      "cells": 80,
+      "different_bits": 0,
+      "original_u32_unique": [
+        2143289344
+      ],
+      "native_u32_unique": [
+        2143289344
+      ]
+    }
+  ],
+  "negative_process_exit_codes": {
+    "child": 1,
+    "missing": 1,
+    "pin": 1
+  },
+  "negative_reports": {
+    "child": {
+      "passed": false,
+      "completed_cases": 70,
+      "failed_cases": 70,
+      "harness_error": null
+    },
+    "missing": {
+      "passed": false,
+      "completed_cases": null,
+      "failed_cases": null,
+      "harness_error": {
+        "kind": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-native'"
+      }
+    },
+    "pin": {
+      "passed": false,
+      "completed_cases": null,
+      "failed_cases": null,
+      "harness_error": {
+        "kind": "HarnessError",
+        "message": "Native BLAS does not match the explicitly trusted asset digest"
+      }
+    }
+  },
+  "stale_native_output_removed": true,
+  "library_source_sha256": "f3004c915a3cf5b43ca714ad5d483e7006d7b88355e71093f80df4e09d519512",
+  "driver_sha256": "fa5e190a5cfdf6982c4437fe4a4911a351cb967c76a9cbb8de4180f9867dc2b4",
+  "report_sha256": "a15fed1155e98a94b6c269e25f7426035407d139a2e0f91e1724a09fc744341f"
+}
