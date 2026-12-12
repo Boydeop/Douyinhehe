@@ -1,0 +1,438 @@
+{
+  "fixtures": 15,
+  "results": [
+    {
+      "fixture": "json_timestamp",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "tokens": [
+            "a",
+            "<|endoftext|>",
+            "<|notimestamps|>",
+            "<|0.00|>",
+            "<|0.02|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "<|endoftext|>",
+            "<|notimestamps|>",
+            "<|0.00|>",
+            "<|0.02|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "json_append_eot",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "json_empty",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0
+          ],
+          "tokens": [
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "json_duplicates",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            0,
+            2
+          ],
+          "tokens": [
+            "a",
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": false
+    },
+    {
+      "fixture": "json_duplicate_eot",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            0
+          ],
+          "tokens": [
+            "<|endoftext|>",
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "<|endoftext|>",
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": false
+    },
+    {
+      "fixture": "json_bom",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1
+          ],
+          "tokens": [
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 1,
+        "answer": {
+          "error": "expected value at line 1 column 1"
+        }
+      }
+    },
+    {
+      "fixture": "text_empty",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0
+          ],
+          "tokens": [
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_lf",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_all_crlf",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_mixed_crlf_lf",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "tokens": [
+            "a\r",
+            "b",
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a\r",
+            "b",
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_double_cr",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "a\r",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a\r",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_final_cr",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1
+          ],
+          "tokens": [
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_incomplete_line",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "a",
+            "b",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_emptyline",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1
+          ],
+          "tokens": [
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    },
+    {
+      "fixture": "text_blank_cr",
+      "actual_cpp": {
+        "status": 0,
+        "answer": {
+          "roundtrip_ids": [
+            0,
+            1,
+            2
+          ],
+          "tokens": [
+            "\r",
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "extracted_rust": {
+        "status": 0,
+        "answer": {
+          "tokens": [
+            "\r",
+            "",
+            "<|endoftext|>"
+          ]
+        }
+      },
+      "token_lists_match": true,
+      "integer_prompt_roundtrip_preserved": true
+    }
+  ]
+}

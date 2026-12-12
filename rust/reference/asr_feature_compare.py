@@ -76,6 +76,8 @@ def main():
             brief['original_attempts']=trace_summary(original.get('original_decode_trace',[[]])[0])
             brief['native_attempts']=trace_summary(original.get('native_decode_trace',[]))
             brief['injected_attempts']=trace_summary(decode['native_trace'])
+            for name,trace in [('original',original.get('original_decode_trace',[[]])[0]),('native',original.get('native_decode_trace',[])),('injected',decode['native_trace'])]:
+                brief[name+'_first_encoder_input']=next((row for row in trace if row['stage']=='encoder_input'),None)
         message=json.dumps(brief,ensure_ascii=False)[:5500].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
         print(f'::notice title=ASR controlled feature/backend diagnostic::{args.audio.name}: {message}')
 

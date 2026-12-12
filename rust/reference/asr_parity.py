@@ -44,7 +44,15 @@ def main():
     from douyinhehe.subtitles import transcribe_to_srt,_whisper_model
     from faster_whisper.transcribe import WhisperModel
     original_generate=WhisperModel.generate_with_fallback
+    original_encode=WhisperModel.encode
     decode_trace=[]
+    def encode_trace(self,features):
+        import numpy as np
+        data=np.ascontiguousarray(features,dtype='<f4')
+        decode_trace.append({'stage':'encoder_input','shape':list(data.shape),
+            'sha256':hashlib.sha256(data.tobytes()).hexdigest()})
+        return original_encode(self,features)
+    WhisperModel.encode=encode_trace
     class ModelTrace:
         def __init__(self,model):self.model=model
         def __getattr__(self,name):return getattr(self.model,name)

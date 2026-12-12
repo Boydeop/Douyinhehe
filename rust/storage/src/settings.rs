@@ -2,11 +2,9 @@
 use crate::{DataError, files::atomic_write_text, user_data_dir};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use std::{
-    collections::BTreeMap,
-    fs,
-    path::{Path, PathBuf},
-};
+#[cfg(not(windows))]
+use std::path::PathBuf;
+use std::{collections::BTreeMap, fs, path::Path};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Preferences {

@@ -1,0 +1,102 @@
+{
+  "communicate": [
+    {
+      "seconds": 0.0552,
+      "peak_bytes": 28246016,
+      "returned_bytes": 16777216
+    },
+    {
+      "seconds": 0.0631,
+      "peak_bytes": 41394176,
+      "returned_bytes": 16777216
+    },
+    {
+      "seconds": 0.0196,
+      "peak_bytes": 33959936,
+      "returned_bytes": 16777216
+    }
+  ],
+  "bounded": [
+    {
+      "seconds": 0.0536,
+      "peak_bytes": 17145856,
+      "returned_bytes": 2097152
+    },
+    {
+      "seconds": 0.0588,
+      "peak_bytes": 17154048,
+      "returned_bytes": 2097152
+    },
+    {
+      "seconds": 0.0602,
+      "peak_bytes": 17424384,
+      "returned_bytes": 2097152
+    }
+  ],
+  "progress_burst": {
+    "reports": 10000,
+    "signals": 1,
+    "seconds": 0.077856,
+    "last": "9999"
+  },
+  "schema_cold": {
+    "rpc_count": 20,
+    "seconds": 0.047143
+  },
+  "schema_warm": {
+    "rpc_count": 0,
+    "seconds": 0.000111
+  },
+  "schema_force": {
+    "rpc_count": 20,
+    "seconds": 0.043633
+  },
+  "project_snapshot_500": {
+    "seconds": [
+      0.036026,
+      0.029936,
+      0.031131,
+      0.024277,
+      0.023573
+    ],
+    "median": 0.029936,
+    "json_bytes": 190529
+  },
+  "slow_project_async": {
+    "submit_seconds": 0.048,
+    "timer_ticks": 33,
+    "max_tick_gap_seconds": 0.06151
+  },
+  "_measurement": {
+    "engine": "native Rust",
+    "platform": {
+      "os": "linux",
+      "arch": "x86_64",
+      "build": "debug"
+    },
+    "timing": "monotonic wall clock; rounded seconds; not a Python/Qt speed-equivalence assertion",
+    "memory": "peak_bytes is sampled process resident working set in bytes (1 ms polling plus endpoints), not Python tracemalloc allocations; child memory excluded",
+    "scratch_workdir": "/workspace/scratch/devtools-native-final/task_resources/task-work-DixvJa",
+    "methods": {
+      "process": "native fixture emits 8 MiB each stdout/stderr; std Command full capture versus actual native run_process 1 MiB per-stream bound",
+      "progress": "10000 reports through real native Runtime worker and coalesced JobEvent channel",
+      "schemas": "actual native schema cache with 20 channels and 2 ms offline transport",
+      "project": {
+        "ui": "headless egui Context::run using the real DesktopApp controller and its Runtime",
+        "heartbeat_interval_ms": 10,
+        "timing": "Instant wall clock; frames include controller polling and page rendering; OS scheduling is not controlled",
+        "controlled_save_delay_ms": 200,
+        "controlled_receipt_query_delay_ms": 150,
+        "audio": "explicit null mode; no source opened",
+        "external_services": false,
+        "physical_native_window": false,
+        "qt_timer_equivalence": false,
+        "project_artifact": "/workspace/scratch/devtools-native-final/task_resources/task-work-DixvJa/desktop-project-bench-T4YG9O/project.json",
+        "scratch_workdir": "/workspace/scratch/devtools-native-final/task_resources/task-work-DixvJa/desktop-project-bench-T4YG9O",
+        "snapshot_clips": 500,
+        "snapshot_serialization": "compact serde_json UTF-8, measured after snapshot timing",
+        "save_egui_frames": 33
+      }
+    }
+  }
+}

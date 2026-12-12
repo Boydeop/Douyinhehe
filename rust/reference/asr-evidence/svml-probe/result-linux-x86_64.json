@@ -1,0 +1,20 @@
+{
+  "schema": "douyinhehe/asr-native-math-result@1",
+  "diagnostic_only": true,
+  "numpy_version": "2.5.5",
+  "logarithm": {
+    "cells": 200003,
+    "different_bits": 0,
+    "maximum_absolute_difference": 0.0
+  },
+  "probe_library_sha256": "9879b35ce97475c2e64d1049ba9f26dc622af1d8c304c74fb23b820459a89694",
+  "matrix": {
+    "shape": [
+      80,
+      3942
+    ],
+    "different_bits": 0,
+    "maximum_absolute_difference": 0.0,
+    "library_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+  }
+}

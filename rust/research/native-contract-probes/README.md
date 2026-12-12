@@ -11,3 +11,5 @@ Build the standalone Rust probe with `cargo run --manifest-path rust/research/na
 The ASR model config regression was independently retested after rebuild: exit 1 with the original ValueError rather than exit 101 panic. See `asr-model-config.after.jsonl`.
 
 `submission-native.after.json` records the independently verified receipt-preservation fix. `f2_worker_review.py` uses the same fake upstream executable behind the unchanged original adapter and actual native worker; `f2-worker-review.json` retains nine fresh matching scenarios.
+
+`f2_bracket_review.py` independently reruns 696 URL validation combinations through the unchanged original function and actual native CLI. `f2-bracket-review.before.json` preserves 54 NFKC diagnostic mismatches; `f2-bracket-review.after.json` records all 696 matching after the owner fix.

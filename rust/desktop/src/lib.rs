@@ -1,5 +1,7 @@
 //! Native Rust desktop shell. All external work is dispatched through owned
 //! worker inputs; UI state applies generation-checked completion messages.
+#[cfg(feature = "benchmark-support")]
+pub mod benchmark_support;
 mod logs;
 mod model;
 mod native_smoke;
@@ -73,6 +75,8 @@ pub struct DesktopApp {
     logger: logs::LogWriter,
     close_preferences: bool,
     native_smoke: Option<native_smoke::NativeSmoke>,
+    #[cfg(feature = "benchmark-support")]
+    benchmark_workload: Option<benchmark_support::Workload>,
 }
 
 impl DesktopApp {
@@ -123,6 +127,8 @@ impl DesktopApp {
             logger: logs::LogWriter::new(douyin_storage::user_data_dir()),
             close_preferences: false,
             native_smoke: None,
+            #[cfg(feature = "benchmark-support")]
+            benchmark_workload: None,
         }
     }
     fn log(&mut self, text: impl AsRef<str>) {
@@ -171,12 +177,22 @@ impl DesktopApp {
             Resource::General
         };
         let logger = self.logger.clone();
+        #[cfg(feature = "benchmark-support")]
+        let benchmark_workload = self.benchmark_workload.clone();
         let result = self.runtime.submit(name, resource, move |task| {
             if operation == "export_logs" {
                 logger
                     .flush()
                     .map_err(|e| RuntimeError::Failed(e.to_string()))?;
             }
+            #[cfg(feature = "benchmark-support")]
+            let result = match benchmark_workload.as_ref().and_then(|workload| {
+                workload.execute(&operation, &task_forms, &task_payload, &task)
+            }) {
+                Some(result) => result,
+                None => operations::execute(&operation, &task_forms, &task_payload, &task),
+            };
+            #[cfg(not(feature = "benchmark-support"))]
             let result = operations::execute(&operation, &task_forms, &task_payload, &task);
             match result {
                 Ok(value) if value["cancelled"] == true => Err(RuntimeError::Cancelled {

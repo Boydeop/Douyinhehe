@@ -47,6 +47,49 @@ fn postiz(forms: &Forms) -> Result<douyin_integrations::PostizClient> {
     )?)
 }
 
+pub(crate) fn rows_with_store(store: &Store, forms: &Forms, payload: &Value) -> Result<Value> {
+    let table = payload["table"].as_str().context("Missing table")?;
+    let offset = payload["page"].as_i64().unwrap_or(0) * 50;
+    let mut rows = match table {
+        "sources" => store.sources(false, Some(51), offset)?,
+        "downloads" => store.sources(true, Some(51), offset)?,
+        "products" => store.products(51, offset)?,
+        "queue" => store.render_jobs(51, offset, forms.text("batch.status"))?,
+        "receipts" => store.submissions(
+            51,
+            offset,
+            forms.text("receipts.status"),
+            forms.text("receipts.search"),
+        )?,
+        _ => bail!("Unknown SQL table"),
+    };
+    for row in &mut rows {
+        if table == "queue" {
+            let body: Value = serde_json::from_str(row["payload"].as_str().unwrap_or("{}"))?;
+            row["source_file"] = json!(
+                Path::new(body["file"].as_str().unwrap_or(""))
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            );
+        }
+        if table == "receipts" {
+            let receipt: Value =
+                serde_json::from_str(row["receipt_json"].as_str().unwrap_or("{}"))?;
+            row["provider_ids"] = receipt["provider_ids"].clone();
+            row["scheduled_at"] = receipt["scheduled_at"].clone();
+        }
+    }
+    let next = rows.len() > 50;
+    rows.truncate(50);
+    let counts = if table == "queue" && payload["counts"] != false {
+        store.render_counts()?
+    } else {
+        Value::Null
+    };
+    Ok(json!({"rows":rows,"next":next,"table":table,"counts":counts}))
+}
+
 pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -> Result<Value> {
     task.check()?;
     match name {
@@ -155,50 +198,7 @@ pub fn execute(name: &str, forms: &Forms, payload: &Value, task: &TaskContext) -
             };
             Ok(json!({"files":files,"key":payload["key"]}))
         }
-        "rows" => {
-            let store = store()?;
-            let table = payload["table"].as_str().context("Missing table")?;
-            let offset = payload["page"].as_i64().unwrap_or(0) * 50;
-            let mut rows = match table {
-                "sources" => store.sources(false, Some(51), offset)?,
-                "downloads" => store.sources(true, Some(51), offset)?,
-                "products" => store.products(51, offset)?,
-                "queue" => store.render_jobs(51, offset, forms.text("batch.status"))?,
-                "receipts" => store.submissions(
-                    51,
-                    offset,
-                    forms.text("receipts.status"),
-                    forms.text("receipts.search"),
-                )?,
-                _ => bail!("Unknown SQL table"),
-            };
-            for row in &mut rows {
-                if table == "queue" {
-                    let body: Value =
-                        serde_json::from_str(row["payload"].as_str().unwrap_or("{}"))?;
-                    row["source_file"] = json!(
-                        Path::new(body["file"].as_str().unwrap_or(""))
-                            .file_name()
-                            .unwrap_or_default()
-                            .to_string_lossy()
-                    );
-                }
-                if table == "receipts" {
-                    let receipt: Value =
-                        serde_json::from_str(row["receipt_json"].as_str().unwrap_or("{}"))?;
-                    row["provider_ids"] = receipt["provider_ids"].clone();
-                    row["scheduled_at"] = receipt["scheduled_at"].clone();
-                }
-            }
-            let next = rows.len() > 50;
-            rows.truncate(50);
-            let counts = if table == "queue" && payload["counts"] != false {
-                store.render_counts()?
-            } else {
-                Value::Null
-            };
-            Ok(json!({"rows":rows,"next":next,"table":table,"counts":counts}))
-        }
+        "rows" => rows_with_store(&store()?, forms, payload),
         "save_source" => {
             let grant = LicenseGrant {
                 original_url: forms.text("source.url").into(),

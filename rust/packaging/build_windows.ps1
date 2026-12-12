@@ -18,9 +18,16 @@ $Bundle = Join-Path $OutputRoot 'DouyinhehePro-Rust'
 $Evidence = Join-Path $OutputRoot 'evidence'
 $Cache = Join-Path $WorkRoot 'downloads'
 @($WorkRoot, $OutputRoot, $Evidence, $Cache) | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
+. (Join-Path $PSScriptRoot '../desktop-spike/ci/checked.ps1')
+$script:NativeCommandIndex = 0
 function Invoke-Native([string]$File, [string[]]$Arguments) {
-    & $File @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "$File failed ($LASTEXITCODE): $($Arguments -join ' ')" }
+    $script:NativeCommandIndex += 1
+    $operation = if ($Arguments.Count -gt 0) { $Arguments[0] } else { 'run' }
+    $title = "packaging-$($script:NativeCommandIndex.ToString('0000'))-$([IO.Path]::GetFileNameWithoutExtension($File))-$operation"
+    Write-Host "Native command: $File $($Arguments -join ' ')"
+    # Reuse the checked process contract: merge native stdout/stderr into Tee,
+    # preserve its exit code, retain a per-command file and annotate its tail.
+    Invoke-DouyinChecked -Title $title -Command { & $File @Arguments } -Evidence $Evidence
 }
 function Fetch([string]$Url, [string]$File, [string]$Sha256) {
     if (-not (Test-Path -LiteralPath $File)) { Invoke-WebRequest -Uri $Url -OutFile $File }
@@ -44,6 +51,48 @@ function Copy-Licenses([string]$From, [string]$To) {
         New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName($destination)) | Out-Null
         Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
     }
+}
+function Test-OpenCvInstallCache([string]$Root, $Identity, [ref]$Reason) {
+    try {
+        $manifestPath = Join-Path $Root '.douyin-opencv-cache.json'
+        if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'No validated install manifest.' }
+        $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+        if ($manifest.schema -ne 'douyin/opencv-install-cache@1') { throw 'Unknown install-cache schema.' }
+        if (($manifest.identity | ConvertTo-Json -Depth 8 -Compress) -cne ($Identity | ConvertTo-Json -Depth 8 -Compress)) { throw 'Source, compiler, IPP, flags or CRT identity changed.' }
+        $files = @(Get-ChildItem -LiteralPath $Root -Recurse -Force -File | Where-Object { $_.FullName -ne $manifestPath })
+        if ($files.Count -ne @($manifest.files).Count) { throw 'Cached install file set changed.' }
+        $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($record in $manifest.files) {
+            if (-not $paths.Add([string]$record.path)) { throw 'Duplicate cached install path.' }
+            $path = [IO.Path]::GetFullPath((Join-Path $Root $record.path))
+            $relative = [IO.Path]::GetRelativePath($Root,$path)
+            if ([IO.Path]::IsPathRooted($relative) -or $relative -eq '..' -or $relative.StartsWith("..$([IO.Path]::DirectorySeparatorChar)")) { throw 'Cached path escapes install directory.' }
+            $file = Get-Item -LiteralPath $path -Force
+            if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $file.Length -ne $record.bytes -or (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() -cne $record.sha256) { throw "Cached file hash/type/size changed: $($record.path)" }
+        }
+        foreach ($name in @('OPENCV_COMPILE_COMMANDS.txt','OPENCV_CMAKE_CACHE.txt','OPENCV_BUILDINFO.txt','OPENCV_CRT_VERIFIED.json','OPENCV_SOURCE_LICENSE.txt')) {
+            if (-not $paths.Contains(".cache-proof/$name")) { throw "Missing cached native proof: $name" }
+        }
+        foreach ($file in $files) {
+            $relative = [IO.Path]::GetRelativePath($Root,$file.FullName).Replace('\','/')
+            if (-not $paths.Contains($relative)) { throw "Unrecorded cached install file: $relative" }
+        }
+        $Reason.Value = 'Exact native install identity, proof and every file hash matched.'
+        return $true
+    } catch {
+        $Reason.Value = $_.Exception.Message
+        return $false
+    }
+}
+function Write-OpenCvInstallCache([string]$Root, $Identity) {
+    $manifestPath = Join-Path $Root '.douyin-opencv-cache.json'
+    $files = @(Get-ChildItem -LiteralPath $Root -Recurse -Force -File | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName | ForEach-Object {
+        if (($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Cannot cache native install link: $($_.FullName)" }
+        [ordered]@{path=[IO.Path]::GetRelativePath($Root,$_.FullName).Replace('\','/');bytes=$_.Length;sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()}
+    })
+    [ordered]@{schema='douyin/opencv-install-cache@1';identity=$Identity;files=$files} | ConvertTo-Json -Depth 12 | Set-Content -Encoding utf8 (Join-Path $Root '.douyin-opencv-cache.json')
+    $reason = ''
+    if (-not (Test-OpenCvInstallCache $Root $Identity ([ref]$reason))) { throw "Native cache publication failed: $reason" }
 }
 $transcriptStarted = $false
 try {
@@ -71,18 +120,46 @@ try {
     $target = 'x86_64-pc-windows-msvc'
     $release = Join-Path $env:CARGO_TARGET_DIR "$target/release"
     @{target=$target;cc=$msvcCompiler;cxx=$msvcCompiler;rustflags=$env:RUSTFLAGS;opencv_static_crt_requested=$true;ctranslate2_static_crt=$true;added_linker_mismatch_suppression=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'CRT_POLICY.json')
-    # Build the pixel-compatible OpenCV engine. Its source pins the IPP archive.
-    $opencvArchive = Fetch 'https://github.com/opencv/opencv/archive/refs/tags/5.1.0.tar.gz' (Join-Path $Cache 'opencv-5.1.0.tar.gz') '638c1dae7e37e45afea21aa217dc667ad7cf57acc66cdf652c074f1e0e5ad6d2'
-    $opencvSource = Join-Path $WorkRoot 'opencv-5.1.0'
-    if (-not (Test-Path $opencvSource)) { Invoke-Native tar @('-xzf',$opencvArchive,'-C',$WorkRoot) }
     $opencvBuild = Join-Path $WorkRoot 'opencv-build-msvc-static'
-    $opencvInstall = Join-Path $WorkRoot 'opencv-install-msvc-static'
-    Invoke-Native cmake @('-S',$opencvSource,'-B',$opencvBuild,'-G','Ninja',"-DCMAKE_C_COMPILER=$msvcCompiler","-DCMAKE_CXX_COMPILER=$msvcCompiler",'-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_INSTALL_PREFIX=$opencvInstall",'-DBUILD_LIST=core,imgproc,geometry','-DBUILD_SHARED_LIBS=ON','-DBUILD_WITH_STATIC_CRT=ON','-DCMAKE_POLICY_DEFAULT_CMP0091:STRING=NEW','-DCMAKE_MSVC_RUNTIME_LIBRARY:STRING=MultiThreaded','-DBUILD_TESTS=OFF','-DBUILD_PERF_TESTS=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_opencv_python3=OFF','-DBUILD_opencv_python2=OFF','-DWITH_IPP=ON','-DWITH_OPENCL=ON','-DWITH_TBB=OFF','-DWITH_FFMPEG=OFF','-DWITH_V4L=OFF','-DWITH_GTK=OFF','-DWITH_QT=OFF','-DCPU_BASELINE=SSE3','-DCPU_DISPATCH=SSE4_1,SSE4_2,AVX,FP16,AVX2,AVX_VNNI,AVX512_SKX,AVX512_CLX')
+    $opencvFinalInstall = Join-Path $WorkRoot 'opencv-install-msvc-static'
+    $opencvStagingInstall = Join-Path $WorkRoot 'opencv-install-msvc-staging'
+    $opencvDefinitions = @('-DOPENCV_INCLUDE_INSTALL_PATH=include/opencv5','-DOPENCV_LICENSES_INSTALL_PATH=share/licenses/opencv5','-DBUILD_LIST=core,imgproc,geometry','-DBUILD_SHARED_LIBS=ON','-DBUILD_WITH_STATIC_CRT=ON','-DCMAKE_POLICY_DEFAULT_CMP0091:STRING=NEW','-DCMAKE_MSVC_RUNTIME_LIBRARY:STRING=MultiThreaded','-DBUILD_TESTS=OFF','-DBUILD_PERF_TESTS=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_opencv_python3=OFF','-DBUILD_opencv_python2=OFF','-DWITH_IPP=ON','-DWITH_OPENCL=ON','-DWITH_TBB=OFF','-DWITH_FFMPEG=OFF','-DWITH_V4L=OFF','-DWITH_GTK=OFF','-DWITH_QT=OFF','-DCPU_BASELINE=SSE3','-DCPU_DISPATCH=SSE4_1,SSE4_2,AVX,FP16,AVX2,AVX_VNNI,AVX512_SKX,AVX512_CLX')
+    $opencvIdentity = [ordered]@{
+        source_version='5.1.0';source_sha256='638c1dae7e37e45afea21aa217dc667ad7cf57acc66cdf652c074f1e0e5ad6d2';ipp_version='2026.1.0'
+        target=$target;crt_policy='msvc-release-static-v1';compiler=$msvcCompiler;compiler_sha256=(Get-FileHash -Algorithm SHA256 $msvcCompiler).Hash.ToLowerInvariant()
+        compiler_file_version=(Get-Item $msvcCompiler).VersionInfo.FileVersion;vctools_version=$env:VCToolsVersion;sdk_version=$env:WindowsSDKVersion
+        cmake_version=(& cmake --version | Select-Object -First 1);generator='Ninja';configuration='Release';definitions=$opencvDefinitions
+        cflags=$env:CFLAGS;cxxflags=$env:CXXFLAGS;cppflags=$env:CPPFLAGS;ldflags=$env:LDFLAGS
+    }
+    $cacheReason = ''
+    $opencvCacheHit = Test-OpenCvInstallCache $opencvFinalInstall $opencvIdentity ([ref]$cacheReason)
+    Write-Host "OpenCV install cache hit=$opencvCacheHit : $cacheReason"
+    if ($opencvCacheHit) {
+        $opencvInstall = $opencvFinalInstall
+        $opencvProof = Join-Path $opencvInstall '.cache-proof'
+        $opencvCommands = @(Get-Content -LiteralPath (Join-Path $opencvProof 'OPENCV_COMPILE_COMMANDS.txt'))
+        $opencvCacheProof = Join-Path $opencvProof 'OPENCV_CMAKE_CACHE.txt'
+        foreach ($name in @('OPENCV_COMPILE_COMMANDS.txt','OPENCV_CMAKE_CACHE.txt','OPENCV_CRT_VERIFIED.json')) { Copy-Item (Join-Path $opencvProof $name) (Join-Path $Evidence $name) -Force }
+    } else {
+        # A partial/invalid restore is never eligible for cache publication.
+        if (Test-Path -LiteralPath $opencvFinalInstall) { Remove-Item -LiteralPath $opencvFinalInstall -Recurse -Force }
+        if (Test-Path -LiteralPath $opencvStagingInstall) { Remove-Item -LiteralPath $opencvStagingInstall -Recurse -Force }
+        $opencvInstall = $opencvStagingInstall
+        $opencvArchive = Fetch 'https://github.com/opencv/opencv/archive/refs/tags/5.1.0.tar.gz' (Join-Path $Cache 'opencv-5.1.0.tar.gz') $opencvIdentity.source_sha256
+        $opencvSource = Join-Path $WorkRoot 'opencv-5.1.0'
+        # An install-cache miss gets a clean source/build tree from the verified
+        # archive, so stale locally modified sources/objects cannot be certified.
+        if (Test-Path -LiteralPath $opencvSource) { Remove-Item -LiteralPath $opencvSource -Recurse -Force }
+        if (Test-Path -LiteralPath $opencvBuild) { Remove-Item -LiteralPath $opencvBuild -Recurse -Force }
+        Invoke-Native tar @('-xzf',$opencvArchive,'-C',$WorkRoot)
+        Invoke-Native cmake (@('-S',$opencvSource,'-B',$opencvBuild,'-G','Ninja',"-DCMAKE_C_COMPILER=$msvcCompiler","-DCMAKE_CXX_COMPILER=$msvcCompiler",'-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_INSTALL_PREFIX=$opencvInstall") + $opencvDefinitions)
+        $opencvCommands = @(& ninja -C $opencvBuild -t commands)
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect actual OpenCV compile commands.' }
+        $opencvCacheProof = Join-Path $opencvBuild 'CMakeCache.txt'
+        $opencvCommands | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_COMPILE_COMMANDS.txt')
+    }
     # The OpenCV shared-library branch does not apply BUILD_WITH_STATIC_CRT by
     # itself. CMP0091 NEW + CMAKE_MSVC_RUNTIME_LIBRARY select /MT explicitly.
-    $opencvCommands = & ninja -C $opencvBuild -t commands
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect actual OpenCV compile commands.' }
-    $opencvCommands | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_COMPILE_COMMANDS.txt')
     $compileCommands = @($opencvCommands | Where-Object { $_ -match '(?i)\bcl\.exe\b' -and $_ -match '\s[/-]c\s' })
     $badCompileCommands = @($compileCommands | Where-Object { $_ -notmatch '\s[/-]MT(?:\s|$)' -or $_ -match '\s[/-]MDd?(?:\s|$)' })
     if ($compileCommands.Count -eq 0 -or $badCompileCommands.Count -ne 0) {
@@ -90,7 +167,7 @@ try {
         $samples = @($sampleCommands | ForEach-Object {
             [ordered]@{prefix=$_.Substring(0,[Math]::Min($_.Length,1000));runtime_tokens=@([regex]::Matches($_,'(?i)(?:^|\s)[/-]M[DT]d?(?=\s|$)') | ForEach-Object { $_.Value.Trim() });characters=$_.Length}
         })
-        $cacheLines = @(Get-Content (Join-Path $opencvBuild 'CMakeCache.txt') | Where-Object { $_ -match '^(CMAKE_(C|CXX)_COMPILER|CMAKE_(C|CXX)_FLAGS|CMAKE_MSVC_RUNTIME_LIBRARY|BUILD_WITH_STATIC_CRT|BUILD_SHARED_LIBS):' } | Select-Object -First 20)
+        $cacheLines = @(Get-Content $opencvCacheProof | Where-Object { $_ -match '^(CMAKE_(C|CXX)_COMPILER|CMAKE_(C|CXX)_FLAGS|CMAKE_MSVC_RUNTIME_LIBRARY|BUILD_WITH_STATIC_CRT|BUILD_SHARED_LIBS):' } | Select-Object -First 20)
         $diagnostic = [ordered]@{ninja_commands=$opencvCommands.Count;selected_compile_commands=$compileCommands.Count;bad_compile_commands=$badCompileCommands.Count;samples=$samples;effective_cache=$cacheLines}
         $diagnostic | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_CRT_FAILURE.json')
         $message = $diagnostic | ConvertTo-Json -Depth 6 -Compress
@@ -100,10 +177,44 @@ try {
         throw 'OpenCV compile commands do not consistently use release /MT.'
     }
     @{opencv_msvc_compile_commands=$compileCommands.Count;all_release_static_crt=$true} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_CRT_VERIFIED.json')
-    Invoke-Native cmake @('--build',$opencvBuild,'--parallel','2')
-    Invoke-Native cmake @('--install',$opencvBuild)
-    if ((Get-Content -Raw (Join-Path $opencvBuild 'CMakeCache.txt')) -notmatch '(?m)^BUILD_WITH_STATIC_CRT:BOOL=ON\r?$') { throw 'OpenCV static CRT policy was not applied.' }
-    Copy-Item (Join-Path $opencvBuild 'CMakeCache.txt') (Join-Path $Evidence 'OPENCV_CMAKE_CACHE.txt')
+    if (-not $opencvCacheHit) {
+        Invoke-Native cmake @('--build',$opencvBuild,'--parallel','2')
+        Invoke-Native cmake @('--install',$opencvBuild)
+        $opencvProof = Join-Path $opencvInstall '.cache-proof'
+        New-Item -ItemType Directory -Force $opencvProof | Out-Null
+        foreach ($name in @('OPENCV_COMPILE_COMMANDS.txt','OPENCV_CRT_VERIFIED.json')) { Copy-Item (Join-Path $Evidence $name) (Join-Path $opencvProof $name) -Force }
+        Copy-Item $opencvCacheProof (Join-Path $opencvProof 'OPENCV_CMAKE_CACHE.txt')
+        Copy-Item (Join-Path $opencvSource 'LICENSE') (Join-Path $opencvProof 'OPENCV_SOURCE_LICENSE.txt')
+    }
+    if ((Get-Content -Raw $opencvCacheProof) -notmatch '(?m)^BUILD_WITH_STATIC_CRT:BOOL=ON\r?$') { throw 'OpenCV static CRT policy was not applied.' }
+    Copy-Item $opencvCacheProof (Join-Path $Evidence 'OPENCV_CMAKE_CACHE.txt') -Force
+    # Certify a complete development/runtime install before publishing a cache,
+    # including the three import libraries, headers, DLLs and IPP notices.
+    $candidateLibs = @(Get-ChildItem $opencvInstall -Recurse -File | Where-Object { $_.Name -match '^opencv_(core|imgproc|geometry)\d+\.lib$' })
+    if ($candidateLibs.Count -ne 3 -or @($candidateLibs.DirectoryName | Select-Object -Unique).Count -ne 1) { throw 'Incomplete candidate OpenCV import libraries.' }
+    foreach ($library in $candidateLibs) {
+        if (@(Get-ChildItem $opencvInstall -Recurse -File -Filter "$($library.BaseName).dll").Count -ne 1) { throw "Missing candidate OpenCV DLL: $($library.BaseName)" }
+    }
+    foreach ($header in @('core.hpp','imgproc.hpp','geometry.hpp')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $opencvInstall "include/opencv5/opencv2/$header") -PathType Leaf)) { throw "Missing candidate OpenCV header: $header" }
+    }
+    $candidateNotices = @(Get-ChildItem $opencvInstall -Recurse -Directory | Where-Object { $_.Name -eq 'opencv5' -and $_.Parent.Name -eq 'licenses' })
+    if ($candidateNotices.Count -ne 1 -or @(Get-ChildItem $candidateNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in 'ippicv-EULA.txt','ippiw-EULA.txt','ippicv-third-party-programs.txt' }).Count -ne 3) { throw 'Incomplete candidate OpenCV/IPP redistribution notices.' }
+    # Version/IPP execution is mandatory even for a byte-verified cache restore.
+    $candidateVersion = @(Get-ChildItem $opencvInstall -Recurse -Filter opencv_version.exe -File)
+    if ($candidateVersion.Count -ne 1) { throw 'Missing opencv_version.exe proof tool.' }
+    $buildInfo = & $candidateVersion[0].FullName --verbose
+    if ($LASTEXITCODE -ne 0 -or ($buildInfo -join "`n") -notmatch '\b5\.1\.0\b' -or ($buildInfo -join "`n") -notmatch '\b2026\.1\.0\b') { throw 'OpenCV 5.1.0 / IPP 2026.1.0 proof failed.' }
+    $buildInfo | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_BUILDINFO.txt')
+    if (-not $opencvCacheHit) {
+        Copy-Item (Join-Path $Evidence 'OPENCV_BUILDINFO.txt') (Join-Path $opencvProof 'OPENCV_BUILDINFO.txt')
+        Write-OpenCvInstallCache $opencvInstall $opencvIdentity
+        Move-Item -LiteralPath $opencvStagingInstall -Destination $opencvFinalInstall
+        $opencvInstall = $opencvFinalInstall
+        $opencvProof = Join-Path $opencvInstall '.cache-proof'
+    }
+    Copy-Item (Join-Path $opencvInstall '.douyin-opencv-cache.json') (Join-Path $Evidence 'OPENCV_INSTALL_CACHE.json') -Force
+    @{hit=$opencvCacheHit;validation=$cacheReason;final_install=$opencvFinalInstall;manifest='.douyin-opencv-cache.json'} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_CACHE_STATUS.json')
     $libs = @(Get-ChildItem $opencvInstall -Recurse -File | Where-Object { $_.Name -match '^opencv_(core|imgproc|geometry)\d+\.lib$' })
     if ($libs.Count -ne 3 -or @($libs.DirectoryName | Select-Object -Unique).Count -ne 1) { throw 'Expected exactly three compatible OpenCV import libraries in one directory.' }
     $env:OPENCV_INCLUDE_PATHS = Join-Path $opencvInstall 'include/opencv5'
@@ -115,9 +226,6 @@ try {
     if ($opencvVersion.Count -ne 1) { throw 'Missing opencv_version.exe proof tool.' }
     $opencvDlls = @(Get-ChildItem $opencvInstall -Recurse -Filter '*.dll' -File)
     $env:PATH = "$($opencvVersion[0].DirectoryName);$env:LIBCLANG_PATH;$env:PATH"
-    $buildInfo = & $opencvVersion[0].FullName --verbose
-    if ($LASTEXITCODE -ne 0 -or ($buildInfo -join "`n") -notmatch '5\.1\.0' -or ($buildInfo -join "`n") -notmatch '2026\.1') { throw 'OpenCV 5.1.0 / IPP 2026.1.0 proof failed.' }
-    $buildInfo | Set-Content -Encoding utf8 (Join-Path $Evidence 'OPENCV_BUILDINFO.txt')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/app/Cargo.toml','--features','native-models')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/f2-worker/Cargo.toml')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/desktop-spike/Cargo.toml')
@@ -142,7 +250,7 @@ try {
     $ippNotices = @(Get-ChildItem $opencvNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in 'ippicv-EULA.txt','ippiw-EULA.txt','ippicv-third-party-programs.txt' })
     if ($ippNotices.Count -ne 3) { throw 'Missing installed IPP redistribution terms.' }
     Copy-Tree $opencvNotices[0].FullName (Join-Path $Bundle 'licenses/opencv-5.1.0')
-    Copy-Item (Join-Path $opencvSource 'LICENSE') (Join-Path $Bundle 'licenses/opencv-5.1.0/OPENCV-LICENSE.txt')
+    Copy-Item (Join-Path $opencvProof 'OPENCV_SOURCE_LICENSE.txt') (Join-Path $Bundle 'licenses/opencv-5.1.0/OPENCV-LICENSE.txt')
     Copy-Item (Join-Path $Evidence 'OPENCV_BUILDINFO.txt') $Bundle
     # App-local Microsoft CRT deployment, with the redistributable terms recorded.
     if (-not $env:VCToolsRedistDir) { throw 'VCToolsRedistDir is required for portable CRT staging.' }

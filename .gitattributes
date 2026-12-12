@@ -9,3 +9,9 @@ rust/tooling/*.patch -whitespace
 
 # Preserve upstream font licensing verbatim.
 rust/reference/media/fonts/LICENSE.txt -whitespace
+
+# Preserve pinned upstream assembly bytes and hash.
+rust/reference/asr-evidence/svml-probe/svml_z0_log10_s_la.s text eol=lf -whitespace
+
+# Keep raw subprocess diagnostic output verbatim.
+rust/research/native-contract-probes/layout-font-fallback*.txt -whitespace

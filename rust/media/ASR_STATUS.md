@@ -161,6 +161,46 @@ before allocating. A fresh VAD run on pauses also passes unchanged. The actual
 official-model SRT failure still needs a successful runner comparison before ASR
 can be accepted.
 
+Runner `48813506811` completed the controlled diagnostic. All four VAD cases and
+short/silence SRT cases still passed; pauses/long still failed ordinary exact SRT.
+Feeding the original tensor made pauses return the exact original no-speech error,
+but its native no-speech probability still differed (0.90762985 vs 0.9114455), so
+this does not prove the native backend equivalent. Long original-tensor decoding
+hit an independent prompt mapping error on timestamp ID50364. Original and native
+own-tensor long text differed (`豬腹瓶` vs `豬蜜瓶`); both ended at69.160 seconds in
+this runner's separately generated corpus. The earlier runner's failures remain
+separate historical evidence; the expected answer is always derived twice from
+the unchanged original within the same run. Full annotations are retained at
+`reference/asr-evidence/ci-48813506811-annotations.jsonl`.
+
+The prompt bug is now fixed in source: CTranslate2's full indexed model vocabulary
+is used for string prompts, including timestamp names appended by the converter,
+instead of assuming every generated ID exists in the text tokenizer JSON. JSON
+preference, text/CRLF behavior and timestamp ID retention have native contracts;
+all eight ASR contracts and warnings-denied clippy pass. The original missing-text-
+tokenizer fallback remains. No actual-model acceptance is claimed before rerunning
+the corpus. Encoder-input shapes and SHA256 traces now distinguish original/native/
+injected tensor layouts in the next runner comparison.
+
+`reference/asr_feature_stages.py` preserves the controlled local frontend probe.
+Original NumPy FFT plus libc hypotf, sequential float32 dot and libc log10f exactly
+reproduces the current native pauses tensor, isolating the mismatches to these
+three arithmetic stages on that input. Native SVML/OpenBLAS feasibility evidence
+is retained under `reference/asr-evidence/svml-probe/`; it does not select a product
+implementation or prove Windows dispatch/ABI parity. Product inference still has
+no Python runtime fallback and no relaxed output comparisons.
+
+Independent review confirmed a further custom-vocabulary compatibility boundary.
+JSON UTF8 BOM and Windows text-mode CRLF/Ctrl-Z preprocessing are now preserved
+before loading either vocabulary format; regressions cover the source-derived
+Windows expectations, while actual Windows execution still needs its runner.
+The string-prompt binding still cannot preserve duplicate vocabulary IDs: a later
+ID with the same token spelling round-trips to the first ID. Such files are not
+rejected and the difference is not accepted or waived. Direct CTranslate2 integer
+prompt FFI is the expected corrective path after the current kernel diagnostic;
+custom-model parity remains explicitly open. See the independent actual-C++
+fixtures under `rust/research/native-contract-probes/asr-vocabulary/`.
+
 Feature extraction reads the same supported `preprocessor_config.json` fields
 (feature size, sample rate, FFT, hop and chunk length), with the original defaults
 and malformed-JSON fallback. Missing tokenizer files use the original OpenAI

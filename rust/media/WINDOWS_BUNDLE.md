@@ -25,9 +25,12 @@ Use the following equivalent of `ci/build-opencv.sh` (choose absolute paths):
 $source = 'C:/native/opencv-5.1.0'
 $build = 'C:/native/opencv-build'
 $install = 'C:/native/opencv-install'
+$env:RUSTFLAGS = '-C target-feature=+crt-static'
 cmake -S $source -B $build -G Ninja `
   -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$install" `
   -DBUILD_LIST=core,imgproc,geometry -DBUILD_SHARED_LIBS=ON `
+  -DBUILD_WITH_STATIC_CRT=ON -DCMAKE_POLICY_DEFAULT_CMP0091=NEW `
+  -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
   -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF `
   -DBUILD_opencv_python3=OFF -DBUILD_opencv_python2=OFF `
   -DWITH_IPP=ON -DWITH_OPENCL=ON -DWITH_TBB=OFF `
@@ -42,14 +45,20 @@ $env:OPENCV_LINK_PATHS = "$install/x64/vc17/lib"
 $env:OPENCV_LINK_LIBS = 'opencv_core510,opencv_imgproc510,opencv_geometry510'
 $env:LIBCLANG_PATH = 'C:/Program Files/LLVM/bin'
 $env:PATH = "$install/x64/vc17/bin;C:/Program Files/LLVM/bin;$env:PATH"
-cargo build --locked --release --manifest-path rust/app/Cargo.toml --features native-models
+cargo build --locked --release --target x86_64-pc-windows-msvc `
+  --manifest-path rust/app/Cargo.toml --features native-models
 ```
 
 Check actual `.lib` filenames and OpenCV install paths before assigning the two
 link variables; do not substitute another image engine. Check
 `opencv_version --verbose` for 5.1.0, IPP 2026.1.0 and enabled IPP. CTranslate2
 4.9.2 is compiled by `ct2rs-sys` 0.12.0 with the CPU RUY backend; it needs CMake
-and a matching MSVC C++ runtime. `flate2` deliberately uses C zlib. FreeType is
+and a matching MSVC C++ runtime. Its Windows build explicitly selects `/MT`, so
+Rust and CXX glue must use `+crt-static`. OpenCV shared builds ignore
+`BUILD_WITH_STATIC_CRT` by itself: CMP0091 NEW and
+`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` explicitly align the DLLs. Inspect
+actual Ninja `/MT` compile commands as the packaging script does. `flate2`
+deliberately uses C zlib. FreeType is
 bundled by its Rust dependency. Do not enable every Cargo feature indiscriminately:
 `native-asr-cuda` is a separate GPU build requiring tested CUDA/cuDNN and matching
 DLLs; a CPU fallback must not hide an unavailable requested GPU.

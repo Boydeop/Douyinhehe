@@ -38,6 +38,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake clang libclang-dev pkg-config ffmpeg libdbus-1-dev
       - name: Cache matching OpenCV and Intel IPP engine
+        id: opencv-cache
         uses: actions/cache@v4
         with:
           path: |
@@ -46,7 +47,24 @@ jobs:
             .native/opencv/OPENCV_SHA256SUMS.txt
           key: native-opencv-5.1.0-ipp2026.1.0-${{ runner.os }}-${{ runner.arch }}-v1
       - name: Build pinned native image engine
+        id: opencv-build
         run: bash rust/media/ci/build-opencv.sh "$GITHUB_WORKSPACE/.native/opencv"
+      - name: Preserve built OpenCV before subsequent acceptance checks
+        if: steps.opencv-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .native/opencv/install
+            .native/opencv/OPENCV_BUILDINFO.txt
+            .native/opencv/OPENCV_SHA256SUMS.txt
+          key: native-opencv-5.1.0-ipp2026.1.0-${{ runner.os }}-${{ runner.arch }}-v1
+      - uses: Swatinem/rust-cache@v2
+        env:
+          CACHE_ON_FAILURE: 'true'
+        with:
+          workspaces: rust/media
+          key: native-ocr-opencv510-v1
+          save-if: 'true'
       - name: Install the unchanged reference engine and bundled model assets
         run: |
           python -m pip install --disable-pip-version-check -e '.[ocr]' rapidocr==3.10.0 onnxruntime==1.32.0 opencv-python-headless==5.1.0.95 Pillow==12.3.0 numpy==2.5.5 pyclipper==1.4.0 shapely==2.2.0
@@ -69,9 +87,9 @@ jobs:
       - name: Build the actual native OCR application boundary
         run: bash rust/tooling/ci-command.sh cargo build --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures --bin media_oracle
       - name: Compare every immutable case with both original runs and Rust
-        run: python rust/media/ci/verify-ocr.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/comparison.json
+        run: bash rust/tooling/ci-command.sh python rust/media/ci/verify-ocr.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/comparison.json
       - name: Compare original platform font measurement and full CTA layout
-        run: python rust/media/ci/verify-layout.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/layout-platform.json
+        run: bash rust/tooling/ci-command.sh python rust/media/ci/verify-layout.py --binary rust/media/target/debug/media_oracle --report native-ocr-evidence/layout-platform.json
       - name: Native tests including real FFmpeg and offline OCR
         run: bash rust/tooling/ci-command.sh cargo test --locked --manifest-path rust/media/Cargo.toml --features native-ocr,test-fixtures
       - name: Rust checks with the native OCR feature enabled

@@ -1,6 +1,6 @@
 # Douyinhehe: whole-application Rust migration
 
-Status: plan approved; first unit and desktop playback proof in progress.
+Status: native implementation and finite parity checkpoints completed; full ASR, Windows packaging and whole-app acceptance remain open.
 Reference: `80ede5664f4b3b0d37368019853272dd572626df` on `main`.
 Working branch: `rewrite/rust-feature-parity`.
 
@@ -196,3 +196,25 @@ Root assigned `/root/research_rust_contracts` ownership of `.github/workflows/ru
 - Integrations receipt durability follow-up complete (2026-12-11): accepted persistence participates in error handling; unknown fallback preserves remote IDs/posts/media and the original owner fence. Four expectations execute unchanged original `submit_request` with controlled store faults. Native 17/17 tests and all-target clippy pass; exact rust-anything gate 63/63 passes, every previous 59 decoded entry identical, no dropped cases/tolerances/accepted differences. Evidence is under `rust/integrations/evidence/`; this bounded adapter gate is not whole-application parity or live Postiz acceptance.
 
 - 2026-12-11 desktop checkpoint: native nine-page controller, 23 tests and clippy passed; standalone playback 4+2 tests/clippy passed after cancellable shared probe API; final styled 54/54 captures at logical1.5; source frozen for combined checkpoint. Windows audible/model/portable acceptance remains gated. Evidence: rust/desktop/EVIDENCE.md.
+
+### CTA cache preservation checkpoint
+
+- `/root/research_rust_media`, after `412c81f`: preserved original `layout_cta`'s thread-safe **256-entry LRU** and `font_path`'s successful-path memoization, while retaining explicit font overrides and owned result isolation. Original cache had been omitted: warm261-case Rust cost fell from5.26ms to19–22µs (original26.6µs), measured bridge-inclusive. No glyph/metric/fitting algorithm changed. A separately reproduced U+001C–U+001F blank/word-separator mismatch now uses the domain Python whitespace helper.
+- Exact gate **261/261** passes after final source change;8 unit tests, unchanged244 fixtures,4 integration tests including realFFmpeg, fresh platform font comparison **144/144** and nativeOCR+ASR all-target clippy `-Dwarnings` pass. Reports and before/after measurements: `media/evidence/cta-cache/`. No recordings or original source were edited; no model rebuild, commit or push by this agent.
+
+- Independent layout-cache review closed after reproducing/fixing corrupt first font fallback (actual FT load+18px sizing before default-path memoization). Public checks:96 exact separator/canvas cases, LRU/error/clone probes and3200 calls across8 threads. Final reviewed benchmark original27.56µs/Rust19.66µs=1.40x; exact261 gate and native all-target clippy rerun passed.
+
+### Controlled ASR frontend evidence extension (2026-12-11 UTC)
+
+- `/root/research_rust_contracts`, explicitly requested by root after the real Tiny SRT mismatch: owns `rust/reference/asr_feature_stages.py` and `rust/reference/asr-evidence/`. The probe retains the unchanged original FFT, varies native arithmetic stages, records exact bit counts/package/input/source hashes, and never runs in the product. Diagnostic outcomes do not waive SRT differences or change baseline versions. Preserve the current model runner before pushing these ASR-filtered paths.
+
+## Native developer helpers claim
+
+- `/root/port_domain`, 2026-12-11 UTC, explicitly assigned by `/root`: owns new `rust/devtools/` only. Replace application-owned `scripts/benchmark_history_discovery.py`, `benchmark_overlay_queries.py`, `benchmark_task_resources.py`, and generic CI check-wrapper behavior with scratch-only native Rust executables. Retain `--output-dir`, measured workload/result keys and functional workloads; identify Rust/OS memory and native event-loop measurements honestly instead of claiming Python tracemalloc/Qt timings. Use native storage/runtime/integrations/media APIs, real offline mock transport, genuine child output, and measured files/queries; no canned results, network services, Python-original edits, main build edits or heavy model feature targets. Parent coordinates independent review before cutover.
+
+- 2026-12-11 desktop benchmark-support claim/checkpoint: own rust/desktop/src/benchmark_support.rs plus feature-only controller hook and shared rows helper. API project/receipts runs real EditorModel/Runtime/egui ticks and isolated storage; 24 feature tests and clippy passed. Windows DX12 backend explicitly enabled for both desktop manifests; target-Windows feature trees recorded, no renderer fallback.
+
+### Native developer helpers checkpoint — 2026-12-12 UTC
+
+- `/root/port_domain`: `rust/devtools/` contains four native developer binaries with original benchmark workload/result schemas and optional `--output-dir`. All three complete native workloads run with empty `PATH`/no `PYTHONPATH`, actual Store/Postiz/cache/FreeType/Runtime/egui APIs, isolated retained scratch files and measured results. Existing unrelated databases/downloads remain unchanged; retained saved 500-clip project and its output folder are verified inside scratch.
+- Final checks: fmt; all-target clippy with warnings denied; **7 functional contracts passed, 0 failed/ignored**; locked target-Windows metadata resolves. Two unchanged-original runs and a final measured Linux debug native run plus saved project, actual cargo logs and source hashes are retained under `devtools/evidence/`. Method metadata explicitly distinguishes native RSS/egui/debug measurements from Python tracemalloc/Qt; no canned values, original-source edits, relaxed gate settings or whole-app completion claim. Source is frozen for coordinator review/combined checkpoint. See `devtools/EVIDENCE.md`.

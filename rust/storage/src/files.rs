@@ -67,7 +67,7 @@ fn resolve_path(path: &Path, expand_user: bool) -> Result<PathBuf> {
     }
     #[cfg(windows)]
     {
-        return Ok(strip_windows_verbatim(resolved));
+        Ok(strip_windows_verbatim(resolved))
     }
     #[cfg(not(windows))]
     Ok(resolved)

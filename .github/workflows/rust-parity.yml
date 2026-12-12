@@ -40,12 +40,13 @@ jobs:
           workspaces: |
             rust/runtime -> ../../rust-target
             rust/desktop-spike -> ../../rust-target
+            rust/devtools -> ../../rust-target
           key: native-playback-llvm19-v2-${{ matrix.os }}
       - name: Linux runtime and native window dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg clang-19 libclang-19-dev llvm-19-dev libxkbcommon-dev libegl1-mesa-dev xvfb
+          sudo apt-get install -y ffmpeg clang-19 libclang-19-dev llvm-19-dev libxkbcommon-dev libegl1-mesa-dev libdbus-1-dev xvfb
           clang-19 --version
           llvm-config-19 --version
           resource_dir="$(clang-19 -print-resource-dir)"
@@ -109,10 +110,26 @@ jobs:
           bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/desktop-spike/Cargo.toml --check
           bash rust/tooling/ci-command.sh cargo clippy --manifest-path rust/desktop-spike/Cargo.toml --all-targets -- -D warnings
           bash rust/tooling/ci-command.sh cargo test --manifest-path rust/desktop-spike/Cargo.toml -- --test-threads=1
+      - name: Native developer helper contracts
+        if: runner.os == 'Linux'
+        run: |
+          bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/devtools/Cargo.toml --check
+          bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path rust/devtools/Cargo.toml --all-targets -- -D warnings
+          bash rust/tooling/ci-command.sh cargo test --locked --manifest-path rust/devtools/Cargo.toml
       - name: Windows embedded playback window and null-sink smoke
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./rust/desktop-spike/ci/windows-smoke.ps1 -Evidence rust-playback-evidence
+      - name: Windows native developer helper contracts
+        if: runner.os == 'Windows' && matrix.scale == '1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./rust/desktop-spike/ci/checked.ps1
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'rust-playback-evidence'
+          Invoke-DouyinChecked 'Developer helper formatting' { & cargo fmt --manifest-path rust/devtools/Cargo.toml --check } $evidence
+          Invoke-DouyinChecked 'Developer helper clippy' { & cargo clippy --locked --manifest-path rust/devtools/Cargo.toml --all-targets -- -D warnings } $evidence
+          Invoke-DouyinChecked 'Developer helper contracts' { & cargo test --locked --manifest-path rust/devtools/Cargo.toml } $evidence
       - name: Preserve playback evidence
         if: always()
         uses: actions/upload-artifact@v4
