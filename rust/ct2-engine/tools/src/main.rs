@@ -241,6 +241,35 @@ fn pe_exports(bytes: &[u8]) -> Result<Vec<Export>> {
     exports.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(exports)
 }
+fn windows_shim_command(source: &Path, include: &Path, out: &Path) -> Command {
+    let mut command = Command::new("cl.exe");
+    command
+        .env_remove("CL")
+        .env_remove("_CL_")
+        .current_dir(out)
+        .args([
+            "/nologo",
+            "/std:c++17",
+            "/EHsc",
+            "/O2",
+            "/MD",
+            "/utf-8",
+            "/D_ITERATOR_DEBUG_LEVEL=0",
+            "/LD",
+        ])
+        .arg(format!("/I{}", include.display()))
+        .arg(source)
+        // cl/link misparse the bare verbatim import-library path. All build
+        // outputs live in cwd, so pass their unambiguous local basenames.
+        .args([
+            "/Fobridge.obj",
+            "/link",
+            "/OUT:douyin_ct2_bridge.dll",
+            "/IMPLIB:douyin_ct2_bridge.lib",
+            "ctranslate2.lib",
+        ]);
+    command
+}
 fn build(root: &Path, out: &Path) -> Result<()> {
     let source = root.join("native/bridge.cpp");
     let include = root.join("vendor/ctranslate2-4.9.1/include");
@@ -263,47 +292,22 @@ fn build(root: &Path, out: &Path) -> Result<()> {
         }
         let def = out.join("ctranslate2.def");
         fs::write(&def, definition)?;
-        let import = out.join("ctranslate2.lib");
         run(
-            Command::new("lib.exe")
-                .arg("/NOLOGO")
-                .arg("/MACHINE:X64")
-                .arg(format!("/DEF:{}", def.display()))
-                .arg(format!("/OUT:{}", import.display())),
+            Command::new("lib.exe").current_dir(out).args([
+                "/NOLOGO",
+                "/MACHINE:X64",
+                "/DEF:ctranslate2.def",
+                "/OUT:ctranslate2.lib",
+            ]),
             "import-library",
             out,
         )?;
-        let object = out.join("bridge.obj");
-        let mut compile = Command::new("cl.exe");
-        compile
-            .env_remove("CL")
-            .env_remove("_CL_")
-            .current_dir(out)
-            .args([
-                "/nologo",
-                "/std:c++17",
-                "/EHsc",
-                "/O2",
-                "/MD",
-                "/D_ITERATOR_DEBUG_LEVEL=0",
-                "/LD",
-            ])
-            .arg(format!("/I{}", include.display()))
-            .arg(&source)
-            .arg(format!("/Fo{}", object.display()))
-            .arg("/link")
-            .arg(format!(
-                "/OUT:{}",
-                out.join(douyin_ct2_engine::library_name()).display()
-            ))
-            .arg(format!(
-                "/IMPLIB:{}",
-                out.join("douyin_ct2_bridge.lib").display()
-            ))
-            .arg(&import);
+        let mut compile = windows_shim_command(&source, &include, out);
         run(&mut compile, "shim-compile", out)?;
         run(
-            Command::new("dumpbin.exe").arg("/DIRECTIVES").arg(object),
+            Command::new("dumpbin.exe")
+                .current_dir(out)
+                .args(["/DIRECTIVES", "bridge.obj"]),
             "crt-directives",
             out,
         )?;
@@ -315,8 +319,8 @@ fn build(root: &Path, out: &Path) -> Result<()> {
         );
         run(
             Command::new("dumpbin.exe")
-                .arg("/DEPENDENTS")
-                .arg(out.join(douyin_ct2_engine::library_name())),
+                .current_dir(out)
+                .args(["/DEPENDENTS", "douyin_ct2_bridge.dll"]),
             "shim-imports",
             out,
         )?;
@@ -450,6 +454,35 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn windows_linkage_uses_local_basenames_with_verbatim_space_cwd() {
+        let source = Path::new(r"D:\source folder\native\bridge.cpp");
+        let include = Path::new(r"D:\source folder\vendor\include");
+        let out = Path::new(r"\\?\D:\build folder\native runtime");
+        let command = windows_shim_command(source, include, out);
+        assert_eq!(command.get_current_dir(), Some(out));
+        let args = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect::<Vec<_>>();
+        assert!(args.contains(&source.to_string_lossy().into_owned()));
+        assert!(args.contains(&format!("/I{}", include.display())));
+        for expected in [
+            "/Fobridge.obj",
+            "/OUT:douyin_ct2_bridge.dll",
+            "/IMPLIB:douyin_ct2_bridge.lib",
+            "ctranslate2.lib",
+            "/MD",
+            "/utf-8",
+        ] {
+            assert!(args.iter().any(|arg| arg == expected), "Missing {expected}");
+        }
+        assert!(
+            !args
+                .iter()
+                .any(|arg| arg.contains(r"\\?\") || arg.contains("NODEFAULTLIB") || arg == "/MT")
+        );
+    }
     #[test]
     fn failed_native_command_retains_raw_logs_and_bounded_diagnostics() -> Result<()> {
         const CHILD: &str = "DOUYINHEHE_CT2_COMMAND_FAILURE_PROBE_CHILD";
