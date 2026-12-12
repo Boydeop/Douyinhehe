@@ -142,3 +142,27 @@ so the next checkpoint does not cancel that run.
 The added CLI render case was recorded from two stable original runs. The
 prior four CLI cases are byte-identical. All five replay cases passed with
 zero fallbacks. The registry reports 913 uncovered items and six families.
+
+## c575926 checkpoint
+
+PR21 now points to `c575926`. The default branch still points to `80ede56`.
+The new Windows ASR corpus job succeeded, and the weighted runner proceeded
+to build its native engines. Run 49030913933 has the current weighted result.
+Core run 49030913862 contains the strict Windows same-file identity test.
+Product run 49030913942 is queued behind the existing d909934 product run
+49029689731. Product concurrency now keeps active builds running.
+
+The FileIdentity correction uses the full Windows volume ID, preserves the
+128-bit file ID and converts the original creation and last-write times to
+Unix nanoseconds. Linux storage19/19, integrations17/17, storage clippy, full
+app cargo check, and the Windows MSVC source check passed. The strictly
+paired Windows execution is pending. The isolated fresh verification patch was
+rebased over this identity fix. It applies cleanly and passes storage21/21 and
+integrations17/17 in its isolated copy. The user's specific decision remains
+pending. The updated evidence and proposal are local in `cfca989`.
+
+Port_domain is running a direct glossary bridge experiment in scratch. The
+original recordings are stable and 56/60 match. The experiment exposed three
+actual candidate filesystem/decoder error differences and one generated
+argument-count message mismatch. Preserve the original evidence and do not
+include the experimental bridge in the product while its gate is red.
