@@ -1,0 +1,94 @@
+//! Research-only proposal for three scoped json.loads entry rules.
+pub fn diagnostic(message: &str, text: &str, position: usize) -> String {
+    let mut line = 1;
+    let mut column = 1;
+    for c in text.chars().take(position) {
+        if c == '\n' {
+            line += 1;
+            column = 1;
+        } else {
+            column += 1;
+        }
+    }
+    format!("JSONDecodeError: {message}: line {line} column {column} (char {position})")
+}
+
+/// Input has already passed the existing read boundary's universal-newline step.
+/// None means delegate unchanged; this is not a general syntax-error classifier.
+pub fn entry_error(text: &str) -> Option<String> {
+    if text.starts_with('\u{feff}') {
+        return Some(diagnostic(
+            "Unexpected UTF-8 BOM (decode using utf-8-sig)",
+            text,
+            0,
+        ));
+    }
+    if text.chars().all(|c| matches!(c, ' ' | '\t' | '\n' | '\r')) {
+        return Some(diagnostic("Expecting value", text, text.chars().count()));
+    }
+    // JSONObject's first-key lookahead, before any value/number/string is parsed.
+    let bytes = text.as_bytes();
+    let mut offset = 0;
+    while bytes
+        .get(offset)
+        .is_some_and(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+    {
+        offset += 1;
+    }
+    if bytes.get(offset) == Some(&b'{') {
+        offset += 1;
+        while bytes
+            .get(offset)
+            .is_some_and(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+        {
+            offset += 1;
+        }
+        if !matches!(bytes.get(offset), Some(b'"' | b'}')) {
+            // Everything before this position is ASCII JSON whitespace or `{`.
+            return Some(diagnostic(
+                "Expecting property name enclosed in double quotes",
+                text,
+                offset,
+            ));
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn unicode_columns_are_code_points_and_only_lf_increments_line() {
+        assert_eq!(
+            diagnostic("probe", "😀é\n中x\u{2028}", 5),
+            "JSONDecodeError: probe: line 2 column 3 (char 5)"
+        );
+    }
+    #[test]
+    fn bom_is_an_entry_rule_before_any_other_grammar() {
+        assert_eq!(entry_error("\u{feff}{garbage"), Some("JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)".into()));
+        assert_eq!(entry_error(" \u{feff}{}"), None);
+    }
+    #[test]
+    fn first_key_is_checked_without_interpreting_any_value() {
+        assert_eq!(entry_error(" \n{\n😀"), Some("JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 4)".into()));
+        for text in ["{}", "{ \"x\":NaN}", "{\"x\":01}"] {
+            assert_eq!(entry_error(text), None);
+        }
+    }
+    #[test]
+    fn whitespace_uses_exact_json_set_including_empty_document() {
+        assert_eq!(
+            entry_error(""),
+            Some("JSONDecodeError: Expecting value: line 1 column 1 (char 0)".into())
+        );
+        assert_eq!(
+            entry_error(" \n\t"),
+            Some("JSONDecodeError: Expecting value: line 2 column 2 (char 3)".into())
+        );
+        for text in ["\u{a0}", "\u{85}", "\u{2028}", "\u{b}", "\u{c}"] {
+            assert_eq!(entry_error(text), None);
+        }
+    }
+}

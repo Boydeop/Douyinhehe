@@ -1,0 +1,12 @@
+   Compiling glossary-json-research v0.1.0 (/workspace/scratch/glossary-json-research)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/main.rs (scratch/rust-target/debug/build/glossary-json-research/28c1d64296d7514f/out/glossary_json_research-28c1d64296d7514f)
+
+running 4 tests
+test preflight::tests::unicode_columns_are_code_points_and_only_lf_increments_line ... ok
+test preflight::tests::first_key_is_checked_without_interpreting_any_value ... ok
+test preflight::tests::whitespace_uses_exact_json_set_including_empty_document ... ok
+test preflight::tests::bom_is_an_entry_rule_before_any_other_grammar ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

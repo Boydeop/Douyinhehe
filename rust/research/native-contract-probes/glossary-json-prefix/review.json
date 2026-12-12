@@ -1,0 +1,1252 @@
+{
+  "status": "PASS",
+  "cases": 207,
+  "intercepted": 115,
+  "successful_originals_delegated": 70,
+  "source_sha256": "f5bf8ac45f69bad870446a5b20b525768df0cdc99a15d32d20b38ccbb4b11d50",
+  "binary_sha256": "32401b89b0e57a8c4000ebe43d598eb81759ff5e195414e4bef8d32cad52c211",
+  "observations": [
+    {
+      "text": "{",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{NaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{-Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{undefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{:",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{/*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{{",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 1 column 2 (char 1)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{}garbage",
+      "original": "JSONDecodeError: Extra data: line 1 column 3 (char 2)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeffNaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff{}",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "NaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "-Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { ",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { NaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { -Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { undefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { ]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { :",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { ,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { /*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { 'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { {",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 4 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 1 column 4 (char 3)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { }",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { \"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " { }garbage",
+      "original": "JSONDecodeError: Extra data: line 1 column 5 (char 4)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " ",
+      "original": "JSONDecodeError: Expecting value: line 1 column 2 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 1 column 2 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff NaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " \ufeff{}",
+      "original": "JSONDecodeError: Expecting value: line 1 column 2 (char 1)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " NaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": " -Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\tNaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\tInfinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t-Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\tundefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t:",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t/*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t{",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 2 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 3 column 2 (char 5)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t\"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t{\n\t}garbage",
+      "original": "JSONDecodeError: Extra data: line 3 column 3 (char 6)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t",
+      "original": "JSONDecodeError: Expecting value: line 2 column 2 (char 2)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 2 column 2 (char 2)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff\n\tNaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t\ufeff{}",
+      "original": "JSONDecodeError: Expecting value: line 2 column 2 (char 2)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\tNaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\tInfinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\t-Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\nNaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\nInfinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n-Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\nundefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n:",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n/*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n{",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 3)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 3 column 1 (char 3)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n\"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n{\n}garbage",
+      "original": "JSONDecodeError: Extra data: line 3 column 2 (char 4)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n",
+      "original": "JSONDecodeError: Expecting value: line 2 column 1 (char 1)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 2 column 1 (char 1)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff\nNaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\ufeff{}",
+      "original": "JSONDecodeError: Expecting value: line 2 column 1 (char 1)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\nNaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\nInfinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n-Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\nNaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\nInfinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n-Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\nundefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n:",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n/*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n{",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 5 column 1 (char 5)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 5 column 1 (char 5)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n\"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n{\n\n}garbage",
+      "original": "JSONDecodeError: Extra data: line 5 column 2 (char 6)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n",
+      "original": "JSONDecodeError: Expecting value: line 3 column 1 (char 2)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 3 column 1 (char 2)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff\n\nNaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n\ufeff{}",
+      "original": "JSONDecodeError: Expecting value: line 3 column 1 (char 2)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\nNaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\nInfinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\n\n-Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n ",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n NaN",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n -Infinity",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n undefined",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \ufeff",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \u00a0",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \u0000",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \u000b",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \f",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \ud83d\ude00",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n ]",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n :",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n ,",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n /*x*/",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n 'x'",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n {",
+      "original": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "candidate_prefix": "JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 2 (char 43)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"",
+      "original": "JSONDecodeError: Unterminated string starting at: line 15 column 2 (char 43)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n }",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n \"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n {\t\n \t\n \t\n \t\n \t\n \t\n \t\n }garbage",
+      "original": "JSONDecodeError: Extra data: line 15 column 3 (char 44)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n ",
+      "original": "JSONDecodeError: Expecting value: line 8 column 2 (char 21)",
+      "candidate_prefix": "JSONDecodeError: Expecting value: line 8 column 2 (char 21)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\ufeff\t\n \t\n \t\n \t\n \t\n \t\n \t\n NaN",
+      "original": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "candidate_prefix": "JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n \ufeff{}",
+      "original": "JSONDecodeError: Expecting value: line 8 column 2 (char 21)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n NaN",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\t\n \t\n \t\n \t\n \t\n \t\n \t\n -Infinity",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":\"\\ud800\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"\\udfff\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":NaN}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":-Infinity}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":\"\\ud83d\\ude00\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "{\"x\":\"y\"}",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "[NaN]",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\"\\ud800\"",
+      "original": "<success>",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\u00a0",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\u0085",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\u2028",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\u000b",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    },
+    {
+      "text": "\f",
+      "original": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "candidate_prefix": "<delegate>",
+      "matches_when_intercepted": true
+    }
+  ]
+}

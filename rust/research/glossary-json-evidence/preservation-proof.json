@@ -1,0 +1,9 @@
+{
+  "original_131_inputs_and_typed_original_answers_unchanged": true,
+  "base_native_matched": 29,
+  "base_candidate_matched": 44,
+  "base_count": 131,
+  "intercepts": 6759,
+  "intercept_mismatches": 0,
+  "remaining_candidate_mismatches": 95
+}

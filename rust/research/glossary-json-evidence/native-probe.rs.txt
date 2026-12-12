@@ -1,0 +1,35 @@
+mod preflight;
+use serde_json::{Value, json};
+use std::{
+    io::{self, BufRead},
+    path::Path,
+};
+fn main() {
+    for line in io::stdin().lock().lines() {
+        let request: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        let text = request["text"].as_str().unwrap();
+        let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        let parse = match serde_json::from_str::<Value>(&text) {
+            Ok(value) => json!({"ok_json":value.to_string()}),
+            Err(error) => {
+                json!({"error":error.to_string(),"line":error.line(),"column":error.column(),"category":format!("{:?}",error.classify()),"debug":format!("{error:?}")})
+            }
+        };
+        let load = match douyin_domain::glossary::load_glossary(
+            Path::new(request["root"].as_str().unwrap()),
+            request["niche"].as_str().unwrap(),
+        ) {
+            Ok(value) => json!({"ok":value}),
+            Err(error) => {
+                json!({"error":format!("{}: {}",error.kind.rsplit('.').next().unwrap(),error.message),"kind":error.kind,"message":error.message})
+            }
+        };
+        let candidate = preflight::entry_error(&text)
+            .map(|error| json!({"error":error}))
+            .unwrap_or_else(|| load.clone());
+        println!(
+            "{}",
+            json!({"parse":parse,"load":load,"candidate_load":candidate})
+        );
+    }
+}

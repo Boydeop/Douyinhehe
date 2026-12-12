@@ -1,0 +1,8 @@
+[package]
+name = "glossary-json-research"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+douyin_domain = {path="/workspace/Douyinhehe/rust/domain"}
+serde_json = {version="1",features=["preserve_order","arbitrary_precision","float_roundtrip"]}
