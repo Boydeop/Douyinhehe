@@ -9,8 +9,8 @@ default = []
 benchmark-support = []
 test-fixtures = []
 native-ocr = ["dep:opencv", "dep:ort", "dep:ndarray", "dep:geo-clipper", "dep:geo-types"]
-native-asr-cuda = ["native-asr", "ct2rs-sys/cuda", "ct2rs-sys/cudnn", "ct2rs-sys/cuda-dynamic-loading"]
-native-asr = ["dep:ct2rs-sys", "dep:hound", "dep:rustfft", "dep:tokenizers", "dep:flate2", "dep:sha1", "dep:ort", "dep:ndarray"]
+native-asr-cuda = ["native-asr"]
+native-asr = ["dep:douyin_ct2_engine", "dep:hound", "dep:rustfft", "dep:tokenizers", "dep:flate2", "dep:sha1", "dep:ort", "dep:ndarray"]
 
 [dependencies]
 douyin_runtime = { path = "../runtime" }
@@ -36,7 +36,7 @@ geo-clipper = { version = "0.9", optional = true }
 geo-types = { version = "0.7", optional = true }
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-24"], optional = true }
 ndarray = { version = "0.17", optional = true }
-ct2rs-sys = { version = "0.12.0", default-features = false, features = ["ruy"], optional = true }
+douyin_ct2_engine = { path = "../ct2-engine", optional = true }
 hound = { version = "3.5", optional = true }
 rustfft = { version = "6", optional = true }
 tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }

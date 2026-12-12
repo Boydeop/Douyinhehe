@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $startLocation = Get-Location
 $environmentBefore = @{}
-foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CC','CXX')) {
+foreach ($name in @('PATH','CARGO_TARGET_DIR','OPENCV_INCLUDE_PATHS','OPENCV_LINK_PATHS','OPENCV_LINK_LIBS','LIBCLANG_PATH','PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_HOME','FFMPEG','FFPROBE','UI_AUDIT_SCREENSHOTS','DOUYINHEHE_FONT','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CC','CXX','CFLAGS_x86_64_pc_windows_msvc','CC_SHELL_ESCAPED_FLAGS','DOUYINHEHE_CT2_BRIDGE')) {
     $environmentBefore[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 Set-StrictMode -Version Latest
@@ -19,6 +19,7 @@ $Evidence = Join-Path $OutputRoot 'evidence'
 $Cache = Join-Path $WorkRoot 'downloads'
 @($WorkRoot, $OutputRoot, $Evidence, $Cache) | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
 . (Join-Path $PSScriptRoot '../desktop-spike/ci/checked.ps1')
+. (Join-Path $PSScriptRoot 'native_font_headers.ps1')
 $script:NativeCommandIndex = 0
 function Invoke-Native([string]$File, [string[]]$Arguments) {
     $script:NativeCommandIndex += 1
@@ -52,6 +53,30 @@ function Copy-Licenses([string]$From, [string]$To) {
         Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
     }
 }
+function Copy-DouyinCt2Runtime([string]$Source, [string]$Destination) {
+    $metadata = Get-Content -Raw -LiteralPath (Join-Path $Source 'ct2-runtime.json') | ConvertFrom-Json
+    if ($metadata.schema -ne 'douyinhehe/ct2-runtime@1' -or $metadata.ctranslate2_version -ne '4.9.1' -or $metadata.bridge_abi_version -ne 2 -or $metadata.python_runtime_required -ne $false) { throw 'Unexpected native CT2 runtime identity or Python dependency.' }
+    $dlls = @('ctranslate2.dll','libiomp5md.dll','cudnn64_9.dll')
+    $engineNames = @($metadata.engine_files.PSObject.Properties.Name)
+    if ($engineNames.Count -ne $dlls.Count -or @($engineNames | Where-Object { $_ -notin $dlls }).Count -ne 0) { throw 'Native CT2 runtime component set differs.' }
+    foreach ($name in $dlls) {
+        $file = Get-Item -LiteralPath (Join-Path $Source $name)
+        $expected = $metadata.engine_files.PSObject.Properties[$name].Value
+        if ($file.Length -ne $expected.bytes -or (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant() -cne $expected.sha256) { throw "Native CT2 component changed: $name" }
+    }
+    $shim = Join-Path $Source 'douyin_ct2_bridge.dll'
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $shim).Hash.ToLowerInvariant() -cne $metadata.shim_sha256) { throw 'Native CT2 shim digest differs.' }
+    $notices = Join-Path $Source 'notices'
+    foreach ($notice in @('CTranslate2-LICENSE.txt','half-2.2.0-LICENSE.txt','intel-openmp-2025.3.0/LICENSE.txt','intel-openmp-2025.3.0/third-party-programs.txt','mkl-2025.3.0/LICENSE.txt','nvidia-cuDNN-9.10.2.21/License.txt')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $notices $notice) -PathType Leaf)) { throw "Missing native CT2 notice: $notice" }
+    }
+    New-Item -ItemType Directory -Force $Destination | Out-Null
+    foreach ($name in ($dlls + @('douyin_ct2_bridge.dll','ct2-runtime.json'))) { Copy-Item -LiteralPath (Join-Path $Source $name) -Destination (Join-Path $Destination $name) -Force }
+    Copy-Tree $notices $Destination
+    if (@(Get-ChildItem -LiteralPath $Destination -Recurse -File | Where-Object { $_.Extension -in '.obj','.lib','.def','.exp','.pyd','.py','.pyc' }).Count -ne 0) { throw 'Build/Python artifacts leaked into the native CT2 runtime.' }
+    return $metadata
+}
+
 function Test-OpenCvInstallCache([string]$Root, $Identity, [ref]$Reason) {
     try {
         $manifestPath = Join-Path $Root '.douyin-opencv-cache.json'
@@ -123,12 +148,13 @@ try {
     $opencvBuild = Join-Path $WorkRoot 'opencv-build-msvc-static'
     $opencvFinalInstall = Join-Path $WorkRoot 'opencv-install-msvc-static'
     $opencvStagingInstall = Join-Path $WorkRoot 'opencv-install-msvc-staging'
+    $requiredIppNotices = @('ippicv-EULA.rtf','ippiw-EULA.rtf','ippicv-third-party-programs.txt')
     $opencvDefinitions = @('-DOPENCV_INCLUDE_INSTALL_PATH=include/opencv5','-DOPENCV_LICENSES_INSTALL_PATH=share/licenses/opencv5','-DBUILD_LIST=core,imgproc,geometry','-DBUILD_SHARED_LIBS=ON','-DBUILD_WITH_STATIC_CRT=ON','-DCMAKE_POLICY_DEFAULT_CMP0091:STRING=NEW','-DCMAKE_MSVC_RUNTIME_LIBRARY:STRING=MultiThreaded','-DBUILD_TESTS=OFF','-DBUILD_PERF_TESTS=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_opencv_python3=OFF','-DBUILD_opencv_python2=OFF','-DWITH_IPP=ON','-DWITH_OPENCL=ON','-DWITH_TBB=OFF','-DWITH_FFMPEG=OFF','-DWITH_V4L=OFF','-DWITH_GTK=OFF','-DWITH_QT=OFF','-DCPU_BASELINE=SSE3','-DCPU_DISPATCH=SSE4_1,SSE4_2,AVX,FP16,AVX2,AVX_VNNI,AVX512_SKX,AVX512_CLX')
     $opencvIdentity = [ordered]@{
         source_version='5.1.0';source_sha256='638c1dae7e37e45afea21aa217dc667ad7cf57acc66cdf652c074f1e0e5ad6d2';ipp_version='2026.1.0'
         target=$target;crt_policy='msvc-release-static-v1';compiler=$msvcCompiler;compiler_sha256=(Get-FileHash -Algorithm SHA256 $msvcCompiler).Hash.ToLowerInvariant()
         compiler_file_version=(Get-Item $msvcCompiler).VersionInfo.FileVersion;vctools_version=$env:VCToolsVersion;sdk_version=$env:WindowsSDKVersion
-        cmake_version=(& cmake --version | Select-Object -First 1);generator='Ninja';configuration='Release';definitions=$opencvDefinitions
+        cmake_version=(& cmake --version | Select-Object -First 1);generator='Ninja';configuration='Release';definitions=$opencvDefinitions;required_ipp_notices=$requiredIppNotices
         cflags=$env:CFLAGS;cxxflags=$env:CXXFLAGS;cppflags=$env:CPPFLAGS;ldflags=$env:LDFLAGS
     }
     $cacheReason = ''
@@ -199,7 +225,7 @@ try {
         if (-not (Test-Path -LiteralPath (Join-Path $opencvInstall "include/opencv5/opencv2/$header") -PathType Leaf)) { throw "Missing candidate OpenCV header: $header" }
     }
     $candidateNotices = @(Get-ChildItem $opencvInstall -Recurse -Directory | Where-Object { $_.Name -eq 'opencv5' -and $_.Parent.Name -eq 'licenses' })
-    if ($candidateNotices.Count -ne 1 -or @(Get-ChildItem $candidateNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in 'ippicv-EULA.txt','ippiw-EULA.txt','ippicv-third-party-programs.txt' }).Count -ne 3) { throw 'Incomplete candidate OpenCV/IPP redistribution notices.' }
+    if ($candidateNotices.Count -ne 1 -or @(Get-ChildItem $candidateNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in $requiredIppNotices }).Count -ne 3) { throw 'Incomplete candidate OpenCV/IPP redistribution notices.' }
     # Version/IPP execution is mandatory even for a byte-verified cache restore.
     $candidateVersion = @(Get-ChildItem $opencvInstall -Recurse -Filter opencv_version.exe -File)
     if ($candidateVersion.Count -ne 1) { throw 'Missing opencv_version.exe proof tool.' }
@@ -226,11 +252,30 @@ try {
     if ($opencvVersion.Count -ne 1) { throw 'Missing opencv_version.exe proof tool.' }
     $opencvDlls = @(Get-ChildItem $opencvInstall -Recurse -Filter '*.dll' -File)
     $env:PATH = "$($opencvVersion[0].DirectoryName);$env:LIBCLANG_PATH;$env:PATH"
+    $fontHeaders = Set-DouyinNativeFontHeaders -ManifestPath (Join-Path $Repo 'rust/app/Cargo.toml') -Evidence $Evidence -Target $target -Features @('native-models')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/app/Cargo.toml','--features','native-models')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/f2-worker/Cargo.toml')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/desktop-spike/Cargo.toml')
     Invoke-Native cargo @('test','--locked','--target',$target,'--manifest-path','rust/f2-worker/Cargo.toml','--features','test-fixtures')
     Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/media/Cargo.toml','--bin','media_oracle')
+    Invoke-Native cargo @('build','--locked','--release','--target',$target,'--manifest-path','rust/media/Cargo.toml','--features','native-asr','--bin','asr_oracle')
+    $ct2Runtime = Join-Path $WorkRoot 'ct2-runtime-build'
+    $ct2Cache = Join-Path $Cache 'ctranslate2'
+    # The Rust build tool creates a separate /MD shim against the exact native
+    # wheel DLL. Caller-buffer C ABI keeps it isolated from the app/OpenCV /MT.
+    Invoke-Native cargo @('run','--locked','--release','--target',$target,'--manifest-path','rust/ct2-engine/tools/Cargo.toml','--','--output',$ct2Runtime,'--cache',$ct2Cache)
+    $previousTestBridge = [Environment]::GetEnvironmentVariable('DOUYINHEHE_CT2_BRIDGE','Process')
+    try {
+        $env:DOUYINHEHE_CT2_BRIDGE = Join-Path $ct2Runtime 'douyin_ct2_bridge.dll'
+        Invoke-Native cargo @('test','--locked','--target',$target,'--manifest-path','rust/media/Cargo.toml','--features','native-asr','--lib','models::asr::tests','--','--test-threads=1')
+    } finally {
+        [Environment]::SetEnvironmentVariable('DOUYINHEHE_CT2_BRIDGE',$previousTestBridge,'Process')
+    }
+
+    $ct2Evidence = Join-Path $Evidence 'ct2-engine-build'
+    New-Item -ItemType Directory -Force $ct2Evidence | Out-Null
+    Get-ChildItem -LiteralPath $ct2Runtime -File | Where-Object { $_.Name -match '\.(stdout|stderr)\.txt$' -or $_.Name -eq 'ct2-runtime.json' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $ct2Evidence -Force }
+
     $layoutEnv = Join-Path $WorkRoot 'layout-oracle-env'
     if (-not (Test-Path (Join-Path $layoutEnv 'Scripts/python.exe'))) { Invoke-Native python @('-m','venv',$layoutEnv) }
     $layoutPython = Join-Path $layoutEnv 'Scripts/python.exe'
@@ -244,10 +289,14 @@ try {
     Copy-Item (Join-Path $release 'douyinhehepro.exe') (Join-Path $Bundle 'DouyinhehePro.exe')
     Copy-Item (Join-Path $release 'DouyinF2Worker.exe') (Join-Path $Bundle 'bin/DouyinF2Worker.exe')
     Copy-Item (Join-Path $release 'douyinhehe-desktop-spike.exe') (Join-Path $Bundle 'tools/native-player-smoke.exe')
+    Copy-Item (Join-Path $release 'asr_oracle.exe') (Join-Path $Bundle 'native-asr-check.exe')
+    $ct2Destination = Join-Path $Bundle 'native/ctranslate2'
+    $ct2Manifest = Copy-DouyinCt2Runtime $ct2Runtime $ct2Destination
+
     $opencvDlls | ForEach-Object { Copy-Item $_.FullName (Join-Path $Bundle $_.Name) -Force }
     $opencvNotices = @(Get-ChildItem $opencvInstall -Recurse -Directory | Where-Object { $_.Name -eq 'opencv5' -and $_.Parent.Name -eq 'licenses' })
     if ($opencvNotices.Count -ne 1) { throw 'Expected the complete installed OpenCV license tree.' }
-    $ippNotices = @(Get-ChildItem $opencvNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in 'ippicv-EULA.txt','ippiw-EULA.txt','ippicv-third-party-programs.txt' })
+    $ippNotices = @(Get-ChildItem $opencvNotices[0].FullName -Recurse -File | Where-Object { $_.Name -in $requiredIppNotices })
     if ($ippNotices.Count -ne 3) { throw 'Missing installed IPP redistribution terms.' }
     Copy-Tree $opencvNotices[0].FullName (Join-Path $Bundle 'licenses/opencv-5.1.0')
     Copy-Item (Join-Path $opencvProof 'OPENCV_SOURCE_LICENSE.txt') (Join-Path $Bundle 'licenses/opencv-5.1.0/OPENCV-LICENSE.txt')
@@ -336,6 +385,7 @@ try {
 Rust engineering candidate; CLI version 3.8.1rc1; reference 80ede5664f4b3b0d37368019853272dd572626df.
 All application-owned desktop/worker code is native Rust. F2Engine.exe and yt-dlp.exe are explicitly approved Python-containing upstream providers.
 FFmpeg: Chocolatey 9.0.2; https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz ; actual configuration: FFMPEG_BUILDINFO.txt.
+ASR engine: exact native CTranslate2 4.9.1 with ABI2 /MD marshalling shim; native/ctranslate2/ct2-runtime.json records wheel/SDK/component provenance and no Python runtime.
 OpenCV: 5.1.0 with IPP 2026.1.0. ORT: 1.32.0 CPU. OCR: exact model hashes from RapidOCR 3.10.0. Silero: FasterWhisper 1.2.1 v6 asset. Whisper weights are optional native cache downloads and are not bundled.
 Font: Noto CJK commit f8d157532fbfaeda587e826d4cd5b21a49186f7c, SIL OFL; no Microsoft fonts/voices are redistributed.
 Tests use a visibly explicit null audio sink. Real voice/hardware audio, live providers, Windows behavioral parity and full original obligation/lift acceptance remain separate gates. This engineering artifact does not authorize main cutover or public/commercial release.
@@ -362,6 +412,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
         foreach ($line in $dependencies) {
             if ($line -match '^\s+([A-Za-z0-9_.-]+\.dll)\s*$') {
                 $name = $Matches[1]
+                if ($binary.FullName.StartsWith($ct2Destination,[StringComparison]::OrdinalIgnoreCase) -and $name -match '(?i)python') { throw "Native CT2 runtime imports Python: $name" }
                 $resolved = @((Join-Path $binary.DirectoryName $name),(Join-Path $Bundle $name),(Join-Path $Bundle "bin/$name"),(Join-Path $env:WINDIR "System32/$name")) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
                 if (-not $resolved -and $name -notmatch '^(api-ms-win-|ext-ms-win-)') { throw "Unresolved DLL $name required by $($binary.FullName)" }
                 $imports += @{file=[IO.Path]::GetRelativePath($Bundle,$binary.FullName);dependency=$name;resolved=$resolved}
@@ -376,6 +427,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
         yt_dlp=@{version='2026.11.23';source='https://github.com/yt-dlp/yt-dlp/releases/tag/2026.11.23';contains_python=$true;notices=@('licenses/YT-DLP-LICENSE.txt','licenses/YT-DLP-THIRD-PARTY-LICENSES.txt')}
         ffmpeg=@{version='9.0.2';distribution='Chocolatey ffmpeg 9.0.2';source='https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz';configuration='FFMPEG_BUILDINFO.txt';notices='licenses/ffmpeg-9.0.2'}
         opencv=@{version='5.1.0';ipp='2026.1.0';source='https://github.com/opencv/opencv/tree/e4f78fbcf1a773fbed69e14500e8b734963eb585';notices='licenses/opencv-5.1.0';build='OPENCV_BUILDINFO.txt'}
+        ctranslate2=@{version=$ct2Manifest.ctranslate2_version;bridge_abi_version=$ct2Manifest.bridge_abi_version;wheel=$ct2Manifest.wheel_filename;wheel_sha256=$ct2Manifest.wheel_sha256;metadata='native/ctranslate2/ct2-runtime.json';notices='native/ctranslate2/notices';python_runtime_required=$false;crt_domain=$ct2Manifest.crt_domain}
         onnxruntime=@{version='1.32.0';source='onnxruntime-1.32.0-cp312-cp312-win_amd64.whl';notices='licenses/onnxruntime-1.32.0'}
         ocr_models=@{distribution='rapidocr 3.10.0';notices='licenses/rapidocr-3.10.0/MODEL_LICENSES.md';assets=$assets}
         silero_vad=@{version='v6';distribution='faster-whisper 1.2.1';notices='licenses/SILERO-VAD-LICENSE.txt'}
@@ -397,12 +449,22 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     }
     $buildPath = $env:PATH
     $env:PATH = "$env:WINDIR/System32;$env:WINDIR"
-    @('PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH') | ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
+    @('PYTHONPATH','PYTHONHOME','DOUYINHEHE_F2_ENGINE','RUST_ANYTHING_MODE','RUST_ANYTHING_UNIT_DOMAIN','ORT_DYLIB_PATH','DOUYINHEHE_CT2_BRIDGE') | ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
     $env:DOUYINHEHE_HOME = Join-Path $WorkRoot 'smoke-userdata'
     $env:FFMPEG = Join-Path $clean 'bin/ffmpeg.exe'; $env:FFPROBE = Join-Path $clean 'bin/ffprobe.exe'
     Set-Location $clean
     if (Get-Command python,python3,ffmpeg,ffprobe -ErrorAction SilentlyContinue) { throw 'Clean PATH unexpectedly exposes external Python/FFmpeg.' }
     $app = Join-Path $clean 'DouyinhehePro.exe'
+    # Same executable-parent discovery path as the app, no model weights or
+    # bridge override: this checks the actual extracted native DLL closure/ABI.
+    $probeLines = @(Invoke-Native (Join-Path $clean 'native-asr-check.exe') @('--mode','runtime'))
+    $probeJson = @($probeLines | Where-Object { $_ -is [string] -and $_.TrimStart().StartsWith('{') })
+    if ($probeJson.Count -ne 1) { throw 'Native ASR runtime probe did not return one JSON result.' }
+    $ct2Probe = $probeJson[0] | ConvertFrom-Json
+    $expectedBridge = [IO.Path]::GetFullPath((Join-Path $clean 'native/ctranslate2/douyin_ct2_bridge.dll'))
+    if ($ct2Probe.status -ne 'ok' -or $ct2Probe.native_ctranslate2 -ne '4.9.1' -or $ct2Probe.bridge_abi_version -ne 2 -or $ct2Probe.weights_loaded -ne $false -or $ct2Probe.native_seed_call_succeeded -ne $true -or -not [String]::Equals([IO.Path]::GetFullPath($ct2Probe.runtime_path),$expectedBridge,[StringComparison]::OrdinalIgnoreCase)) { throw 'Native ASR default-discovery/ABI/no-weights probe failed.' }
+    $ct2Probe | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Evidence 'CT2_EXTRACTED_RUNTIME_PROBE.json')
+
     Invoke-Native $app @('--version'); Invoke-Native $app @('--self-test'); Invoke-Native $app @('--ocr-self-test'); Invoke-Native $app @('--render-self-test'); Invoke-Native $app @('--doctor'); Invoke-Native $app @('--ui-smoke-test')
     Invoke-Native (Join-Path $clean 'bin/DouyinF2Worker.exe') @('--doctor')
     $sample = Join-Path $WorkRoot 'kiểm-thử-视频.mp4'
@@ -413,7 +475,7 @@ Tests use a visibly explicit null audio sink. Real voice/hardware audio, live pr
     Remove-Item Env:UI_AUDIT_SCREENSHOTS
     Set-Location $Repo
     $env:PATH = $buildPath
-    @{extracted_zip=$zip;python_on_path=$false;external_ffmpeg_on_path=$false;native_models=$true;embedded_player_null_sink=$true;native_ui_captures=54;hardware_audio_accepted=$false;live_provider_accepted=$false;full_parity_accepted=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'SMOKE_SCOPE.json')
+    @{extracted_zip=$zip;python_on_path=$false;external_ffmpeg_on_path=$false;native_models=$true;ct2_default_discovery_verified=$true;ct2_bridge_abi=2;whisper_weights_bundled=$false;embedded_player_null_sink=$true;native_ui_captures=54;hardware_audio_accepted=$false;live_provider_accepted=$false;full_parity_accepted=$false} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Evidence 'SMOKE_SCOPE.json')
     $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
     "$hash  $([IO.Path]::GetFileName($zip))" | Set-Content -Encoding ascii (Join-Path $OutputRoot 'SHA256SUMS.txt')
     Write-Host "Engineering artifact verified: $zip"

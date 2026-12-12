@@ -1,0 +1,19 @@
+{
+  "pypi_metadata": "https://pypi.org/pypi/mkl/2025.3.0/json",
+  "wheel": {
+    "filename": "mkl-2025.3.0-py2.py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/75/0e/b863a60889643e21d5d8d6b619f913703257878979b1df22d344a56276d0/mkl-2025.3.0-py2.py3-none-win_amd64.whl",
+    "digests": {
+      "blake2b_256": "750eb863a60889643e21d5d8d6b619f913703257878979b1df22d344a56276d0",
+      "md5": "f0b81e2fcde05df3beec309d2123f1b6",
+      "sha256": "2dbf81b016150c2ce418d80707dcce11d0e3c56f20e1d54813174e7665405561"
+    }
+  },
+  "license_files": {
+    "mkl-2025.3.0.dist-info/LICENSE.txt": {
+      "saved_as": "LICENSE.txt",
+      "sha256": "7721633d0ddff43fae25ebfd405f8166a0ce730cbcec44f2f3ad9d5eb8ac9a6f",
+      "bytes": 4105
+    }
+  }
+}

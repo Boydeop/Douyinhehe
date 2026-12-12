@@ -1,0 +1,5 @@
+   Compiling douyin_ct2_engine v0.1.0 (/workspace/Douyinhehe/rust/ct2-engine)
+   Compiling douyin_ct2_prepare v0.1.0 (/workspace/Douyinhehe/rust/ct2-engine/tools)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running `/workspace/scratch/douyin-asr-target/debug/douyin_ct2_prepare --output /workspace/scratch/ct2-native-prepared-v2 --cache /workspace/scratch/ct2-native-download-cache`
+{"bridge":"/workspace/scratch/ct2-native-prepared-v2/libdouyin_ct2_bridge.so","manifest":"/workspace/scratch/ct2-native-prepared-v2/ct2-runtime.json"}

@@ -15,7 +15,10 @@ pub fn redact(message: String, secrets: Option<serde_json::Value>) -> Result<Str
     let values = match secrets {
         None => Vec::new(),
         Some(Value::Array(values)) => values,
-        Some(Value::String(value)) => value.chars().map(|c| Value::String(c.to_string())).collect(),
+        Some(Value::String(value)) => value
+            .chars()
+            .map(|c| Value::String(c.to_string()))
+            .collect(),
         Some(Value::Object(mut value)) if value.len() == 1 && value.contains_key("$tuple") => {
             match value.remove("$tuple") {
                 Some(Value::Array(values)) => values,
@@ -23,27 +26,49 @@ pub fn redact(message: String, secrets: Option<serde_json::Value>) -> Result<Str
             }
         }
         Some(Value::Object(value)) => value.keys().map(|s| Value::String(s.clone())).collect(),
-        Some(value) => return Err(format!("TypeError: '{}' object is not iterable", kind(&value))),
+        Some(value) => {
+            return Err(format!(
+                "TypeError: '{}' object is not iterable",
+                kind(&value)
+            ));
+        }
     };
     let mut explicit = message;
     for secret in values {
         match secret {
-            Value::String(secret) if secret.chars().count() >= 5 => explicit = explicit.replace(&secret,"[REDACTED]"),
-            Value::String(_) => {},
-            Value::Array(ref v) if v.len() < 5 => {},
-            Value::Object(ref v) if v.len() < 5 => {},
-            Value::Array(_) | Value::Object(_) => return Err(format!("TypeError: replace() argument 1 must be str, not {}", kind(&secret))),
-            _ => return Err(format!("TypeError: object of type '{}' has no len()", kind(&secret))),
+            Value::String(secret) if secret.chars().count() >= 5 => {
+                explicit = explicit.replace(&secret, "[REDACTED]")
+            }
+            Value::String(_) => {}
+            Value::Array(ref v) if v.len() < 5 => {}
+            Value::Object(ref v) if v.len() < 5 => {}
+            Value::Array(_) | Value::Object(_) => {
+                return Err(format!(
+                    "TypeError: replace() argument 1 must be str, not {}",
+                    kind(&secret)
+                ));
+            }
+            _ => {
+                return Err(format!(
+                    "TypeError: object of type '{}' has no len()",
+                    kind(&secret)
+                ));
+            }
         }
     }
-    Ok(douyin_runtime::logging::redact(&explicit,&[]))
+    Ok(douyin_redaction::redact(&explicit, &[]))
 }
 
 fn kind(value: &serde_json::Value) -> &'static str {
     use serde_json::Value;
     match value {
-        Value::Null => "NoneType", Value::Bool(_) => "bool", Value::String(_) => "str", Value::Array(_) => "list", Value::Object(_) => "dict",
-        Value::Number(number) if number.is_f64() => "float", Value::Number(_) => "int",
+        Value::Null => "NoneType",
+        Value::Bool(_) => "bool",
+        Value::String(_) => "str",
+        Value::Array(_) => "list",
+        Value::Object(_) => "dict",
+        Value::Number(number) if number.is_f64() => "float",
+        Value::Number(_) => "int",
     }
 }
 
@@ -52,7 +77,11 @@ mod tests {
     use super::*;
     #[test]
     fn preserves_context_and_unicode_secret_bounds() {
-        let result=redact("秘秘密密密 / file.mp4?share_token=sensitive".into(),Some(serde_json::json!({"$tuple":["秘秘密密密"]}))).expect("valid redaction");
-        assert_eq!(result,"[REDACTED] / file.mp4?share_token=[REDACTED]");
+        let result = redact(
+            "秘秘密密密 / file.mp4?share_token=sensitive".into(),
+            Some(serde_json::json!({"$tuple":["秘秘密密密"]})),
+        )
+        .expect("valid redaction");
+        assert_eq!(result, "[REDACTED] / file.mp4?share_token=[REDACTED]");
     }
 }

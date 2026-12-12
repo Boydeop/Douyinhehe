@@ -15,3 +15,8 @@ rust/reference/asr-evidence/svml-probe/svml_z0_log10_s_la.s text eol=lf -whitesp
 
 # Keep raw subprocess diagnostic output verbatim.
 rust/research/native-contract-probes/layout-font-fallback*.txt -whitespace
+
+# Keep pinned native SDK and numerical sources identical on Windows checkout.
+rust/ct2-engine/vendor/** text eol=lf -whitespace
+rust/ct2-engine/native/** text eol=lf
+rust/asr-math/vendor/** text eol=lf -whitespace

@@ -1,0 +1,24 @@
+{
+  "pypi_metadata": "https://pypi.org/pypi/intel-openmp/2025.3.0/json",
+  "wheel": {
+    "filename": "intel_openmp-2025.3.0-py2.py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/79/69/05addedd727061b61a85b4fd989754edb628b5be1cd5d161727f98cf4d86/intel_openmp-2025.3.0-py2.py3-none-win_amd64.whl",
+    "digests": {
+      "blake2b_256": "796905addedd727061b61a85b4fd989754edb628b5be1cd5d161727f98cf4d86",
+      "md5": "f27905466e68655d78fc0e3b3d5bebbe",
+      "sha256": "8ff899d01a41b92ffe0e618b221ea633127d16df726086082d381c431c31339d"
+    }
+  },
+  "license_files": {
+    "intel_openmp-2025.3.0.data/data/share/doc/compiler/licensing/openmp/third-party-programs.txt": {
+      "saved_as": "third-party-programs.txt",
+      "sha256": "f8ce918fe7311ce279e68380a2e233f8a42b1cd3dda8f4c48d6de97a0255c1d7",
+      "bytes": 31578
+    },
+    "intel_openmp-2025.3.0.dist-info/LICENSE.txt": {
+      "saved_as": "LICENSE.txt",
+      "sha256": "febfb69a5b058f55892dc7f341108a9ca29d50e9fe85723a57eebbb826436958",
+      "bytes": 25224
+    }
+  }
+}

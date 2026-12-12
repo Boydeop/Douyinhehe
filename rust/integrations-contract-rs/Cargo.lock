@@ -499,13 +499,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "douyin_redaction"
+version = "0.1.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
 name = "douyin_runtime"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "crossbeam-channel",
+ "douyin_redaction",
  "nix 0.30.1",
- "regex",
  "serde",
  "serde_json",
  "thiserror",

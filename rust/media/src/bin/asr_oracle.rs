@@ -40,9 +40,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .copied()
             .ok_or_else(|| format!("Missing {key}").into())
     };
+    douyin_ct2_engine::set_random_seed(args.get("--seed").copied().unwrap_or("42").parse()?)?;
+    if args.get("--mode").copied() == Some("runtime") {
+        println!(
+            "{}",
+            serde_json::json!({"status":"ok","native_ctranslate2":douyin_ct2_engine::VERSION,"bridge_abi_version":2,"runtime_path":douyin_ct2_engine::default_library_path()?,"weights_loaded":false,"native_seed_call_succeeded":true})
+        );
+        return Ok(());
+    }
     let mut ctx = MediaContext::discover()?;
     ctx.threads = args.get("--threads").copied().unwrap_or("2").parse()?;
-    ct2rs_sys::set_random_seed(args.get("--seed").copied().unwrap_or("42").parse()?);
     if args.get("--mode").copied() == Some("features") {
         use std::io::Write;
         let runtime = args.get("--runtime").map(PathBuf::from);
@@ -128,7 +135,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     match result {
         Ok(path) => println!(
             "{}",
-            serde_json::json!({"status":"ok","output":path,"native_ctranslate2":"4.9.2"})
+            serde_json::json!({"status":"ok","output":path,"native_ctranslate2":douyin_ct2_engine::VERSION})
         ),
         Err(MediaError { kind, message }) => {
             println!(

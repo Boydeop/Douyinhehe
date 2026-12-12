@@ -1,16 +1,28 @@
 # Native ASR implementation checkpoint
 
+Current candidate: the pinned official CTranslate2 **4.9.1** native library is
+called through the independently reviewed C ABI2 adapter in `../ct2-engine`.
+Direct integer prompts preserve full vocabulary IDs; the legacy Rust vocabulary
+loader has been removed and its eight-test scope now uses the actual SDK reader.
+The standalone engine has no Python-runtime import. Rust retains transcription,
+VAD, timestamp, fallback and cancellation control. Native frontend arithmetic is
+unchanged at this checkpoint; the separate `../asr-math` experiment is not wired.
+Weighted original/native SRT comparison and Windows execution must pass in CI.
+The earlier 4.9.2/RUY diagnostics below remain historical failure evidence.
+
 Application oracle: commit `80ede56`, `subtitles.transcribe_to_srt`, installed
-FasterWhisper **1.2.1**, CTranslate2 **4.9.1**, ONNX Runtime **1.32.0**. Native
-`ct2rs-sys` **0.12.0** vendors CTranslate2 **4.9.2**. This version difference is
-explicit and must be judged at the recorded output boundary, not assumed equal.
+FasterWhisper **1.2.1**, CTranslate2 **4.9.1**, ONNX Runtime **1.32.0**. Current
+native code uses the exact official **4.9.1** engine through `rust/ct2-engine`'s
+owned C ABI shim and public headers. Rust retains all application orchestration;
+no Python runtime is loaded. The prior4.9.2/RUY failures below remain historical
+evidence. Actual4.9.1 model/tensor acceptance is the next CI gate, still open.
 
 ## Implemented paths
 
 `src/models/asr.rs` owns the native orchestration, without Python application
 fallback or a whisper.cpp substitution:
 
-- Native raw CTranslate2 Whisper encode/generate, CPU int8 or CUDA float16;
+- Native public integer-prompt CTranslate2 Whisper encode/generate, CPU int8 or CUDA float16;
   model cache capacity one and a lock held until lazy-equivalent inference is
   consumed, matching the application's original cache and ASR serialization.
 - Model alias/local-folder/Hugging Face resolution, including `small`, official
@@ -38,10 +50,15 @@ enabled by the original application and no DTW word-alignment claim is made.
 
 ## Repeatable acceptance tools
 
-Build (CMake/C++ compiler required; installed CMake into `.venv` on Cloud):
+Prepare the pinned native engine (C++17 compiler; MSVC developer shell on Windows)
+then build Rust. Windows shim is a separate `/MD` DLL; primitive buffers/owned
+registry IDs isolate it from the application's `/MT` C++ dependencies:
 
 ```sh
-PATH="$PWD/.venv/bin:$PATH" cargo build --manifest-path rust/media/Cargo.toml \
+cargo run --locked --manifest-path rust/ct2-engine/tools/Cargo.toml -- \
+  --output /absolute/native/ctranslate2 --cache /absolute/wheel-cache
+export DOUYINHEHE_CT2_BRIDGE=/absolute/native/ctranslate2/libdouyin_ct2_bridge.so
+cargo build --manifest-path rust/media/Cargo.toml \
   --features native-asr --bin asr_oracle
 ```
 
@@ -76,10 +93,11 @@ No tolerance, accepted difference or baseline rewrite is used.
 
 ## Acceptance still open
 
-Native CTranslate2 CPU compilation/check passed. **Seven** native algorithm/API
+Native CTranslate2 bridge compilation/check passed. **Eight** native algorithm/API
 tests passed: timestamp splitting/restoration/rounding, VAD hysteresis/padding,
 model/cache identity, custom preprocessing and cancellation preserving an existing
-chosen SRT. The actual native `asr_oracle` binary was built and ran Silero v6/ORT
+chosen SRT and actual SDK vocabulary/BOM/newline/timestamp/duplicate fixtures.
+The actual native `asr_oracle` binary was built and ran Silero v6/ORT
 inference. Four generated Mandarin/silence VAD cases passed exact boundaries,
 each against two stable original runs:
 
@@ -102,9 +120,11 @@ immutable official Tiny revision, records every file hash, then compares all fou
 SRT/error and VAD cases without accepting differences. It preserves evidence and
 emits bounded failure annotations. That run must pass before acceptance.
 
-No Windows or CUDA acceptance is claimed. CUDA is a distinct `native-asr-cuda` build with
-CUDA/cuDNN runtime requirements; a CPU fallback is not substituted for a requested
-CUDA job.
+No Windows or CUDA acceptance is claimed. `native-asr-cuda` retains its feature
+name; the pinned upstream engine supplies CUDA/FP16 code, with the same external
+driver/CUDA/cuDNN requirements as the original. Windows retains the exact upstream
+cuDNN dispatcher and preloads verified absolute DLL paths without PATH mutation.
+A requested CUDA job never falls back to CPU.
 
 ### Original dependency compatibility finding
 

@@ -4,6 +4,8 @@ on:
     branches: [rewrite/rust-feature-parity]
     paths:
       - 'rust/media/**'
+      - 'rust/ct2-engine/**'
+      - 'rust/asr-math/**'
       - 'rust/domain/**'
       - 'rust/storage/**'
       - 'rust/runtime/**'
@@ -37,8 +39,11 @@ jobs:
         env:
           CACHE_ON_FAILURE: 'true'
         with:
-          workspaces: rust/media -> ../../asr-target
-          key: native-ctranslate2-ruy-asr
+          workspaces: |
+            rust/media -> ../../asr-target
+            rust/ct2-engine -> ../../asr-target
+            rust/ct2-engine/tools -> ../../../asr-target
+          key: native-ctranslate2-4.9.1-cabi-v1
           save-if: 'true'
       - name: Native build and synthetic Mandarin dependencies
         run: |
@@ -67,10 +72,20 @@ jobs:
           Path('asr-evidence/reference-runtime.json').write_text(json.dumps({
               'packages': {name: importlib.metadata.version(name) for name in
                   ('faster-whisper', 'ctranslate2', 'av', 'onnxruntime', 'tokenizers')},
-              'native_ctranslate2': '4.9.2',
+              'native_ctranslate2': '4.9.1',
               'dependency_note': 'PyAV 16.1.0 satisfies original av>=11; PyAV 19 metadata_errors API break is separately documented. No original application source is changed.'
           }, indent=2))
           PY
+      - name: Prepare exact native engine and its application bridge
+        run: |
+          cargo run --locked --manifest-path rust/ct2-engine/tools/Cargo.toml -- \
+            --output "$GITHUB_WORKSPACE/.native/ctranslate2" --cache "$RUNNER_TEMP/ct2-wheels"
+          echo "DOUYINHEHE_CT2_BRIDGE=$GITHUB_WORKSPACE/.native/ctranslate2/libdouyin_ct2_bridge.so" >> "$GITHUB_ENV"
+          cp .native/ctranslate2/ct2-runtime.json asr-evidence/native-engine.json
+      - name: Check real native bridge interfaces and result ownership
+        env:
+          DOUYINHEHE_CT2_BRIDGE: ${{ github.workspace }}/.native/ctranslate2/libdouyin_ct2_bridge.so
+        run: cargo test --locked --manifest-path rust/ct2-engine/Cargo.toml
       - name: Build actual native CTranslate2 ASR and run algorithm contracts
         run: |
           cargo build --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle

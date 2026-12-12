@@ -127,6 +127,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           . ./rust/desktop-spike/ci/checked.ps1
           $evidence = Join-Path $env:GITHUB_WORKSPACE 'rust-playback-evidence'
+          . ./rust/packaging/native_font_headers.ps1
+          Set-DouyinNativeFontHeaders -ManifestPath rust/devtools/Cargo.toml -Evidence $evidence -Target x86_64-pc-windows-msvc
           Invoke-DouyinChecked 'Developer helper formatting' { & cargo fmt --manifest-path rust/devtools/Cargo.toml --check } $evidence
           Invoke-DouyinChecked 'Developer helper clippy' { & cargo clippy --locked --manifest-path rust/devtools/Cargo.toml --all-targets -- -D warnings } $evidence
           Invoke-DouyinChecked 'Developer helper contracts' { & cargo test --locked --manifest-path rust/devtools/Cargo.toml } $evidence

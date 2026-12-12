@@ -65,6 +65,7 @@ jobs:
             rust/f2-worker -> ${{ runner.temp }}/DouyinheheRustBuild/cargo-target
             rust/desktop-spike -> ${{ runner.temp }}/DouyinheheRustBuild/cargo-target
             rust/media -> ${{ runner.temp }}/DouyinheheRustBuild/cargo-target
+            rust/ct2-engine/tools -> ${{ runner.temp }}/DouyinheheRustBuild/cargo-target
           key: native-windows-llvm19-static-v1-${{ steps.native-identity.outputs.compiler-sha }}-${{ steps.native-identity.outputs.toolset }}-${{ steps.native-identity.outputs.sdk }}
           save-if: 'true'
       - name: Build, extract and test actual native portable ZIP

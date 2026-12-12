@@ -2,8 +2,8 @@
 //! This ports orchestration; it deliberately does not call ct2rs' higher-level
 //! generate_segments, whose windowing/VAD/alignment differs from the reference.
 use crate::{MediaError, Result, render::MediaContext};
-use ct2rs_sys::{
-    ComputeType, Config, Device, StorageView, Whisper, WhisperGenerationResult, WhisperOptions,
+use douyin_ct2_engine::{
+    Config, Device, Encoded, Whisper, WhisperGenerationResult, WhisperOptions,
 };
 use douyin_runtime::{ProcessSpec, run_process};
 use flate2::{Compression, write::ZlibEncoder};
@@ -103,6 +103,9 @@ impl FeatureConfig {
 
 fn error(value: impl std::fmt::Display) -> MediaError {
     MediaError::runtime(format!("ASR CTranslate2: {value}"))
+}
+fn engine_error(value: douyin_ct2_engine::EngineError) -> MediaError {
+    MediaError::new(value.kind, value.message)
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -431,7 +434,6 @@ struct Segment {
 struct NativeModel {
     whisper: Whisper,
     tokenizer: tokenizers::Tokenizer,
-    model_vocabulary: Vec<String>,
     vad: Session,
     _environment: Environment,
     mel_filters: Vec<f32>,
@@ -442,65 +444,6 @@ struct NativeModel {
     sot_prev: usize,
     sot_sequence: Vec<usize>,
     suppress_tokens: Vec<i32>,
-}
-
-/// CTranslate2's indexed model vocabulary includes timestamp tokens that the
-/// separate text tokenizer may omit. Its string-prompt binding reconstructs
-/// names from this indexed vocabulary. Duplicate-ID round trips remain an open
-/// limitation of that binding; a direct integer API is required for those files.
-fn load_model_vocabulary(folder: &Path) -> Result<Vec<String>> {
-    load_model_vocabulary_with_text_mode(folder, cfg!(windows))
-}
-
-/// ModelFileReader opens both vocabulary formats in text mode. Windows CRT
-/// translates CRLF and treats Ctrl-Z as EOF before CTranslate2 sees the stream.
-fn model_vocabulary_stream(bytes: Vec<u8>, windows_text: bool) -> Vec<u8> {
-    if !windows_text {
-        return bytes;
-    }
-    let mut output = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        let byte = bytes[index];
-        if byte == 0x1a {
-            break;
-        }
-        if byte == b'\r' && bytes.get(index + 1) == Some(&b'\n') {
-            index += 1;
-        }
-        output.push(bytes[index]);
-        index += 1;
-    }
-    output
-}
-
-fn load_model_vocabulary_with_text_mode(folder: &Path, windows_text: bool) -> Result<Vec<String>> {
-    let json = folder.join("vocabulary.json");
-    let mut vocabulary: Vec<String> = if json.is_file() {
-        let bytes = model_vocabulary_stream(std::fs::read(json)?, windows_text);
-        // nlohmann::json accepts the optional UTF-8 BOM at the stream start.
-        let json = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&bytes);
-        serde_json::from_slice(json).map_err(error)?
-    } else {
-        let bytes =
-            model_vocabulary_stream(std::fs::read(folder.join("vocabulary.txt"))?, windows_text);
-        let text = String::from_utf8(bytes).map_err(error)?;
-        let mut rows: Vec<String> = text.split_terminator('\n').map(str::to_owned).collect();
-        // Match Vocabulary::from_text_file: remove CR only when every line has
-        // it, because an individual token may legitimately end with a CR.
-        if rows.iter().all(|row| row.ends_with('\r')) {
-            for row in &mut rows {
-                row.pop();
-            }
-        }
-        rows
-    };
-    // Whisper's VocabularyInfo names EOT as its unknown token; CTranslate2
-    // appends the unknown token only if it is absent from the supplied file.
-    if !vocabulary.iter().any(|token| token == "<|endoftext|>") {
-        vocabulary.push("<|endoftext|>".into());
-    }
-    Ok(vocabulary)
 }
 
 fn token(tokenizer: &tokenizers::Tokenizer, name: &str) -> Result<usize> {
@@ -647,16 +590,9 @@ impl NativeModel {
             } else {
                 Device::CUDA
             },
-            compute_type: if settings.device == "cpu" {
-                ComputeType::INT8
-            } else {
-                ComputeType::FLOAT16
-            },
             num_threads_per_replica: ctx.threads,
-            ..Config::default()
         };
-        let whisper = Whisper::new(&settings.model_dir, config).map_err(error)?;
-        let model_vocabulary = load_model_vocabulary(&settings.model_dir)?;
+        let whisper = Whisper::new(&settings.model_dir, config).map_err(engine_error)?;
         let tokenizer_path = ensure_tokenizer(ctx, &settings.model_dir, whisper.is_multilingual())?;
         let tokenizer = tokenizers::Tokenizer::from_file(tokenizer_path).map_err(error)?;
         let eot = token(&tokenizer, "<|endoftext|>")?;
@@ -674,7 +610,6 @@ impl NativeModel {
         Ok(Self {
             whisper,
             tokenizer,
-            model_vocabulary,
             vad,
             _environment: environment,
             mel_filters: mel_filters(n_mels, &features),
@@ -799,9 +734,10 @@ impl NativeModel {
                     &serde_json::json!({"stage":"encoder_input","shape":[self.n_mels,WINDOW],"sha256":hex::encode(digest.finalize()),"seek":seek}),
                 );
             }
-            let storage = StorageView::new(&[1, self.n_mels, WINDOW], &mut segment, Device::CPU)
-                .map_err(error)?;
-            let encoded = self.whisper.encode(&storage, false).map_err(error)?;
+            let encoded = self
+                .whisper
+                .encode(&segment, self.n_mels, WINDOW)
+                .map_err(engine_error)?;
             let mut prompt = Vec::new();
             let previous = &previous_tokens[prompt_reset_since..];
             if !previous.is_empty() {
@@ -877,18 +813,9 @@ impl NativeModel {
     fn generate_fallback(
         &self,
         ctx: &MediaContext,
-        encoded: &StorageView<'_>,
+        encoded: &Encoded,
         prompt: &[usize],
     ) -> Result<(WhisperGenerationResult, f64, f32)> {
-        let prompt: Vec<String> = prompt
-            .iter()
-            .map(|&id| {
-                self.model_vocabulary
-                    .get(id)
-                    .cloned()
-                    .ok_or_else(|| error(format!("Invalid prompt token {id}")))
-            })
-            .collect::<Result<_>>()?;
         let mut attempts = Vec::new();
         for temperature in TEMPERATURES {
             ctx.check()?;
@@ -902,13 +829,10 @@ impl NativeModel {
                 suppress_tokens: self.suppress_tokens.clone(),
                 ..WhisperOptions::default()
             };
-            let mut results = self
+            let result = self
                 .whisper
-                .generate(encoded, std::slice::from_ref(&prompt), &options)
-                .map_err(error)?;
-            let result = results
-                .pop()
-                .ok_or_else(|| error("Whisper returned no batch"))?;
+                .generate(encoded, prompt, &options)
+                .map_err(engine_error)?;
             let tokens = result
                 .sequences_ids
                 .first()
@@ -1616,48 +1540,89 @@ mod tests {
             serde_json::to_vec(&tokens)?,
         )?;
         std::fs::write(folder.path().join("vocabulary.txt"), "ignored\n")?;
-        let vocabulary = load_model_vocabulary(folder.path())?;
+        let vocabulary = douyin_ct2_engine::inspect_vocabulary(folder.path())
+            .map_err(engine_error)?
+            .tokens;
         assert_eq!(vocabulary, tokens);
-        // Text tokenizer files need not include these names. Prompt conversion
-        // uses the model's actual indexed list rather than inventing timestamp
-        // names or assuming the token IDs of a particular multilingual model.
+        // Exercise the actual SDK reader, including names absent from the text
+        // tokenizer. Production generation now sends IDs directly to the SDK.
         assert_eq!(vocabulary[3], "<|0.00|>");
         assert_eq!(vocabulary[4], "<|0.02|>");
         let mut bom_json = vec![0xef, 0xbb, 0xbf];
         bom_json.extend(serde_json::to_vec(&tokens)?);
         std::fs::write(folder.path().join("vocabulary.json"), bom_json)?;
-        assert_eq!(load_model_vocabulary(folder.path())?, tokens);
-        std::fs::write(folder.path().join("vocabulary.json"), b"[\"a\"]\x1agarbage")?;
         assert_eq!(
-            load_model_vocabulary_with_text_mode(folder.path(), true)?,
-            ["a", "<|endoftext|>"]
+            douyin_ct2_engine::inspect_vocabulary(folder.path())
+                .map_err(engine_error)?
+                .tokens,
+            tokens
         );
-        assert!(load_model_vocabulary_with_text_mode(folder.path(), false).is_err());
+        std::fs::write(
+            folder.path().join("vocabulary.json"),
+            r#"["a","a","<|endoftext|>"]"#,
+        )?;
+        let duplicated =
+            douyin_ct2_engine::inspect_vocabulary(folder.path()).map_err(engine_error)?;
+        assert_eq!(duplicated.tokens, ["a", "a", "<|endoftext|>"]);
+        assert_eq!(duplicated.roundtrip_ids, [0, 0, 2]);
+        std::fs::write(folder.path().join("vocabulary.json"), b"[\"a\"]\x1agarbage")?;
+        if cfg!(windows) {
+            assert_eq!(
+                douyin_ct2_engine::inspect_vocabulary(folder.path())
+                    .map_err(engine_error)?
+                    .tokens,
+                ["a", "<|endoftext|>"]
+            );
+        } else {
+            assert!(douyin_ct2_engine::inspect_vocabulary(folder.path()).is_err());
+        }
         std::fs::remove_file(folder.path().join("vocabulary.json"))?;
         std::fs::write(folder.path().join("vocabulary.txt"), "a\r\nb\r\n")?;
         assert_eq!(
-            load_model_vocabulary(folder.path())?,
+            douyin_ct2_engine::inspect_vocabulary(folder.path())
+                .map_err(engine_error)?
+                .tokens,
             ["a", "b", "<|endoftext|>"]
         );
         std::fs::write(folder.path().join("vocabulary.txt"), "a\r\nb\n\n")?;
         assert_eq!(
-            load_model_vocabulary(folder.path())?,
+            douyin_ct2_engine::inspect_vocabulary(folder.path())
+                .map_err(engine_error)?
+                .tokens,
             if cfg!(windows) {
                 vec!["a", "b", "", "<|endoftext|>"]
             } else {
                 vec!["a\r", "b", "", "<|endoftext|>"]
             }
         );
-        for (input, expected) in [
-            ("a\r\nb\n", vec!["a", "b", "<|endoftext|>"]),
-            ("a\r\nb\r", vec!["a", "b\r", "<|endoftext|>"]),
-            ("a\r\r\nb\r\n", vec!["a\r", "b", "<|endoftext|>"]),
-            ("a\r\n\u{1a}z\n", vec!["a", "<|endoftext|>"]),
+        for (input, windows, unix) in [
+            (
+                "a\r\nb\n",
+                vec!["a", "b", "<|endoftext|>"],
+                vec!["a\r", "b", "<|endoftext|>"],
+            ),
+            (
+                "a\r\nb\r",
+                vec!["a", "b\r", "<|endoftext|>"],
+                vec!["a", "b", "<|endoftext|>"],
+            ),
+            (
+                "a\r\r\nb\r\n",
+                vec!["a\r", "b", "<|endoftext|>"],
+                vec!["a\r", "b", "<|endoftext|>"],
+            ),
+            (
+                "a\r\n\u{1a}z\n",
+                vec!["a", "<|endoftext|>"],
+                vec!["a\r", "\u{1a}z", "<|endoftext|>"],
+            ),
         ] {
             std::fs::write(folder.path().join("vocabulary.txt"), input)?;
             assert_eq!(
-                load_model_vocabulary_with_text_mode(folder.path(), true)?,
-                expected
+                douyin_ct2_engine::inspect_vocabulary(folder.path())
+                    .map_err(engine_error)?
+                    .tokens,
+                if cfg!(windows) { windows } else { unix }
             );
         }
         Ok(())

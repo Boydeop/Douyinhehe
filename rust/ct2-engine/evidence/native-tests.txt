@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on package cache
+   Compiling douyin_ct2_engine v0.1.0 (/workspace/Douyinhehe/rust/ct2-engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src/lib.rs (/workspace/scratch/douyin-asr-target/debug/build/douyin_ct2_engine/36fd91daa176eb9c/out/douyin_ct2_engine-36fd91daa176eb9c)
+
+running 3 tests
+test tests::forged_runtime_is_rejected_before_loading ... ok
+test tests::actual_native_abi_roundtrips_full_errors_and_checks_dimensions ... ok
+test tests::native_registry_error_ownership_survives_concurrent_callers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+
+   Doc-tests douyin_ct2_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

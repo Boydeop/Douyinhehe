@@ -9,3 +9,6 @@
 !reference/*-inputs.jsonl
 !reference/*_inputs.jsonl
 !audit.jsonl
+
+# Immutable authored media characterization corpus used by native CI.
+!reference/media/geometry-layout-cases.jsonl

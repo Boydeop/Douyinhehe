@@ -18,6 +18,7 @@ pub struct SpikeApp {
     observed_frame_hashes: std::collections::HashSet<u64>,
     pub smoke_result: Arc<Mutex<Option<bool>>>,
     captured: usize,
+    required_captures: usize,
 }
 
 impl SpikeApp {
@@ -28,6 +29,11 @@ impl SpikeApp {
         mode: AudioMode,
         smoke: bool,
     ) -> Self {
+        let required_captures = if std::env::var_os("SPIKE_SCREENSHOT_DIR").is_some() {
+            paths.len().min(2)
+        } else {
+            0
+        };
         let mut app = Self {
             player: Player::new(ffmpeg, ffprobe, mode),
             paths,
@@ -42,6 +48,7 @@ impl SpikeApp {
             observed_frame_hashes: Default::default(),
             smoke_result: Arc::new(Mutex::new(None)),
             captured: 0,
+            required_captures,
         };
         app.open_selected();
         app
@@ -80,10 +87,12 @@ impl SpikeApp {
                         )
                         .map_err(std::io::Error::other)
                     });
-                    if let Err(error) = result {
+                    if let Err(error) = &result {
                         self.error = Some(format!("Screenshot failed: {error}"));
                     }
-                    self.captured += 1;
+                    if result.is_ok() {
+                        self.captured += 1;
+                    }
                 }
             }
         }
@@ -212,22 +221,33 @@ impl SpikeApp {
         if let Err(error) = result {
             self.error = Some(format!("{error:#}"));
         }
-        if elapsed > 4.0 {
+        if let Some(captures_ready) =
+            capture_completion(elapsed, self.captured, self.required_captures)
+        {
+            if !captures_ready && self.error.is_none() {
+                self.error = Some(format!(
+                    "Screenshot delivery deadline exceeded: saved {}/{} required captures after {elapsed:.3}s",
+                    self.captured, self.required_captures
+                ));
+            }
             let (samples, nonzero) = self.player.audio_counters();
             let success = self.error.is_none()
                 && self.player.last_error.is_none()
                 && self.observed_frame_hashes.len() > 10
                 && samples > 1000
                 && nonzero > 100;
-            let success = success && (self.paths.len() < 2 || self.smoke_phase == 6);
+            let success =
+                success && captures_ready && (self.paths.len() < 2 || self.smoke_phase == 6);
             if let Ok(mut result) = self.smoke_result.lock() {
                 *result = Some(success);
             }
             println!(
-                "desktop-ui-smoke success={success} unique_decoded_frames={} audio_samples={samples} nonzero={nonzero} phase={} pixels_per_point={:.3}",
+                "desktop-ui-smoke success={success} unique_decoded_frames={} audio_samples={samples} nonzero={nonzero} phase={} pixels_per_point={:.3} captures={}/{} elapsed={elapsed:.3}",
                 self.observed_frame_hashes.len(),
                 self.smoke_phase,
-                context.pixels_per_point()
+                context.pixels_per_point(),
+                self.captured,
+                self.required_captures
             );
             if !success {
                 let detail = self
@@ -253,5 +273,50 @@ impl SpikeApp {
 impl eframe::App for SpikeApp {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         self.ui(context);
+    }
+}
+
+// Native screenshots are returned on a later repaint. Four seconds is the
+// original playback observation minimum, not a screenshot-delivery deadline.
+fn capture_completion(elapsed: f64, captured: usize, required: usize) -> Option<bool> {
+    let ready = captured >= required;
+    if elapsed > 4.0 && (ready || elapsed >= 20.0) {
+        Some(ready)
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::capture_completion;
+    #[test]
+    fn delayed_second_capture_must_arrive_before_successful_completion() {
+        assert_eq!(
+            capture_completion(3.9, 2, 2),
+            None,
+            "retain playback observation minimum"
+        );
+        assert_eq!(
+            capture_completion(4.1, 1, 2),
+            None,
+            "one async capture cannot close the window"
+        );
+        assert_eq!(
+            capture_completion(7.5, 2, 2),
+            Some(true),
+            "finish once the delayed capture is saved"
+        );
+        assert_eq!(capture_completion(19.9, 1, 2), None);
+        assert_eq!(
+            capture_completion(20.0, 1, 2),
+            Some(false),
+            "missing capture must fail at the bounded deadline"
+        );
+        assert_eq!(
+            capture_completion(4.1, 0, 0),
+            Some(true),
+            "non-capture smoke retains its original criteria"
+        );
     }
 }
