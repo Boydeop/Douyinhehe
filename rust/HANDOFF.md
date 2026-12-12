@@ -215,3 +215,12 @@ retained the 95 failures. Domain tests 38/38, clippy and the unchanged domain
 bridge gate 1,228/1,228 pass. This local commit is held until the current
 Windows run reports its result so the next push does not cancel that evidence.
 The pending asset verification proposal still applies cleanly.
+
+Latest checked state at 1d825bf. Linux weighted ASR and Linux core succeeded.
+Windows core run 49033068751 failed the changed-asset rejection test again.
+The identity correction itself passed its real Windows comparisons at c575926.
+The Windows weighted job 150821569136 is still in its native build step and
+the Windows ZIP run 49033068710 is active. The validated glossary prefix
+commit remains local. PR21 is draft at 1d825bf and main is 80ede56. The
+isolated fresh-verification patch still applies cleanly and awaits the user's
+specific authorization. No registry decisions or lift have been made.
