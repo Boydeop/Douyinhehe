@@ -186,3 +186,25 @@ The independently reviewed glossary UTF-8 and file-read repair is on the
 branch. Domain tests 37/37, clippy and the fresh original comparison gate
 1228/1228 passed. The direct glossary experiment remains outside the app.
 Its JSON diagnostic and generated binding message discrepancies remain open.
+
+## 1d825bf checkpoint
+
+The weighted Windows run at 385b028 got past LNK1104. MSVC could open the
+relative import archive, then reported 24 LNK2019 unresolved references.
+The actual pinned DLL exports the exact sampled names from the errors.
+Two independent Linux-hosted Windows COFF cross-links verified that the
+Rust toolchain's LLVM librarian makes a working import archive from the
+pinned PE exports. Detailed annotations and probe evidence are in
+`ct2-engine/tools/evidence/`.
+
+At 1d825bf the builder uses that librarian only to create the import
+archive. It checks all 13,916 exports against the archive index before
+MSVC builds and links the /MD shim. Six release tests and clippy passed.
+The branch was pushed and Windows weighted run 49033068780 and ZIP run
+49033068710 now verify this revision. Linux weighted ASR passed on 385b028.
+
+Glossary JSON research retained 131 unchanged original cases. 102 still
+differ, including grammar diagnostics and accepted Python value boundaries.
+A small prefix-only proposal is isolated and under review. No parser
+equivalence or registry closure is claimed. See
+`research/glossary-json-diagnostics.md`.
