@@ -1,6 +1,9 @@
 //! Full-text CTA measurement using the same FreeType fonts/anchor convention as Pillow.
 use crate::{MediaError, Result};
-use freetype::{Face, Library, face::LoadFlag};
+use freetype::{
+    Face, Library,
+    face::{KerningMode, LoadFlag},
+};
 use image::{Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -147,6 +150,42 @@ struct GlyphPosition {
     y: i64,
     advance: i64,
 }
+
+// The original Windows distribution uses Pillow's BASIC layout when FriBidi
+// is absent. Its hinted advances participate in wrapping as well as drawing.
+fn windows_cta_glyphs(text: &str, face: &Face) -> Result<Vec<GlyphPosition>> {
+    let mut glyphs: Vec<GlyphPosition> = Vec::new();
+    let has_kerning = face.has_kerning();
+    for character in text.chars() {
+        let glyph = face.get_char_index(character as usize).unwrap_or(0);
+        face.load_glyph(glyph, LoadFlag::DEFAULT)
+            .map_err(font_error)?;
+        if has_kerning
+            && glyph != 0
+            && let Some(previous) = glyphs.last_mut().filter(|p| p.glyph != 0)
+            && let Ok(delta) = face.get_kerning(previous.glyph, glyph, KerningMode::KerningDefault)
+        {
+            // Pillow adds the rounded kerning value directly to the 26.6 advance.
+            previous.advance += i64::from(pixel(delta.x));
+        }
+        glyphs.push(GlyphPosition {
+            glyph,
+            x: 0,
+            y: 0,
+            advance: face.glyph().metrics().horiAdvance.into(),
+        });
+    }
+    Ok(glyphs)
+}
+
+fn cta_glyphs(text: &str, size: u32, face: &Face, data: &[u8]) -> Result<Vec<GlyphPosition>> {
+    if cfg!(windows) {
+        windows_cta_glyphs(text, face)
+    } else {
+        glyphs(text, size, data)
+    }
+}
+
 fn glyphs(text: &str, size: u32, data: &[u8]) -> Result<Vec<GlyphPosition>> {
     let face =
         rustybuzz::Face::from_slice(data, 0).ok_or_else(|| font_error("font table invalid"))?;
@@ -174,7 +213,7 @@ fn pixel(value: impl Into<i64>) -> i32 {
 }
 pub fn text_bounds(text: &str, size: u32) -> Result<(i32, i32, i32, i32)> {
     with_face(size, |face, data| {
-        let glyphs = glyphs(text, size, data)?;
+        let glyphs = cta_glyphs(text, size, face, data)?;
         let (mut position, mut left, mut right, mut bottom, mut top) =
             (0_i64, 0_i32, 0_i32, 0_i32, 0_i32);
         for g in &glyphs {
@@ -491,7 +530,11 @@ fn draw_text_inner(
     font: Option<&Path>,
 ) -> Result<()> {
     with_face_for(size, font, |face, data| {
-        let shaped = glyphs(text, size, data)?;
+        let shaped = if font.is_some() {
+            glyphs(text, size, data)?
+        } else {
+            cta_glyphs(text, size, face, data)?
+        };
         let ascent = face
             .size_metrics()
             .map(|m| pixel(m.ascender))
