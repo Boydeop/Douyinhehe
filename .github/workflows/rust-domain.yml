@@ -1,0 +1,61 @@
+name: Rust metrics domain shadow
+on:
+  push:
+    branches: [main]
+    paths: ['rust/domain/**', 'src/douyinhehe/affiliate.py', '.github/workflows/rust-domain.yml']
+  pull_request:
+    paths: ['rust/domain/**', 'src/douyinhehe/affiliate.py', '.github/workflows/rust-domain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-domain-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  metrics:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            exe: ''
+          - os: windows-2022
+            exe: '.exe'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust/domain/target
+      CARGO_INCREMENTAL: '0'
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Select MSVC linker
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$linker" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Rust format
+        run: cargo fmt --manifest-path rust/domain/Cargo.toml --check
+      - name: Rust clippy
+        run: cargo clippy --locked --manifest-path rust/domain/Cargo.toml --all-targets -- -D warnings
+      - name: Native unit contracts
+        run: cargo test --locked --manifest-path rust/domain/Cargo.toml
+      - name: Build comparison example
+        run: cargo build --locked --manifest-path rust/domain/Cargo.toml --example metrics_shadow
+      - name: Shadow unchanged Python on the same inputs
+        run: python rust/domain/tests/shadow_metrics.py --binary "$CARGO_TARGET_DIR/debug/examples/metrics_shadow${{ matrix.exe }}"

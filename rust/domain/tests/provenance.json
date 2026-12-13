@@ -1,0 +1,20 @@
+{
+  "base_commit": "80ede5664f4b3b0d37368019853272dd572626df",
+  "reference": {
+    "file": "src/douyinhehe/affiliate.py",
+    "sha256": "82f3024722b4a7bc0b29ccb492371b61636b9d9048e5b6bfc4fbcb170ece83a9"
+  },
+  "input_fixture": {
+    "file": "tests/metrics_cases.json",
+    "count": 331,
+    "sha256": "24a5c658f7072c483557806eef402932d12f1e240015f690fb0e1c2b571af949",
+    "source_recording_sha256": "e787ffaaadbd5c2573a6ddf710ad234de7f7caf154863fc4153df1c326595a3e",
+    "source_branch": "rewrite/rust-feature-parity",
+    "projection": "Every ordered args[0], including duplicates. No saved return values or errors."
+  },
+  "native_sources": {
+    "src/metrics.rs": "5d192f91dca05c751992e20b2d7932fc8d1163b4686c129a5318115e4d6ffbb1",
+    "src/numbers.rs": "abb19897913b3acfc863cf3c1363c3ea3f66dfab27106a88824bb31abcac26d8"
+  },
+  "scope": "Additive metrics/numbers library and test-only shadow. No cutover; no whole-app or full-Python-object API acceptance."
+}
