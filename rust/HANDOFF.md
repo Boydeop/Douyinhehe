@@ -224,3 +224,9 @@ the Windows ZIP run 49033068710 is active. The validated glossary prefix
 commit remains local. PR21 is draft at 1d825bf and main is 80ede56. The
 isolated fresh-verification patch still applies cleanly and awaits the user's
 specific authorization. No registry decisions or lift have been made.
+
+## Layered cutover
+
+The user moved to separate PRs per layer, with ASR last. The integrated PR21 remains the reference experiment. PR22 (port/rust-domain-core, 31f12a9) adds only metrics/numerics and Python shadow tests. All 2,355 comparisons and seven Rust tests passed locally. Wait for green PR22 CI before merging its pinned head. Python remains the app entry point.
+
+PR21 release ASR passed both authored suites at a1dd7f1. Its Windows ZIP run 49055545048 reached platform font comparisons and failed. ASR WER/CER/timing criteria and any external Python ASR worker remain design proposals. Reviewable roadmap in research/layered-migration.md. Do not confuse identity encoding with the changed-file upload safety test. The private verified snapshot alternative is being prototyped before the user decides whether to change upload behavior.
