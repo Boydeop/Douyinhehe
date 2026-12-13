@@ -317,7 +317,9 @@ try {
     Invoke-Native $layoutPython @('-m','pip','install','--disable-pip-version-check','Pillow==12.3.0')
     $env:PYTHONPATH = Join-Path $Repo 'src'
     Remove-Item Env:DOUYINHEHE_FONT -ErrorAction SilentlyContinue
-    Invoke-Native $layoutPython @('rust/media/ci/verify-layout.py','--binary',(Join-Path $release 'media_oracle.exe'),'--report',(Join-Path $Evidence 'layout-platform.json'))
+    Invoke-Native $layoutPython @('-X','utf8','rust/media/ci/verify-layout.py','--binary',(Join-Path $release 'media_oracle.exe'),'--report',(Join-Path $Evidence 'layout-platform.json'))
+    $layoutReport = Get-Content -Raw (Join-Path $Evidence 'layout-platform.json') | ConvertFrom-Json
+    Write-Host "::notice title=Windows CTA parity::$($layoutReport.passed)/$($layoutReport.total) exact with Pillow $($layoutReport.layout_engine)"
     Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
     if (Test-Path $Bundle) { Remove-Item -LiteralPath $Bundle -Recurse -Force }
     @($Bundle,(Join-Path $Bundle 'bin'),(Join-Path $Bundle 'tools'),(Join-Path $Bundle 'models/ocr'),(Join-Path $Bundle 'models/asr'),(Join-Path $Bundle 'fonts'),(Join-Path $Bundle 'licenses')) | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
@@ -361,15 +363,19 @@ try {
     @{version=$providerVersion;sha256=(Get-FileHash -Algorithm SHA256 $provider).Hash.ToLowerInvariant()} | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $Bundle 'bin/F2Engine.version.json')
     & $f2python -m pip freeze --all | Set-Content -Encoding utf8 (Join-Path $Evidence 'F2_PIP_FREEZE.txt')
     if ($LASTEXITCODE -ne 0) { throw 'F2 dependency inventory failed.' }
-    & $f2python -m pip inspect --local | Set-Content -Encoding utf8 (Join-Path $Evidence 'F2_PIP_INSPECT.json')
-    if ($LASTEXITCODE -ne 0) { throw 'F2 installed metadata inventory failed.' }
+    $inspectError = Join-Path $Evidence 'F2_PIP_INSPECT.stderr.txt'
+    & $f2python -X utf8 -m pip --disable-pip-version-check inspect --local > (Join-Path $Evidence 'F2_PIP_INSPECT.json') 2> $inspectError
+    if ($LASTEXITCODE -ne 0) {
+        $details = (Get-Content -LiteralPath $inspectError -Tail 12) -join "`n"
+        throw "F2 installed metadata inventory failed (exit $LASTEXITCODE): $details"
+    }
     Copy-Licenses (Join-Path $f2env 'Lib/site-packages') (Join-Path $Bundle 'licenses/f2-provider')
     $pythonBase = (& $f2python -c 'import sys; print(sys.base_prefix)').Trim()
     Copy-Item (Join-Path $pythonBase 'LICENSE.txt') (Join-Path $Bundle 'licenses/PYTHON-LICENSE.txt')
     # Wheels are used only as verified asset containers, not application runtime modules.
     $rapidWheel = Fetch 'https://files.pythonhosted.org/packages/59/07/203065283bba0c5e9c10af3602dc25ab3e59ee54dc2d1d22c8faeabf5ed8/rapidocr-3.10.0-py3-none-any.whl' (Join-Path $Cache 'rapidocr-3.10.0.whl') '2fc34e26cd0f48514804a94f8832283039c7334076bff60768b1fed9ad068050'
     $ortWheel = Fetch 'https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl' (Join-Path $Cache 'onnxruntime-1.32.0.whl') 'efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40'
-    $whisperWheel = Fetch 'https://files.pythonhosted.org/packages/05/99/49ee85903dee060d9f08297b4a342e5e0bcfca2f7f95e5811be60b5224a26a7/faster_whisper-1.2.1-py3-none-any.whl' (Join-Path $Cache 'faster-whisper-1.2.1.whl') '79a66ad50688c0b794dd501dc340a736992a6342f7f95e5811be60b5224a26a7'
+    $whisperWheel = Fetch 'https://files.pythonhosted.org/packages/05/99/49ee85903dee060d9f08297b4a342e5e0bcfca2f027a07b4ee0a38ab13f9/faster_whisper-1.2.1-py3-none-any.whl' (Join-Path $Cache 'faster-whisper-1.2.1.whl') '79a66ad50688c0b794dd501dc340a736992a6342f7f95e5811be60b5224a26a7'
     $rapid = Join-Path $WorkRoot 'rapidocr-assets'; $ort = Join-Path $WorkRoot 'ort-assets'; $whisper = Join-Path $WorkRoot 'whisper-assets'
     Extract-Zip $rapidWheel $rapid; Extract-Zip $ortWheel $ort; Extract-Zip $whisperWheel $whisper
     $assets = @(
