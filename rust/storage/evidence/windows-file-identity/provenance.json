@@ -1,0 +1,36 @@
+{
+  "schema": "douyinhehe/windows-file-identity-fidelity@1",
+  "observed_windows_check": 150810463791,
+  "observed_source_commit": "d909934",
+  "observed_python": "3.12.10",
+  "observed_device": {
+    "original": 333453060169384722,
+    "native_legacy": 2695480082
+  },
+  "observed_timestamp_ns_offset": 11644473600000000000,
+  "implementation": "CPython3.12 handle metadata conversion; optional FILE_ID_INFO; legacyID fallback; st_ctime=birthtime",
+  "source_sha256": {
+    "rust/storage/src/files.rs": "ee2df59eb301c5f5c19c0605e9e9505599f69daaccd32b64711fd0ba88fc4881",
+    "rust/storage/examples/file_integrity_probe.rs": "922f3ac7ea158dc2d606a3989c593efe7c1588a9174f03e9941957bbac3f1eb1",
+    "rust/storage/tests/diagnostics/paired_file_identity.py": "684717559b27a9e10d9ab30d90d431d22173dd6f07dc14c29e1869fb6f4e4d34"
+  },
+  "windows_source_check": {
+    "target": "x86_64-pc-windows-msvc",
+    "production_struct_function_helpers_extracted_verbatim": true,
+    "actual_windows_execution_after_fix": false
+  },
+  "hash_cache_policy_changed": false,
+  "linux_validation": {
+    "storage_passed": 19,
+    "integrations_passed": 17,
+    "same_file_cases": [
+      "regular",
+      "pre-epoch",
+      "directory"
+    ],
+    "storage_all_target_clippy": true
+  },
+  "active_hash_helpers_byte_identical_to_HEAD": true,
+  "observed_windows_run": 49029689771,
+  "ordinary_fix_commit": "c575926"
+}

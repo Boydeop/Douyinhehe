@@ -1,0 +1,29 @@
+{
+  "pypi_metadata": "https://pypi.org/pypi/nvidia-cudnn-cu12/9.10.2.21/json",
+  "artifact": {
+    "filename": "nvidia_cudnn_cu12-9.10.2.21-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/3d/90/0bd6e586701b3a890fd38aa71c387dab4883d619d6e5ad912ccbd05bfd67/nvidia_cudnn_cu12-9.10.2.21-py3-none-win_amd64.whl",
+    "size": 692992268,
+    "digests": {
+      "blake2b_256": "3d900bd6e586701b3a890fd38aa71c387dab4883d619d6e5ad912ccbd05bfd67",
+      "md5": "7e09d4ba5ec24a566c936484a5888152",
+      "sha256": "c6288de7d63e6cf62988f0923f96dc339cea362decb1bf5b3141883392a7d65e"
+    }
+  },
+  "license_only_range_reads": true,
+  "zip_crc_verified": true,
+  "whole_wheel_downloaded_and_hashed": false,
+  "files": {
+    "nvidia_cudnn_cu12-9.10.2.21.dist-info/licenses/License.txt": {
+      "saved_as": "License.txt",
+      "sha256": "49cf79bdb35734b52fe6203013b3bd759f81e998cd32aa2c65c51db9a88c61d2",
+      "crc32": 2585759223
+    }
+  },
+  "dispatcher_match": {
+    "path": "nvidia/cudnn/bin/cudnn64_9.dll",
+    "sha256": "9edbcdff73b0af070eb160b2ce66e59feca04aa017351d8eedcc5e8e149967d2",
+    "matches_pinned_ctranslate2_wheel_dispatcher": true,
+    "zip_crc_verified": true
+  }
+}

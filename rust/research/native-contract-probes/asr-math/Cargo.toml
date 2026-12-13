@@ -1,0 +1,11 @@
+[package]
+name="asr-math-review"
+version="0.1.0"
+edition="2024"
+[dependencies]
+douyin_asr_math={path="/workspace/Douyinhehe/rust/asr-math"}
+serde_json="1"
+
+[[bin]]
+name="asr-math-review"
+path="client.rs"

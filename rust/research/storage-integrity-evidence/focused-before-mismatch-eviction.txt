@@ -1,0 +1,10 @@
+   Compiling douyin_storage v0.1.0 (/workspace/scratch/storage-integrity-proposal/rust/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src/lib.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/72353410dba32268/out/douyin_storage-72353410dba32268)
+
+running 2 tests
+test files::integrity_tests::critical_asset_verification_rejects_an_observed_metadata_cache_collision ... ok
+test files::integrity_tests::fresh_hash_progress_and_cancellation_survive_a_warm_cache ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

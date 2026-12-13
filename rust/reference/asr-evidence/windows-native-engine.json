@@ -1,0 +1,98 @@
+{
+  "schema": "douyinhehe/asr-windows-native-engine-research@1",
+  "research_only": true,
+  "executed_windows": false,
+  "pypi_metadata_url": "https://pypi.org/pypi/ctranslate2/4.9.1/json",
+  "wheel": {
+    "filename": "ctranslate2-4.9.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/b0/d5/2c4ce0e6fc0203d64009aaa4b58ca6da877597d42d1c16054082735bba1f/ctranslate2-4.9.1-cp312-cp312-win_amd64.whl",
+    "size": 23105665,
+    "digests": {
+      "blake2b_256": "b0d52c4ce0e6fc0203d64009aaa4b58ca6da877597d42d1c16054082735bba1f",
+      "md5": "a4be60e055d0b2adc82c87828f90312c",
+      "sha256": "627aeb62a3a5a27266f9ebae820189c12eea8db713c8c202ea331c9ec47effcf"
+    }
+  },
+  "components": {
+    "ctranslate2.dll": {
+      "bytes": 65495552,
+      "sha256": "00d677b8eec690ee20fb9415c148f97f13398ca80d29a73ee3f18fa7b7bf04e0",
+      "imports": [
+        "libiomp5md.dll",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll"
+      ],
+      "relevant_exports": [
+        "[12729] +base[12730]  31b9 ?encode@Whisper@models@ctranslate2@@QEAA?AV?$future@VStorageView@ctranslate2@@@std@@AEBVStorageView@3@_N@Z",
+        "[12928] +base[12929]  3280 ?generate@Whisper@models@ctranslate2@@QEAA?AV?$vector@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@V?$allocator@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@@2@@std@@AEBVStorageView@3@V?$vector@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@5@UWhisperOptions@23@@Z",
+        "[12929] +base[12930]  3281 ?generate@Whisper@models@ctranslate2@@QEAA?AV?$vector@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@V?$allocator@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@@2@@std@@AEBVStorageView@3@V?$vector@V?$vector@_KV?$allocator@_K@std@@@std@@V?$allocator@V?$vector@_KV?$allocator@_K@std@@@std@@@2@@5@UWhisperOptions@23@@Z",
+        "[13679] +base[13680]  356f ?set_random_seed@ctranslate2@@YAXI@Z"
+      ]
+    },
+    "libiomp5md.dll": {
+      "bytes": 1614192,
+      "sha256": "982233366b0afcda1e0f55a0b134097e35b779613f54ddb69e685e6cd06b755f",
+      "imports": [
+        "WINTRUST.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "imagehlp.dll"
+      ],
+      "relevant_exports": []
+    },
+    "cudnn64_9.dll": {
+      "bytes": 266288,
+      "sha256": "9edbcdff73b0af070eb160b2ce66e59feca04aa017351d8eedcc5e8e149967d2",
+      "imports": [
+        "KERNEL32.dll"
+      ],
+      "relevant_exports": []
+    },
+    "_ext.cp312-win_amd64.pyd": {
+      "bytes": 814080,
+      "sha256": "4c732e9fe97697adafe3f3fb79b4906559a2abbe1ec67afd9ea5fc7e1140652f",
+      "imports": [
+        "ctranslate2.dll",
+        "python312.dll",
+        "MSVCP140.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll"
+      ],
+      "relevant_exports": [
+        "000884c8  <none>  31b9  ?encode@Whisper@models@ctranslate2@@QEAA?AV?$future@VStorageView@ctranslate2@@@std@@AEBVStorageView@3@_N@Z",
+        "000884d0  <none>  3281  ?generate@Whisper@models@ctranslate2@@QEAA?AV?$vector@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@V?$allocator@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@@2@@std@@AEBVStorageView@3@V?$vector@V?$vector@_KV?$allocator@_K@std@@@std@@V?$allocator@V?$vector@_KV?$allocator@_K@std@@@std@@@2@@5@UWhisperOptions@23@@Z",
+        "000884d8  <none>  3280  ?generate@Whisper@models@ctranslate2@@QEAA?AV?$vector@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@V?$allocator@V?$future@UWhisperGenerationResult@models@ctranslate2@@@std@@@2@@std@@AEBVStorageView@3@V?$vector@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@5@UWhisperOptions@23@@Z",
+        "00088628  <none>  356f  ?set_random_seed@ctranslate2@@YAXI@Z"
+      ]
+    }
+  },
+  "wheel_contains_import_library": false,
+  "wheel_contains_license_file": false,
+  "upstream_revision": "88e735ac42a2a97c7c10daec4e7ce9db49edf562"
+}

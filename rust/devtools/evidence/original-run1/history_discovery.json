@@ -1,0 +1,49 @@
+{
+  "history": [
+    {
+      "examined_files": 20002,
+      "seconds": 0.777162
+    },
+    {
+      "examined_files": 20002,
+      "seconds": 0.600164
+    },
+    {
+      "examined_files": 20002,
+      "seconds": 0.589294
+    }
+  ],
+  "session-results": [
+    {
+      "examined_files": 1,
+      "seconds": 0.001948
+    },
+    {
+      "examined_files": 1,
+      "seconds": 0.000844
+    },
+    {
+      "examined_files": 1,
+      "seconds": 0.000696
+    }
+  ],
+  "sources_all": {
+    "seconds": 0.092834,
+    "peak_bytes": 6147570,
+    "rows": 10000
+  },
+  "sources_page": {
+    "seconds": 0.000693,
+    "peak_bytes": 26713,
+    "rows": 51
+  },
+  "counts_100_queries": {
+    "seconds": 0.054893
+  },
+  "counts_1_queries": {
+    "seconds": 0.000527
+  },
+  "pending_100_queries": {
+    "seconds": 0.009554
+  }
+}

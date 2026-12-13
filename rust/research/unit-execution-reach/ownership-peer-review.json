@@ -1,0 +1,117 @@
+{
+  "schema": "douyinhehe/independent-ownership-review@1",
+  "backup_manifest_sha256": "e84a435833ff066580107f052691dd8b4f1647f7339ec876c37dd25548f18abd",
+  "scope": "Read-only peer review; no metadata/cases/decisions/bindings modified by reviewer",
+  "rows": [
+    {
+      "crate": "domain-rs",
+      "backup_files_verified": 30,
+      "case_count": 1228,
+      "cases_sha256": "9e0d4f71c44c90d04253ba901dec0ef3e39dbe809cb0f072da80d86604c67d61",
+      "before_manifest_sha256": "222c97195088a4c5447b8f11225326ba54265cd1f3d5abcb6b85c0227332a0fe",
+      "after_manifest_sha256": "15f621526423c02406193a91f2d4bec4b6975101269a0a0c17b2bba139f87175",
+      "manifest_exact_expected_transformation": true,
+      "case_bytes_equal_backup_both_records_and_current": true,
+      "inputs_exact_ordered_projection_without_answers": true,
+      "canonical_original_files_and_hashes_preserved": true,
+      "unchanged_files": [
+        "Cargo.toml",
+        "Cargo.lock",
+        ".rust-anything/driver.py",
+        "src/port.rs"
+      ],
+      "gate_sha256": "841b60f4942d7c7d9a10e213f9a131baa02080b3b6ae1d00a00a5608215ec26d",
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      }
+    },
+    {
+      "crate": "storage-identity-rs",
+      "backup_files_verified": 29,
+      "case_count": 224,
+      "cases_sha256": "d6c52a69381fa2ce5f33e795defbc9689d8819e1d2c8a5f6a052a4041c9053e3",
+      "before_manifest_sha256": "734f03cd94672a6d6851d97c0e7e8261f6c4fabb7d0e76c93a9480caf73d1cde",
+      "after_manifest_sha256": "01198aada51691ae7cd0d95c9b8964e8e528fc8bbefaedade4b7170de1b06cd0",
+      "manifest_exact_expected_transformation": true,
+      "case_bytes_equal_backup_both_records_and_current": true,
+      "inputs_exact_ordered_projection_without_answers": true,
+      "canonical_original_files_and_hashes_preserved": true,
+      "unchanged_files": [
+        "Cargo.toml",
+        "Cargo.lock",
+        ".rust-anything/driver.py",
+        "src/port.rs"
+      ],
+      "gate_sha256": "84c8f535efef4242ffcd15182be3fbd75a0c7ff728b4a60c7015fee86fe4a2a6",
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      }
+    },
+    {
+      "crate": "storage-project-rs",
+      "backup_files_verified": 29,
+      "case_count": 53,
+      "cases_sha256": "c027098378e33835ad587437c1e927d9707dabee4e44ac5f5c7c3c660a5e8d33",
+      "before_manifest_sha256": "8f5e89d8f94f2120fe76dc762a6f954e7f971e2ef166377446f5bcefc1958a6e",
+      "after_manifest_sha256": "b08943e126e72f89ca9ddfc8b96738a61da91040e526d9f63da948be3aa1b244",
+      "manifest_exact_expected_transformation": true,
+      "case_bytes_equal_backup_both_records_and_current": true,
+      "inputs_exact_ordered_projection_without_answers": true,
+      "canonical_original_files_and_hashes_preserved": true,
+      "unchanged_files": [
+        "Cargo.toml",
+        "Cargo.lock",
+        ".rust-anything/driver.py",
+        "src/port.rs"
+      ],
+      "gate_sha256": "4847027f7a7df013204de73a9331ce6cead06a6e16ad6e72bd61554d38b3ff07",
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      }
+    },
+    {
+      "crate": "integrations-contract-rs",
+      "backup_files_verified": 29,
+      "case_count": 63,
+      "cases_sha256": "394b6db18b85adb5024ddfa45b676832d61dbe8bd544f3ddb6267d36652f7d57",
+      "before_manifest_sha256": "718b54521c022d96ec51845caef67911a787c9e00357a88dc50eb988865fd437",
+      "after_manifest_sha256": "83d1c26fbdfeda8039d98063fa49a7408657097ee4af28f245533f32d85134f4",
+      "manifest_exact_expected_transformation": true,
+      "case_bytes_equal_backup_both_records_and_current": true,
+      "inputs_exact_ordered_projection_without_answers": true,
+      "canonical_original_files_and_hashes_preserved": true,
+      "unchanged_files": [
+        "Cargo.toml",
+        "Cargo.lock",
+        ".rust-anything/driver.py",
+        "src/port.rs"
+      ],
+      "gate_sha256": "c45b011e8f1fc2a7fdff402f2890be010d814e24696bd6d8f804273e19ccafd4",
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      }
+    }
+  ],
+  "generated_codec_review": "Three pyconv.rs files are identical to already-reviewed current domain pyconv.rs. Generated facade changes add marker-shaped dict escaping; lib.rs changes only module doc paths. Inspected against current codegen_py.rs generator; normal-refresh owner evidence and exact fresh gates retained separately.",
+  "finding": "No remaining correctness issue within metadata/CWD/case preservation scope. Ownership does not create original business export bindings."
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "douyinhehe/asr-math-giant-fft-freeze@1",
+  "prior_freeze": "../frozen-source.json",
+  "prior_math_source_sha256": "f3004c915a3cf5b43ca714ad5d483e7006d7b88355e71093f80df4e09d519512",
+  "source_sha256": {
+    "rust/asr-math/src/lib.rs": "6cfb0867d9fbd39cf8f29a1943c8e4d6808ab529766bb1a71cddb70951a7b688",
+    "rust/asr-math/src/bin/math_oracle.rs": "559b6cfe10fbf194a43b664ea9ee13162f31f8494dc2521139e29611cf6e7398",
+    "rust/media/src/models/asr.rs": "010a876f48808e88c6b8b90994ea4ced7a464db0382a40b55d681bfb72184109",
+    "rust/reference/asr_giant_fft_boundary.py": "f6cc020335cf33bf1f0c2aea6c32f79ad48a336e85baf35eab0c5db4bf103e6d",
+    "rust/asr-math/ci/independent_cases.py": "fa5e190a5cfdf6982c4437fe4a4911a351cb967c76a9cbb8de4180f9867dc2b4",
+    "rust/asr-math/README.md": "6897ebed32a0c9f69db01a5b86c7867d96cb36f510cb51aad46eb7fc58f43e19"
+  },
+  "binary_sha256": "66fbbb64039e6da15bf470ae0fccd1e99357cf4f3d8cd8106f3b34cf3a9243c1",
+  "checks": {
+    "unchanged_canonical_cases": 70,
+    "canonical_tensors_exact": 64,
+    "canonical_errors_exact": 6,
+    "fresh_giant_cases_original_twice_exact": 48,
+    "math_unit_tests": 6,
+    "asr_unit_tests": 10,
+    "math_all_target_clippy": "passed -Dwarnings",
+    "media_native_asr_all_target_clippy": "passed -Dwarnings",
+    "wrong_trusted_asset_pin": "rejected before child execution",
+    "actual_asr_feature_cli_original_twice": "exact ValueError Maximum allowed size exceeded; no output tensor"
+  },
+  "prior_failure_evidence": "rust/reference/asr-evidence/integrated-math/unresolved-giant-nfft.json",
+  "scope": "Native NumPy2.5.5 x86_64 arange frequency-axis rounding/emptyrange and original Hann error; no feature tensor arithmetic changes",
+  "independent_review": {
+    "status": "closed",
+    "cases_exact": 58,
+    "original_runs_each": 2,
+    "path": "rust/research/native-contract-probes/asr-math/",
+    "reviewer": "/root/review_native_contracts"
+  },
+  "limitations": [
+    "Windows arange/CRT scalar paths require actual runner",
+    "whole ASR/model SRT corpus and whole application acceptance separate"
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "probes": 696,
+  "matched": 642,
+  "differences": [
+    {
+      "url": "//douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://:@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://:@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com／example/user/a",
+      "mode": "one",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//:@douyin.com／example/user/a",
+      "mode": "post",
+      "original": "netloc ':@douyin.com／example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com＠example/user/a",
+      "mode": "one",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://douyin.com＠example/user/a",
+      "mode": "post",
+      "original": "netloc 'douyin.com＠example' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "https://user@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "//user@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com：443/user/a",
+      "mode": "one",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    },
+    {
+      "url": "http://user@douyin.com：443/user/a",
+      "mode": "post",
+      "original": "netloc 'user@douyin.com：443' contains invalid characters under NFKC normalization",
+      "native": "Chỉ hỗ trợ URL Douyin HTTPS hoặc link chia sẻ chính thức"
+    }
+  ]
+}

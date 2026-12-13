@@ -1,0 +1,184 @@
+{
+  "schema": "douyinhehe/asr-frontend-stages@1",
+  "diagnostic_only": true,
+  "tolerance": null,
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.1",
+    "av": "16.1.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5"
+  },
+  "audio_sha256": "3dcb364ad56e943720cbbb85447c5e2c9f175f8077d192ea88593b8b4ce51c3e",
+  "vad_sha256": "4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2",
+  "native_features_sha256": "63f3f88bb6765909f7ccb642e9eae242db7f2b20f62c7e370f969a33e5884a9a",
+  "original_features_sha256": "7b7a355642ff3d8b6339ee56924d06cff69c11a5584dd001f17866aca488e129",
+  "probe_sha256": "693686f115773288f21bb7dd9f65877585a0d447bde315b00835d527ed7eb3d9",
+  "shape": [
+    80,
+    3942
+  ],
+  "cells": 315360,
+  "speech_chunks": [
+    {
+      "start": 9984,
+      "end": 317184
+    },
+    {
+      "start": 359680,
+      "end": 683084
+    }
+  ],
+  "config": {},
+  "libm": "libm.so.6",
+  "numpy_build": {
+    "Compilers": {
+      "c": {
+        "name": "gcc",
+        "linker": "ld.bfd",
+        "version": "14.2.1",
+        "commands": "cc"
+      },
+      "cython": {
+        "name": "cython",
+        "linker": "cython",
+        "version": "3.3.1",
+        "commands": "cython"
+      },
+      "c++": {
+        "name": "gcc",
+        "linker": "ld.bfd",
+        "version": "14.2.1",
+        "commands": "c++"
+      }
+    },
+    "Machine Information": {
+      "host": {
+        "cpu": "x86_64",
+        "family": "x86_64",
+        "endian": "little",
+        "system": "linux"
+      },
+      "build": {
+        "cpu": "x86_64",
+        "family": "x86_64",
+        "endian": "little",
+        "system": "linux"
+      }
+    },
+    "Build Dependencies": {
+      "blas": {
+        "name": "scipy-openblas",
+        "found": true,
+        "version": "0.3.34.237.2",
+        "detection method": "pkgconfig",
+        "include directory": "/opt/_internal/cpython-3.12.16/lib/python3.12/site-packages/scipy_openblas64/include",
+        "lib directory": "/opt/_internal/cpython-3.12.16/lib/python3.12/site-packages/scipy_openblas64/lib",
+        "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+        "pc file directory": "/project/.openblas"
+      },
+      "lapack": {
+        "name": "scipy-openblas",
+        "found": true,
+        "version": "0.3.34.237.2",
+        "detection method": "pkgconfig",
+        "include directory": "/opt/_internal/cpython-3.12.16/lib/python3.12/site-packages/scipy_openblas64/include",
+        "lib directory": "/opt/_internal/cpython-3.12.16/lib/python3.12/site-packages/scipy_openblas64/lib",
+        "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+        "pc file directory": "/project/.openblas"
+      }
+    },
+    "Python Information": {
+      "path": "/tmp/build-env-zqq_wkgx/bin/python",
+      "version": "3.12"
+    },
+    "SIMD Extensions": {
+      "baseline": [
+        "X86_V2"
+      ],
+      "found": [
+        "X86_V3",
+        "X86_V4",
+        "AVX512_ICL"
+      ],
+      "not found": [
+        "AVX512_SPR"
+      ]
+    }
+  },
+  "hann_window_different_bits": 0,
+  "absolute_cells": 792342,
+  "libm_absolute_different_bits": 230333,
+  "numpy_simd_formula_different_bits": 0,
+  "stages": [
+    {
+      "absolute": "numpy-simd",
+      "matrix": "numpy-blas",
+      "logarithm": "numpy-dispatched",
+      "different_from_original": 0,
+      "different_from_native": 178589,
+      "maximum_absolute_difference_from_native": 2.384185791015625e-07
+    },
+    {
+      "absolute": "numpy-simd",
+      "matrix": "numpy-blas",
+      "logarithm": "libm-log10f",
+      "different_from_original": 175442,
+      "different_from_native": 19845,
+      "maximum_absolute_difference_from_native": 1.1920928955078125e-07
+    },
+    {
+      "absolute": "numpy-simd",
+      "matrix": "sequential-f32",
+      "logarithm": "numpy-dispatched",
+      "different_from_original": 6560,
+      "different_from_native": 178429,
+      "maximum_absolute_difference_from_native": 2.384185791015625e-07
+    },
+    {
+      "absolute": "numpy-simd",
+      "matrix": "sequential-f32",
+      "logarithm": "libm-log10f",
+      "different_from_original": 175961,
+      "different_from_native": 17367,
+      "maximum_absolute_difference_from_native": 1.1920928955078125e-07
+    },
+    {
+      "absolute": "libm-hypotf",
+      "matrix": "numpy-blas",
+      "logarithm": "numpy-dispatched",
+      "different_from_original": 17256,
+      "different_from_native": 176114,
+      "maximum_absolute_difference_from_native": 1.1920928955078125e-07
+    },
+    {
+      "absolute": "libm-hypotf",
+      "matrix": "numpy-blas",
+      "logarithm": "libm-log10f",
+      "different_from_original": 178356,
+      "different_from_native": 6648,
+      "maximum_absolute_difference_from_native": 1.1920928955078125e-07
+    },
+    {
+      "absolute": "libm-hypotf",
+      "matrix": "sequential-f32",
+      "logarithm": "numpy-dispatched",
+      "different_from_original": 19866,
+      "different_from_native": 175657,
+      "maximum_absolute_difference_from_native": 1.1920928955078125e-07
+    },
+    {
+      "absolute": "libm-hypotf",
+      "matrix": "sequential-f32",
+      "logarithm": "libm-log10f",
+      "different_from_original": 178589,
+      "different_from_native": 0,
+      "maximum_absolute_difference_from_native": 0.0
+    }
+  ],
+  "primary_sources": [
+    "https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/feature_extractor.py",
+    "https://github.com/numpy/numpy/blob/v2.5.5/numpy/_core/src/umath/loops_unary_complex.dispatch.c.src",
+    "https://github.com/numpy/numpy/blob/v2.5.5/numpy/_core/src/umath/loops_umath_fp.dispatch.c.src"
+  ]
+}

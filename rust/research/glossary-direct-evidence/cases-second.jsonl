@@ -1,0 +1,60 @@
+{"fn": "validate_glossary", "args": [{}], "ok": {}, "post": true}
+{"fn": "validate_glossary", "args": [null], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [[]], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [true], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [0], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [1.0], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": ["text"], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [{" x ": " y "}], "ok": {"x": "y"}, "post": true}
+{"fn": "validate_glossary", "args": [{"": "x"}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "validate_glossary", "args": [{"x": ""}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "validate_glossary", "args": [{"x": 1}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "validate_glossary", "args": [{"x": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "validate_glossary", "args": [{"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "v"}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "validate_glossary", "args": [{"中": "Việt", " A ": " one ", "A": "two"}], "ok": {"A": "two", "中": "Việt"}, "post": true}
+{"fn": "validate_glossary", "args": [{"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"}], "ok": {"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"}, "post": true}
+{"fn": "validate_glossary", "args": [{"0": "x", "1": "x", "2": "x", "3": "x", "4": "x", "5": "x", "6": "x", "7": "x", "8": "x", "9": "x", "10": "x", "11": "x", "12": "x", "13": "x", "14": "x", "15": "x", "16": "x", "17": "x", "18": "x", "19": "x", "20": "x", "21": "x", "22": "x", "23": "x", "24": "x", "25": "x", "26": "x", "27": "x", "28": "x", "29": "x", "30": "x", "31": "x", "32": "x", "33": "x", "34": "x", "35": "x", "36": "x", "37": "x", "38": "x", "39": "x", "40": "x", "41": "x", "42": "x", "43": "x", "44": "x", "45": "x", "46": "x", "47": "x", "48": "x", "49": "x", "50": "x", "51": "x", "52": "x", "53": "x", "54": "x", "55": "x", "56": "x", "57": "x", "58": "x", "59": "x", "60": "x", "61": "x", "62": "x", "63": "x", "64": "x", "65": "x", "66": "x", "67": "x", "68": "x", "69": "x", "70": "x", "71": "x", "72": "x", "73": "x", "74": "x", "75": "x", "76": "x", "77": "x", "78": "x", "79": "x", "80": "x", "81": "x", "82": "x", "83": "x", "84": "x", "85": "x", "86": "x", "87": "x", "88": "x", "89": "x", "90": "x", "91": "x", "92": "x", "93": "x", "94": "x", "95": "x", "96": "x", "97": "x", "98": "x", "99": "x"}], "ok": {"0": "x", "1": "x", "10": "x", "11": "x", "12": "x", "13": "x", "14": "x", "15": "x", "16": "x", "17": "x", "18": "x", "19": "x", "2": "x", "20": "x", "21": "x", "22": "x", "23": "x", "24": "x", "25": "x", "26": "x", "27": "x", "28": "x", "29": "x", "3": "x", "30": "x", "31": "x", "32": "x", "33": "x", "34": "x", "35": "x", "36": "x", "37": "x", "38": "x", "39": "x", "4": "x", "40": "x", "41": "x", "42": "x", "43": "x", "44": "x", "45": "x", "46": "x", "47": "x", "48": "x", "49": "x", "5": "x", "50": "x", "51": "x", "52": "x", "53": "x", "54": "x", "55": "x", "56": "x", "57": "x", "58": "x", "59": "x", "6": "x", "60": "x", "61": "x", "62": "x", "63": "x", "64": "x", "65": "x", "66": "x", "67": "x", "68": "x", "69": "x", "7": "x", "70": "x", "71": "x", "72": "x", "73": "x", "74": "x", "75": "x", "76": "x", "77": "x", "78": "x", "79": "x", "8": "x", "80": "x", "81": "x", "82": "x", "83": "x", "84": "x", "85": "x", "86": "x", "87": "x", "88": "x", "89": "x", "9": "x", "90": "x", "91": "x", "92": "x", "93": "x", "94": "x", "95": "x", "96": "x", "97": "x", "98": "x", "99": "x"}, "post": true}
+{"fn": "validate_glossary", "args": [{"0": "x", "1": "x", "2": "x", "3": "x", "4": "x", "5": "x", "6": "x", "7": "x", "8": "x", "9": "x", "10": "x", "11": "x", "12": "x", "13": "x", "14": "x", "15": "x", "16": "x", "17": "x", "18": "x", "19": "x", "20": "x", "21": "x", "22": "x", "23": "x", "24": "x", "25": "x", "26": "x", "27": "x", "28": "x", "29": "x", "30": "x", "31": "x", "32": "x", "33": "x", "34": "x", "35": "x", "36": "x", "37": "x", "38": "x", "39": "x", "40": "x", "41": "x", "42": "x", "43": "x", "44": "x", "45": "x", "46": "x", "47": "x", "48": "x", "49": "x", "50": "x", "51": "x", "52": "x", "53": "x", "54": "x", "55": "x", "56": "x", "57": "x", "58": "x", "59": "x", "60": "x", "61": "x", "62": "x", "63": "x", "64": "x", "65": "x", "66": "x", "67": "x", "68": "x", "69": "x", "70": "x", "71": "x", "72": "x", "73": "x", "74": "x", "75": "x", "76": "x", "77": "x", "78": "x", "79": "x", "80": "x", "81": "x", "82": "x", "83": "x", "84": "x", "85": "x", "86": "x", "87": "x", "88": "x", "89": "x", "90": "x", "91": "x", "92": "x", "93": "x", "94": "x", "95": "x", "96": "x", "97": "x", "98": "x", "99": "x", "100": "x"}], "error": "ValueError: Glossary phải là JSON object, tối đa 100 thuật ngữ.", "post": true}
+{"fn": "validate_glossary", "args": [{"$dict": [["$int", "literal"]]}], "ok": {"$dict": [["$int", "literal"]]}, "post": true}
+{"fn": "validate_glossary", "args": [{"$dict": [[1, "not string key"]]}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["Gia dụng"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Gia dụng.json"}, "post": true}
+{"fn": "glossary_path", "args": ["Mỹ phẩm"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Mỹ phẩm.json"}, "post": true}
+{"fn": "glossary_path", "args": ["Nhà bếp"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Nhà bếp.json"}, "post": true}
+{"fn": "glossary_path", "args": ["Unknown"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Unknown.json"}, "post": true}
+{"fn": "glossary_path", "args": [" "], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/ .json"}, "post": true}
+{"fn": "glossary_path", "args": [""], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["../bad"], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["a/b"], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"}, "post": true}
+{"fn": "glossary_path", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["a‍"], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["a〪"], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": ["中文"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/中文.json"}, "post": true}
+{"fn": "glossary_path", "args": ["Ⅷ"], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Ⅷ.json"}, "post": true}
+{"fn": "glossary_path", "args": [null], "error": "TypeError: expected string or bytes-like object, got 'NoneType'", "post": true}
+{"fn": "glossary_path", "args": [1], "error": "TypeError: expected string or bytes-like object, got 'int'", "post": true}
+{"fn": "glossary_path", "args": [{}], "error": "TypeError: expected string or bytes-like object, got 'dict'", "post": true}
+{"fn": "glossary_path", "args": [{"$bytes": [97]}], "error": "TypeError: cannot use a string pattern on a bytes-like object", "post": true}
+{"fn": "load_glossary", "args": ["Gia dụng"], "ok": {"厨房": "nhà bếp", "折叠": "gấp gọn", "收纳": "sắp xếp và lưu trữ", "防滑": "chống trượt"}, "post": true}
+{"fn": "load_glossary", "args": ["Mỹ phẩm"], "ok": {"保湿": "dưỡng ẩm", "卸妆": "tẩy trang", "遮瑕": "che khuyết điểm", "防晒": "chống nắng"}, "post": true}
+{"fn": "load_glossary", "args": ["Nhà bếp"], "ok": {"保鲜": "bảo quản tươi", "沥水": "để ráo nước", "砧板": "thớt"}, "post": true}
+{"fn": "load_glossary", "args": ["Unknown"], "ok": {}, "post": true}
+{"fn": "load_glossary", "args": ["Existing"], "ok": {"x": "one", "保湿": "ẩm"}, "post": true}
+{"fn": "load_glossary", "args": ["Invalid JSON"], "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)", "post": true}
+{"fn": "load_glossary", "args": ["Invalid terms"], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "load_glossary", "args": ["Directory"], "error": "IsADirectoryError: [Errno 21] Is a directory: '/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Directory.json'", "post": true}
+{"fn": "load_glossary", "args": ["Bad UTF8"], "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte", "post": true}
+{"fn": "load_glossary", "args": ["Sequence"], "ok": {}, "post": true}
+{"fn": "save_glossary", "args": ["Sequence", {" 收纳 ": " dọn ", "折叠": "gấp"}], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Sequence.json"}, "post": true}
+{"fn": "load_glossary", "args": ["Sequence"], "ok": {"折叠": "gấp", "收纳": "dọn"}, "post": true}
+{"fn": "save_glossary", "args": ["Sequence", {"x": "second"}], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Sequence.json"}, "post": true}
+{"fn": "load_glossary", "args": ["Sequence"], "ok": {"x": "second"}, "post": true}
+{"fn": "save_glossary", "args": ["SavedFile", {"甲": "A", "乙": "B"}], "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/SavedFile.json"}, "post": true}
+{"fn": "load_glossary", "args": ["SavedFile"], "ok": {"乙": "B", "甲": "A"}, "post": true}
+{"fn": "save_glossary", "args": ["../bad", {"x": 1}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "save_glossary", "args": ["../bad", {"x": "valid"}], "error": "ValueError: Tên ngách không hợp lệ.", "post": true}
+{"fn": "save_glossary", "args": ["SavedFile", {"x": 1}], "error": "ValueError: Mỗi thuật ngữ phải có cặp văn bản Trung - Việt hợp lệ.", "post": true}
+{"fn": "glossary_path", "args": [], "error": "TypeError: glossary_path() missing 1 required positional argument: 'niche'", "post": true}
+{"fn": "glossary_path", "args": ["a", "b"], "error": "TypeError: glossary_path() takes 1 positional argument but 2 were given", "post": true}
+{"fn": "glossary_path", "args": [], "kwargs": {"niche": "kwarg"}, "ok": {"$path": "/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/kwarg.json"}, "post": true}
+{"fn": "load_glossary", "args": [], "kwargs": {"unknown": "x"}, "error": "TypeError: load_glossary() got an unexpected keyword argument 'unknown'", "post": true}

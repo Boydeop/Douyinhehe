@@ -1,0 +1,22 @@
+[package]
+name = "douyin_devtools"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+douyin_desktop = { path = "../desktop", features = ["benchmark-support"] }
+douyin_f2_worker = { path = "../f2-worker" }
+douyin_integrations = { path = "../integrations" }
+douyin_media = { path = "../media", features = ["benchmark-support"] }
+douyin_runtime = { path = "../runtime" }
+douyin_storage = { path = "../storage" }
+memory-stats = "1.2"
+os_pipe = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+walkdir = "2"

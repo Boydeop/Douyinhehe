@@ -1,0 +1,238 @@
+diff --git a/rust/storage/src/files.rs b/rust/storage/src/files.rs
+index 000efe5..fc6ae3c 100644
+--- a/rust/storage/src/files.rs
++++ b/rust/storage/src/files.rs
+@@ -212,6 +212,21 @@ type HashCache = VecDeque<((PathBuf, FileIdentity), String)>;
+ static HASH_CACHE: OnceLock<Mutex<HashCache>> = OnceLock::new();
+ static WRITE_LOCK: Mutex<()> = Mutex::new(());
+ 
++/// A critical mismatch invalidates every signature for that canonical path so
++/// importing the changed file again cannot revive a stale digest. Unrelated
++/// cache entries retain their values and relative LRU order.
++pub(crate) fn invalidate_file_sha256_cache(path: &Path) -> Result<()> {
++    let Some(cache) = HASH_CACHE.get() else {
++        return Ok(());
++    };
++    let path = canonical_path(path)?;
++    cache
++        .lock()
++        .map_err(|_| DataError::runtime("Hash cache lock poisoned"))?
++        .retain(|((cached_path, _), _)| cached_path != &path);
++    Ok(())
++}
++
+ pub fn file_sha256(path: &Path) -> Result<String> {
+     file_sha256_with(path, &|| Ok(()), &mut |_, _| {})
+ }
+@@ -220,13 +235,33 @@ pub fn file_sha256_with(
+     path: &Path,
+     check: &dyn Fn() -> Result<()>,
+     progress: &mut dyn FnMut(u64, u64),
++) -> Result<String> {
++    hash_file(path, check, progress, true)
++}
++
++/// Stream a fresh digest for a critical integrity decision. Metadata can remain
++/// unchanged after a same-length rewrite, so this path never reads/writes the
++/// ordinary metadata-keyed hash cache. Cancellation and progress stay streaming.
++pub fn file_sha256_uncached_with(
++    path: &Path,
++    check: &dyn Fn() -> Result<()>,
++    progress: &mut dyn FnMut(u64, u64),
++) -> Result<String> {
++    hash_file(path, check, progress, false)
++}
++
++fn hash_file(
++    path: &Path,
++    check: &dyn Fn() -> Result<()>,
++    progress: &mut dyn FnMut(u64, u64),
++    use_cache: bool,
+ ) -> Result<String> {
+     check()?;
+     let path = canonical_path(path)?;
+     let before = file_identity(&path)?;
+     let key = (path.clone(), before.clone());
+     let cache = HASH_CACHE.get_or_init(|| Mutex::new(VecDeque::new()));
+-    {
++    if use_cache {
+         let mut cached = cache
+             .lock()
+             .map_err(|_| DataError::runtime("Hash cache lock poisoned"))?;
+@@ -262,12 +297,14 @@ pub fn file_sha256_with(
+         .into());
+     }
+     let result = format!("{:x}", digest.finalize());
+-    let mut cache = cache
+-        .lock()
+-        .map_err(|_| DataError::runtime("Hash cache lock poisoned"))?;
+-    cache.push_back((key, result.clone()));
+-    while cache.len() > 2048 {
+-        cache.pop_front();
++    if use_cache {
++        let mut cache = cache
++            .lock()
++            .map_err(|_| DataError::runtime("Hash cache lock poisoned"))?;
++        cache.push_back((key, result.clone()));
++        while cache.len() > 2048 {
++            cache.pop_front();
++        }
+     }
+     Ok(result)
+ }
+@@ -374,3 +411,130 @@ mod windows_identity_tests {
+         Ok(())
+     }
+ }
++
++#[cfg(test)]
++mod integrity_tests {
++    use super::*;
++    use crate::assets::AssetRef;
++    use std::sync::atomic::{AtomicBool, Ordering};
++
++    // These exact hashes are independently observed in the unchanged-original
++    // and native Windows362 diagnostic, not calculated by the proposed helper.
++    const ORIGINAL: &str = "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5";
++    const CHANGED: &str = "9d463bde2a7e62f4cec6f00fd5e1b2511e92b5999abe43bdfba68f355f560099";
++
++    #[test]
++    fn critical_asset_verification_rejects_an_observed_metadata_cache_collision() -> Result<()> {
++        let directory = tempfile::tempdir()?;
++        let path = directory.path().join("collision.mp4");
++        fs::write(&path, b"original")?;
++        let asset = AssetRef::inspect(&path, 1)?;
++        assert_eq!(asset.sha256, ORIGINAL);
++        fs::write(&path, b"changed!")?;
++        let canonical = canonical_path(&path)?;
++        let mut stable_paths = Vec::new();
++        for name in ["unrelated-a.mp4", "unrelated-b.mp4"] {
++            let stable = directory.path().join(name);
++            fs::write(&stable, name.as_bytes())?;
++            file_sha256(&stable)?;
++            stable_paths.push(canonical_path(&stable)?);
++        }
++        let key = (canonical.clone(), file_identity(&path)?);
++        // Recreate the observed stale cache entry deterministically on every OS,
++        // without relying on timestamp timing or weakening the network test.
++        let cache = HASH_CACHE.get().expect("inspection initialized cache");
++        {
++            let mut entries = cache.lock().unwrap();
++            entries.retain(|(entry, _)| entry != &key);
++            entries.push_back((key, ORIGINAL.to_owned()));
++        }
++        assert_eq!(file_sha256(&path)?, ORIGINAL, "collision precondition");
++        assert_eq!(
++            file_sha256_uncached_with(&path, &|| Ok(()), &mut |_, _| {})?,
++            CHANGED
++        );
++        // Unique sentinel paths isolate this assertion from other parallel tests.
++        let unrelated_entries = || {
++            cache
++                .lock()
++                .unwrap()
++                .iter()
++                .filter(|(entry, _)| stable_paths.contains(&entry.0))
++                .cloned()
++                .collect::<Vec<_>>()
++        };
++        let unrelated_before = unrelated_entries();
++        assert_eq!(unrelated_before.len(), 2);
++        let collision_identity = file_identity(&path)?;
++        let error = asset
++            .verify()
++            .expect_err("fresh approval must reject changed content");
++        assert_eq!(
++            file_identity(&path)?,
++            collision_identity,
++            "no timestamp change or process restart is used to recover"
++        );
++        assert_eq!(
++            unrelated_entries(),
++            unrelated_before,
++            "unrelated values and relative LRU order are unchanged"
++        );
++        let old_signatures_evicted = cache
++            .lock()
++            .unwrap()
++            .iter()
++            .all(|(entry, _)| entry.0 != canonical);
++        assert_eq!(
++            error.downcast_ref::<DataError>().unwrap().kind,
++            "ValueError"
++        );
++        let recaptured = AssetRef::inspect(&path, 1)?;
++        assert_eq!(
++            recaptured.sha256, CHANGED,
++            "recapture must not revive the stale digest"
++        );
++        assert!(
++            old_signatures_evicted,
++            "all stale signatures for the changed path were removed"
++        );
++        recaptured.verify()?;
++        assert_eq!(file_sha256(&path)?, CHANGED);
++        assert_eq!(file_identity(&path)?, collision_identity);
++        assert_eq!(unrelated_entries(), unrelated_before);
++        Ok(())
++    }
++
++    #[test]
++    fn fresh_hash_progress_and_cancellation_survive_a_warm_cache() -> Result<()> {
++        let directory = tempfile::tempdir()?;
++        let path = directory.path().join("stream.mp4");
++        let size = 2 * 1024 * 1024;
++        fs::write(&path, vec![7_u8; size])?;
++        let expected = file_sha256(&path)?;
++        let mut progress = Vec::new();
++        let result = file_sha256_uncached_with(&path, &|| Ok(()), &mut |done, total| {
++            progress.push((done, total))
++        })?;
++        assert_eq!(result, expected);
++        assert_eq!(
++            progress.len(),
++            2,
++            "fresh hashing streams content instead of a cache-hit callback"
++        );
++        assert_eq!(progress.last(), Some(&(size as u64, size as u64)));
++        assert!(progress.windows(2).all(|pair| pair[0].0 < pair[1].0));
++        let cancelled = AtomicBool::new(false);
++        let check = || {
++            if cancelled.load(Ordering::Acquire) {
++                anyhow::bail!("cancelled during streaming");
++            }
++            Ok(())
++        };
++        let error = file_sha256_uncached_with(&path, &check, &mut |_, _| {
++            cancelled.store(true, Ordering::Release);
++        })
++        .expect_err("a warm cache cannot bypass cancellation during fresh verification");
++        assert_eq!(error.to_string(), "cancelled during streaming");
++        Ok(())
++    }
++}
+diff --git a/rust/storage/src/assets.rs b/rust/storage/src/assets.rs
+index ff37568..e57456e 100644
+--- a/rust/storage/src/assets.rs
++++ b/rust/storage/src/assets.rs
+@@ -1,6 +1,9 @@
+ use crate::{
+     DataError,
+-    files::{absolute_path, canonical_path, file_sha256_with},
++    files::{
++        absolute_path, canonical_path, file_sha256_uncached_with, file_sha256_with,
++        invalidate_file_sha256_cache,
++    },
+ };
+ use anyhow::{Context, Result};
+ use num_bigint::BigInt;
+@@ -67,7 +70,8 @@ impl AssetRef {
+         self.verify_with(&|| Ok(()))
+     }
+     pub fn verify_with(&self, check: &dyn Fn() -> Result<()>) -> Result<()> {
+-        if file_sha256_with(&self.path, check, &mut |_, _| {})? != self.sha256 {
++        if file_sha256_uncached_with(&self.path, check, &mut |_, _| {})? != self.sha256 {
++            invalidate_file_sha256_cache(&self.path)?;
+             return Err(DataError::value(format!(
+                 "Asset đã thay đổi kể từ khi xếp hàng: {}. Nhập lại manifest.",
+                 self.path.file_name().unwrap_or_default().to_string_lossy()

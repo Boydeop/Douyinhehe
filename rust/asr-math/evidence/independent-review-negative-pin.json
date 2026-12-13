@@ -1,0 +1,11 @@
+{
+  "schema": "douyinhehe/asr-independent-cases@1",
+  "passed": false,
+  "comparison": "exact float32 shapes/bits and error kind/message; original twice; no tolerance",
+  "planned_cases": 70,
+  "cases": [],
+  "harness_error": {
+    "kind": "HarnessError",
+    "message": "Native BLAS does not match the explicitly trusted asset digest"
+  }
+}

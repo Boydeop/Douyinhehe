@@ -1,0 +1,240 @@
+{
+  "total": 60,
+  "passed": 56,
+  "failed": 4,
+  "missing": [],
+  "mismatches": [
+    {
+      "fn": "load_glossary",
+      "args": [
+        "Invalid JSON"
+      ],
+      "expected": {
+        "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      },
+      "actual": {
+        "error": "JSONDecodeError: key must be a string at line 1 column 2"
+      },
+      "at": {
+        "channel": "throw",
+        "path": "$",
+        "kind": "value",
+        "line": 1,
+        "column": 18,
+        "offset": {
+          "char": 17,
+          "byte": 17
+        },
+        "expected_type": "string",
+        "actual_type": "string",
+        "expected_len": 92,
+        "actual_len": 56,
+        "context": {
+          "expected": "…SONDecodeError: ⟨E⟩xpecting propert…",
+          "actual": "…SONDecodeError: ⟨k⟩ey must be a str…"
+        }
+      }
+    },
+    {
+      "fn": "load_glossary",
+      "args": [
+        "Directory"
+      ],
+      "expected": {
+        "error": "IsADirectoryError: [Errno 21] Is a directory: '/workspace/scratch/glossary-direct-experiment/user-data/Douyinhehe/glossaries/Directory.json'"
+      },
+      "actual": {
+        "error": "OSError: Is a directory (os error 21)"
+      },
+      "at": {
+        "channel": "throw",
+        "path": "$",
+        "kind": "value",
+        "line": 1,
+        "column": 1,
+        "offset": {
+          "char": 0,
+          "byte": 0
+        },
+        "expected_type": "string",
+        "actual_type": "string",
+        "expected_len": 140,
+        "actual_len": 37,
+        "context": {
+          "expected": "⟨I⟩sADirectoryError…",
+          "actual": "⟨O⟩SError: Is a dir…"
+        }
+      }
+    },
+    {
+      "fn": "load_glossary",
+      "args": [
+        "Bad UTF8"
+      ],
+      "expected": {
+        "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+      },
+      "actual": {
+        "error": "OSError: stream did not contain valid UTF-8"
+      },
+      "at": {
+        "channel": "throw",
+        "path": "$",
+        "kind": "value",
+        "line": 1,
+        "column": 1,
+        "offset": {
+          "char": 0,
+          "byte": 0
+        },
+        "expected_type": "string",
+        "actual_type": "string",
+        "expected_len": 90,
+        "actual_len": 43,
+        "context": {
+          "expected": "⟨U⟩nicodeDecodeErro…",
+          "actual": "⟨O⟩SError: stream d…"
+        }
+      }
+    },
+    {
+      "fn": "glossary_path",
+      "args": [
+        "a",
+        "b"
+      ],
+      "expected": {
+        "error": "TypeError: glossary_path() takes 1 positional argument but 2 were given"
+      },
+      "actual": {
+        "error": "TypeError: glossary_path() takes 1 positional arguments but 2 were given"
+      },
+      "at": {
+        "channel": "throw",
+        "path": "$",
+        "kind": "value",
+        "line": 1,
+        "column": 55,
+        "offset": {
+          "char": 54,
+          "byte": 54
+        },
+        "expected_type": "string",
+        "actual_type": "string",
+        "expected_len": 71,
+        "actual_len": 72,
+        "context": {
+          "expected": "…itional argument⟨ ⟩but 2 were given",
+          "actual": "…itional argument⟨s⟩ but 2 were give…"
+        }
+      }
+    }
+  ],
+  "trend": {
+    "passed": [
+      56
+    ],
+    "total": 60,
+    "stalled": false
+  },
+  "groups": [
+    {
+      "id": "032289fd",
+      "fn": "load_glossary",
+      "channel": "throw",
+      "path": "$",
+      "kind": "value",
+      "cases": 3,
+      "example": {
+        "fn": "load_glossary",
+        "args": [
+          "Invalid JSON"
+        ],
+        "expected": {
+          "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+        },
+        "actual": {
+          "error": "JSONDecodeError: key must be a string at line 1 column 2"
+        },
+        "at": {
+          "channel": "throw",
+          "path": "$",
+          "kind": "value",
+          "line": 1,
+          "column": 18,
+          "offset": {
+            "char": 17,
+            "byte": 17
+          },
+          "expected_type": "string",
+          "actual_type": "string",
+          "expected_len": 92,
+          "actual_len": 56,
+          "context": {
+            "expected": "…SONDecodeError: ⟨E⟩xpecting propert…",
+            "actual": "…SONDecodeError: ⟨k⟩ey must be a str…"
+          }
+        }
+      }
+    },
+    {
+      "id": "d755758d",
+      "fn": "glossary_path",
+      "channel": "throw",
+      "path": "$",
+      "kind": "value",
+      "cases": 1,
+      "example": {
+        "fn": "glossary_path",
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": {
+          "error": "TypeError: glossary_path() takes 1 positional argument but 2 were given"
+        },
+        "actual": {
+          "error": "TypeError: glossary_path() takes 1 positional arguments but 2 were given"
+        },
+        "at": {
+          "channel": "throw",
+          "path": "$",
+          "kind": "value",
+          "line": 1,
+          "column": 55,
+          "offset": {
+            "char": 54,
+            "byte": 54
+          },
+          "expected_type": "string",
+          "actual_type": "string",
+          "expected_len": 71,
+          "actual_len": 72,
+          "context": {
+            "expected": "…itional argument⟨ ⟩but 2 were given",
+            "actual": "…itional argument⟨s⟩ but 2 were give…"
+          }
+        }
+      }
+    }
+  ],
+  "schema": "rust-anything/diff@1",
+  "at": "2026-12-12T21:55:24Z",
+  "port": "4cf33fd62712244a",
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "recording": {
+    "problems": [],
+    "notes": [],
+    "cases": 60,
+    "generated": 60,
+    "dropped": 0,
+    "legacy": false
+  }
+}

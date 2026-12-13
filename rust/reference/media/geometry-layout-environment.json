@@ -1,0 +1,6 @@
+{
+  "font": "fonts/DejaVuSans.ttf",
+  "font_sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "reference_platform": "Linux",
+  "note": "Historical layout cases were recorded with this font. Portable golden replay explicitly selects this same test font; the application retains its platform-native font selection."
+}

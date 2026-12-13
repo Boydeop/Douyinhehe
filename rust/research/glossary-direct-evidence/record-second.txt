@@ -1,0 +1,8 @@
+Recorded 60 cases (33 threw) in /workspace/scratch/glossary-direct-experiment/bridge/cases.jsonl
+  glossary_path: 21
+  load_glossary: 14
+  save_glossary: 6
+  validate_glossary: 19
+Warning: 33 of 60 recorded cases threw: the generated inputs probably do not fit the function's parameters, so the recording mostly checks error paths. Add real inputs with --inputs, annotate the parameter types, or record the original's own tests with --from-tests.
+Regex traps (non-ASCII \w, \b and case folding) added for: glossary_path, load_glossary, save_glossary
+Coverage: the recorded cases ran 33 of the original's 33 lines (100%)

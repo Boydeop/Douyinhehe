@@ -1,0 +1,32 @@
+    Blocking waiting for file lock on build directory
+    Checking serde v1.0.230
+    Checking zeroize v1.9.2
+    Checking foldhash v0.2.0
+    Checking thiserror v2.0.21
+    Checking serde_json v1.0.157
+    Checking monostate v0.1.18
+    Checking rustls-pki-types v1.16.0
+    Checking dbus-secret-service v4.2.0
+    Checking rustls-webpki v0.103.17
+    Checking chrono v0.4.46
+    Checking webpki-roots v1.0.12
+    Checking keyring v3.6.3
+    Checking ahash v0.8.17
+    Checking rustls v0.23.48
+    Checking dary_heap v0.3.9
+    Checking douyin_domain v0.1.0 (/workspace/Douyinhehe/rust/domain)
+    Checking serde_urlencoded v0.7.1
+    Checking compact_str v0.9.1
+    Checking spm_precompiled v0.1.4
+    Checking derive_builder v0.20.2
+    Checking tower-http v0.6.11
+    Checking douyin_redaction v0.1.0 (/workspace/Douyinhehe/rust/redaction)
+    Checking tokenizers v0.22.2
+    Checking douyin_runtime v0.1.0 (/workspace/Douyinhehe/rust/runtime)
+    Checking douyin_ct2_engine v0.1.0 (/workspace/Douyinhehe/rust/ct2-engine)
+    Checking douyin_storage v0.1.0 (/workspace/Douyinhehe/rust/storage)
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.12.28
+    Checking douyin_media v4.0.0 (/workspace/Douyinhehe/rust/media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.21s

@@ -1,0 +1,72 @@
+[
+  {
+    "crate": "affiliate-metrics-rs",
+    "written_root": "../..",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/metrics_oracle.py",
+    "case_objects": 331,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "domain-rs",
+    "written_root": "../reference",
+    "canonical_root": "/workspace/Douyinhehe/rust/reference",
+    "included": false,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/domain_oracle.py",
+    "case_objects": 1228,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "storage-identity-rs",
+    "written_root": "/workspace/Douyinhehe/rust/reference",
+    "canonical_root": "/workspace/Douyinhehe/rust/reference",
+    "included": false,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py",
+    "case_objects": 224,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "storage-project-rs",
+    "written_root": "/workspace/Douyinhehe/rust/reference",
+    "canonical_root": "/workspace/Douyinhehe/rust/reference",
+    "included": false,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py",
+    "case_objects": 53,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "media-contract-rs",
+    "written_root": "../..",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/media_contract.py",
+    "case_objects": 261,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "integrations-contract-rs",
+    "written_root": "/workspace/Douyinhehe/rust/reference",
+    "canonical_root": "/workspace/Douyinhehe/rust/reference",
+    "included": false,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py",
+    "case_objects": 63,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  },
+  {
+    "crate": "runtime-redact-rs",
+    "written_root": "../..",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/src/douyinhehe/logging_support.py",
+    "case_objects": 239,
+    "scratch_path_mentions": 0,
+    "temp_path_mentions": 0
+  }
+]

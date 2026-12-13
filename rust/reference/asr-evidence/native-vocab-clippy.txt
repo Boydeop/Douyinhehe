@@ -1,0 +1,3 @@
+    Blocking waiting for file lock on package cache
+    Checking douyin_media v4.0.0 (/workspace/Douyinhehe/rust/media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.34s

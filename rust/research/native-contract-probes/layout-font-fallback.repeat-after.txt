@@ -1,0 +1,3 @@
+original /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf CTALayout(font_size=40, lines=(TextLine(text='CTA', x=25, y=577, bounds=(25, 585, 102, 615)),), background=(18, 578, 342, 622), reduced=False)
+native 0 {"ok":{"font_size":40,"lines":[{"text":"CTA","x":25,"y":577,"bounds":[25,585,102,615]}],"background":[18,578,342,622],"reduced":false}}
+ 

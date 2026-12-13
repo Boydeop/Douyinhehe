@@ -1,0 +1,7 @@
+{
+  "child_missing": true,
+  "exit": 1,
+  "stale_report_removed": true,
+  "stale_observations_removed": true,
+  "stderr_tail": "endencies/python/lib/python3.12/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/glossary-json-research/missing'\n"
+}

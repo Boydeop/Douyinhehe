@@ -1,0 +1,13 @@
+# Windows CRT and allocation boundary review
+
+The Rust application and OpenCV use the explicit `x86_64-pc-windows-msvc` static CRT policy. OpenCV is configured with `BUILD_WITH_STATIC_CRT=ON`, CMP0091 NEW and `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`; the shared-library branch does not honor the first flag alone. Every actual Ninja MSVC compile command must contain release `/MT` and no `/MD`. Rust target builds use `-C target-feature=+crt-static`, with host proc macros separate. Caller `RUSTFLAGS`, encoded flags and compiler variables are restored. No mismatch-suppressing linker argument is added.
+
+CTranslate2 is a separate exact **4.9.1 native DLL runtime**. `rust/ct2-engine/tools` verifies the pinned wheel/SDK headers and builds `douyin_ct2_bridge.dll` explicitly with `/MD` and release STL ABI against that DLL. Its build verifies CRT directives and rejects Python imports. This replaces the earlier in-process `ct2rs-sys` build policy; the current engine is not rebuilt as part of the application's `/MT` domain.
+
+The application/shim boundary uses a checked version-2 C ABI: caller-owned numeric buffers, fixed-layout structures, numeric registry handles and copy/release functions. C++/STL objects and heap allocations remain inside the shim/native engine's dynamic CRT domain; Rust does not free those allocations with its allocator. OpenCV Mat buffers retain OpenCV allocation/release paths. Its generated C++ vector/array interfaces still require matching MSVC, Release STL ABI and CRT settings; compilation alone does not prove allocation lifetime behavior.
+
+ONNX Runtime uses its opaque allocator/release API. FFmpeg, F2Engine and yt-dlp communicate through processes/files/bytes, with no shared CRT-owned heap objects. App-local CRT DLLs are retained for external dynamic libraries. The CT2 runtime is staged only as four runtime DLLs, `ct2-runtime.json` and its complete notice tree, without `.obj`, `.lib`, `.def` or Python modules.
+
+The extracted ZIP runs private `native-asr-check.exe --mode runtime` from the application directory with a clean PATH and no bridge override. It must verify default discovery, exact native component digests, ABI sizes/version and a native seed call without loading Whisper weights. Full ASR corpus parity, actual Windows OCR/render/player/UI tests and hardware/voice acceptance remain separate gates.
+
+Actual Windows diagnostics showed CMake initially selected LLVM `clang.exe`, whose `-MD`/`-MT` tokens were dependency flags. The script pins `VCToolsInstallDir/bin/Hostx64/x64/cl.exe` for CMake and Cargo CC/CXX and uses a compiler-specific build directory. LLVM remains the bindgen parser. Cached OpenCV installs preserve/recheck this proof rather than bypassing CRT or runtime acceptance.

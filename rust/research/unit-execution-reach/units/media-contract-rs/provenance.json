@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "8601319e766deb4f0e501598e725621d72cb1151044635caf4be022865844bfe",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "media-contract-rs",
+  "manifest_sha256": "8601319e766deb4f0e501598e725621d72cb1151044635caf4be022865844bfe",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/media-contract-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "07fd617808ad03e4f0ac0baf06eeb8769adcca1a77f08d0715f97db9d0356faf",
+  "modules": {
+    "media_contract": "/workspace/Douyinhehe/rust/reference/media_contract.py"
+  },
+  "module_hashes": {
+    "media_contract": "1544d00902c03683e35d549e61697c7fbf524fd8c256359cd0fe94d0d2f4df5c"
+  },
+  "pin": null
+}

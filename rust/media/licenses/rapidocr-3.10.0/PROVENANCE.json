@@ -1,0 +1,8 @@
+{
+  "source": "rapidocr 3.10.0 wheel, rapidocr-3.10.0.dist-info/licenses",
+  "metadata_license_expression": "Apache-2.0",
+  "files": {
+    "LICENSE": "3e0af25fdd06aa9586ae97adb00ea927ebe5a3805ac77d2d3a81ce5f55693333",
+    "MODEL_LICENSES.md": "c5fd0e8603d3df743355b546121e6fe0f4ef8ff455c5a85c1681fd3ae520e153"
+  }
+}

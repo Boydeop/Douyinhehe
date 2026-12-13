@@ -1,0 +1,43 @@
+{
+  "schema": "douyinhehe/asr-math-freeze@1",
+  "scope": "Linux x86_64 pinned NumPy2.5.5 native asset; exact feature mathematics only",
+  "source_sha256": {
+    "src/lib.rs": "ae836b5a04ed2124d518641d02582f3fcefacdaa7d55eacd64ed8944b39a85b7",
+    "src/bin/math_oracle.rs": "3238f398ee1acb5e27965b8edbfe844c22a1aeaafb1e8c1179cfdfda57e1b5c1",
+    "build.rs": "7fe5a59e04ce5797c7f80f573697b75faf27f295a187fa4455ad2e18a6e20a8e",
+    "native/scalar.c": "92f7f930b5d21b0174feccd7d9e1ff76c108096c4a9fabfbf2911e14030c9342",
+    "native/svml.c": "1a17d1b5b9cc937cebd314ab1ef13ea90e41a17ccdf3ee255b7856b64c96da60",
+    "native/svml_z0_log10_s_la.s": "3371033a385755eb5d5e11bfd8be4b6a98497dfa826d6fe3e0f49dcae7721739",
+    "ci/compare_features.py": "5863fb7a065588460963560c798ea2452b273f1f44590ea56c0d796a372eab03",
+    "ci/compare_kernels.py": "6573d774addd0c4acf23fa1c853be3c3f0602268381fb5da82d3567abb515147",
+    "ci/compare_codecs.py": "c0b81800a5e70d0439b950305237162ad99969c1340386d3189c9caeb9fa80d7",
+    "Cargo.toml": "7fe060160644e42a2b3a2b2e44a87e56004c8c71e5336bad3174c39525d80a61",
+    "Cargo.lock": "b64467a1190184e911f5111aa6de25072dbfb17998629276eebba0871e14253d",
+    "ASSETS.json": "9ead28231b16b648f925ea05cadb642809e8e891e42aa4dff56a5182eb3b0017"
+  },
+  "oracle_sha256": "330932d3281f339417973d6afe441b532cc4f23e4a2a7bb69cc0101b97c16118",
+  "original_feature_extractor_sha256": "e403966dbc592a53695eea2aea24fa60bab50ef6755e0076b311f907be7a397c",
+  "reports_sha256": {
+    "128.json": "ce45a97df04ea2f700805f8af84ed666803dad6bd44d3caaa55e635c37451eef",
+    "512-fixed.json": "cbb95e6ac4030e5ca2be08457114fa31131e6d2b2c36f58a3fb255daa921ec80",
+    "codecs.json": "05e4ac9a1c33d254de8f79d95d49dee0759a467964165604bd802859d4416846",
+    "default-fixed.json": "bcbb805ecda6bc55fc6570ca7e33e6dadf0ffaa44ae2ba743ea922b740ccd756",
+    "fallback-v2.json": "4c3a1112a4239cea68873b81f1e041461a1372729fb945a83941d785cd639537",
+    "fallback-v3.json": "f7311812d8e21e0ea019f64538fee24d69629e63ebc6cf6a10e2c7f15007c468",
+    "kernels.json": "c9c1f453c2c87baa22c32caafd81b0fbd4ffc1e7b56bf3ca13fca57a7b5cc2d6",
+    "rate.json": "3177988e8473ad019785856e67e5d0f322af6a32a41b35ebb3a7b3d1d179843d"
+  },
+  "checks": {
+    "release_clippy_deny_warnings": "passed",
+    "release_unit_tests": 3,
+    "wav_profiles": 6,
+    "kernel_cases": 380,
+    "codec_pcm_and_untrimmed_features": 2,
+    "tolerance": 0
+  },
+  "limitations": [
+    "No Windows tensor acceptance implied",
+    "No whole-application or ASR inference acceptance implied",
+    "Native asset manifest/discovery/packaging supplied by integrating application"
+  ]
+}

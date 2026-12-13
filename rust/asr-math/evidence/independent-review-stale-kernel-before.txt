@@ -1,0 +1,110 @@
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 43, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 32, in main
+    if a.worker:result=worker(a)
+                       ^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 25, in worker
+    data.tofile(temp/'input.bin');metadata=run(args.binary,mode,temp/'output.bin',config,input=temp/'input.bin',offset=offset,stride=stride,count=length)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_features.py", line 12, in run
+    p=subprocess.run(args,capture_output=True,text=True,timeout=240,check=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-math-binary'
+default True []
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 43, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 32, in main
+    if a.worker:result=worker(a)
+                       ^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 25, in worker
+    data.tofile(temp/'input.bin');metadata=run(args.binary,mode,temp/'output.bin',config,input=temp/'input.bin',offset=offset,stride=stride,count=length)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_features.py", line 12, in run
+    p=subprocess.run(args,capture_output=True,text=True,timeout=240,check=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-math-binary'
+X86_V4 True []
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 43, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 32, in main
+    if a.worker:result=worker(a)
+                       ^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 25, in worker
+    data.tofile(temp/'input.bin');metadata=run(args.binary,mode,temp/'output.bin',config,input=temp/'input.bin',offset=offset,stride=stride,count=length)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_features.py", line 12, in run
+    p=subprocess.run(args,capture_output=True,text=True,timeout=240,check=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-math-binary'
+X86_V3,X86_V4 True []
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 43, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 32, in main
+    if a.worker:result=worker(a)
+                       ^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 25, in worker
+    data.tofile(temp/'input.bin');metadata=run(args.binary,mode,temp/'output.bin',config,input=temp/'input.bin',offset=offset,stride=stride,count=length)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_features.py", line 12, in run
+    p=subprocess.run(args,capture_output=True,text=True,timeout=240,check=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-math-binary'
+X86_V3 True []
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 43, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 32, in main
+    if a.worker:result=worker(a)
+                       ^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_kernels.py", line 25, in worker
+    data.tofile(temp/'input.bin');metadata=run(args.binary,mode,temp/'output.bin',config,input=temp/'input.bin',offset=offset,stride=stride,count=length)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Douyinhehe/rust/asr-math/ci/compare_features.py", line 12, in run
+    p=subprocess.run(args,capture_output=True,text=True,timeout=240,check=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/review-asr-math/nonexistent-math-binary'
+AVX512F True []

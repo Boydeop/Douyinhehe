@@ -1,0 +1,64 @@
+{
+  "history": [
+    {
+      "examined_files": 20002,
+      "seconds": 0.287634
+    },
+    {
+      "examined_files": 20002,
+      "seconds": 0.260847
+    },
+    {
+      "examined_files": 20002,
+      "seconds": 0.185855
+    }
+  ],
+  "session-results": [
+    {
+      "examined_files": 1,
+      "seconds": 0.001732
+    },
+    {
+      "examined_files": 1,
+      "seconds": 0.000815
+    },
+    {
+      "examined_files": 1,
+      "seconds": 0.000621
+    }
+  ],
+  "sources_all": {
+    "seconds": 0.179323,
+    "peak_bytes": 28946432,
+    "rows": 10000
+  },
+  "sources_page": {
+    "seconds": 0.001239,
+    "peak_bytes": 27705344,
+    "rows": 51
+  },
+  "counts_100_queries": {
+    "seconds": 0.137511
+  },
+  "counts_1_queries": {
+    "seconds": 0.001383
+  },
+  "pending_100_queries": {
+    "seconds": 0.022636
+  },
+  "_measurement": {
+    "engine": "native Rust",
+    "platform": {
+      "os": "linux",
+      "arch": "x86_64",
+      "build": "debug"
+    },
+    "timing": "monotonic wall clock; rounded seconds; not a Python/Qt speed-equivalence assertion",
+    "memory": "peak_bytes is sampled process resident working set in bytes (1 ms polling plus endpoints), not Python tracemalloc allocations; child memory excluded",
+    "scratch_workdir": "/workspace/scratch/devtools-native-final/history_discovery/history-work-v0cbQB",
+    "methods": {
+      "discovery": "two full canonical-path+stat snapshots versus native F2 session manifest",
+      "database": "10000 native Store sources/jobs; all versus 51 rows, 100/1 grouped counts and 100 pending counts"
+    }
+  }
+}

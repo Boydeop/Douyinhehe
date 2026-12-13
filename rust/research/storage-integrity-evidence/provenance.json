@@ -1,0 +1,36 @@
+{
+  "schema": "douyinhehe/storage-integrity-proposal@1",
+  "base": "c575926 Windows identity fidelity baseline",
+  "proposal_copy": "/workspace/scratch/storage-integrity-proposal",
+  "patch_sha256": "68c12975abe222be7e06a25c29b5bb47ca09d746ac88de942e21fc5971e1d492",
+  "windows_evidence": {
+    "run": 48993563860,
+    "job": 150693411187,
+    "artifact": 16624663749,
+    "raw_cases_per_implementation": 256,
+    "unchanged_original_accepted_changes": 239,
+    "native_accepted_changes": 238,
+    "raw_artifact_download_available_locally": false,
+    "reason": "Signed artifact storage returned403; exact API annotations retained."
+  },
+  "local_validation": {
+    "os": "Linux",
+    "storage_tests_passed": 21,
+    "integration_tests_passed": 17,
+    "storage_all_target_clippy": true,
+    "integration_all_target_clippy": true,
+    "negative_control": "Original cached verification fails the deterministic collision regression; proposed verification passes.",
+    "missing_eviction_negative_control": "Fresh verification without cache eviction fails recapture: old digest returned; eviction permits recapture and verification without metadata change or restart.",
+    "unrelated_cache_entries": "Two unique sentinel entries retain exact key/value and relative order across mismatch eviction and recapture.",
+    "focused_pre_eviction_log": "focused-before-mismatch-eviction.txt retained as historical evidence; current complete storage-tests.txt includes both amended unit regressions."
+  },
+  "recorded_cases_changed": false,
+  "known_diffs_added": 0,
+  "waivers_added": 0,
+  "proposal_revision": "3-rebased-on-Windows-identity-fidelity",
+  "baseline_source_sha256": {
+    "rust/storage/src/files.rs": "ee2df59eb301c5f5c19c0605e9e9505599f69daaccd32b64711fd0ba88fc4881",
+    "rust/storage/src/assets.rs": "dec048e45909eb579e8b454b2c8f2951a4e98e3d756029f9df2a3bcc195cc6eb"
+  },
+  "active_critical_hash_policy_changed": false
+}

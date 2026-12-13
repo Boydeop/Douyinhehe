@@ -1,0 +1,22 @@
+{
+  "nlohmann-3.11.2-LICENSE.MIT": {
+    "source": "https://raw.githubusercontent.com/nlohmann/json/v3.11.2/LICENSE.MIT",
+    "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+  },
+  "oneDNN-3.1.1-LICENSE": {
+    "source": "https://raw.githubusercontent.com/oneapi-src/oneDNN/v3.1.1/LICENSE",
+    "sha256": "dd12452e1ae11e3282271aa5895d8175296b83e936a027209f9399d26a407d0f"
+  },
+  "oneDNN-3.1.1-THIRD-PARTY-PROGRAMS": {
+    "source": "https://raw.githubusercontent.com/oneapi-src/oneDNN/v3.1.1/THIRD-PARTY-PROGRAMS",
+    "sha256": "9117585dfc6b5cd0fafc063312f28a86ec82eb97bf68316dcefcaaa7fc11428e"
+  },
+  "GNU-OpenMP-COPYING3": {
+    "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-13.2.0/COPYING3",
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "GNU-OpenMP-COPYING.RUNTIME": {
+    "source": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-13.2.0/COPYING.RUNTIME",
+    "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+  }
+}

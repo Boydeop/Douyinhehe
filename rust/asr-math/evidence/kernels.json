@@ -1,0 +1,5279 @@
+{
+  "groups": [
+    {
+      "disabled": "",
+      "cases": [
+        {
+          "mode": "log",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "disabled": "X86_V4",
+      "cases": [
+        {
+          "mode": "log",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "log",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 8
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "disabled": "X86_V3,X86_V4",
+      "cases": [
+        {
+          "mode": "log",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3",
+              "X86_V4"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "disabled": "X86_V3",
+      "cases": [
+        {
+          "mode": "log",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "log",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": false,
+            "disabled": [
+              "X86_V3"
+            ],
+            "svml_log10": false,
+            "vector_lanes": 4
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "disabled": "AVX512F",
+      "cases": [
+        {
+          "mode": "log",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "log",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 0,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 1,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 2,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 3,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 4,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 5,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 6,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 7,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 8,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 9,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 10,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 11,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 12,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 13,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 14,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 15,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 16,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 17,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 18,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 19,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 20,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 21,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 22,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 23,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 24,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 25,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 26,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 27,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 28,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 29,
+          "stride": -3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 30,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 31,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 32,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 33,
+          "stride": 3,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 47,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 65,
+          "stride": 0,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 257,
+          "stride": -1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        },
+        {
+          "mode": "abs",
+          "length": 200003,
+          "stride": 1,
+          "different_bits": 0,
+          "dispatch": {
+            "complex_fma": true,
+            "disabled": [
+              "AVX512F"
+            ],
+            "svml_log10": true,
+            "vector_lanes": 16
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}

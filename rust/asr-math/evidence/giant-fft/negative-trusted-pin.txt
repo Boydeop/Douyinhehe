@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/Douyinhehe/rust/reference/asr_giant_fft_boundary.py", line 90, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/Douyinhehe/rust/reference/asr_giant_fft_boundary.py", line 19, in main
+    assert hashlib.sha256(args.blas.read_bytes()).hexdigest() == args.blas_sha
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

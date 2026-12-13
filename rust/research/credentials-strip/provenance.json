@@ -1,0 +1,21 @@
+{
+  "schema": "douyinhehe/credentials-strip-proposal@1",
+  "production_storage_source_modified": false,
+  "isolated_test_source_sha256": "64485b9fe9f9e68963b04c518ee1457a77c3ce54eff744eba9ce4c38d2104d02",
+  "original_keyring_version": "25.7.0",
+  "rust_keyring_version": "3.6.3",
+  "files_sha256": {
+    "/workspace/Douyinhehe/rust/storage/src/credentials.rs": "8d6da0769bcbd3c47281a1535cb4851d9175cdcfdcba9aaa81aff89e79149a35",
+    "/workspace/Douyinhehe/src/douyinhehe/credentials.py": "7edf213b11fe42eb1a1f69042609aa7ffa95d802aa6595f8cd7a17fbf56c228f",
+    "/workspace/Douyinhehe/rust/domain/src/text.rs": "cfa1b22cc76fa53f8a052b061a3dea6e4b637a388932fcbb2459257f08ca6c90",
+    "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/keyring/backends/Windows.py": "da98b72d2576442c17acb61e3699485152603cb1f9b8c9f261c481828fba926c",
+    "/workspace/scratch/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keyring-3.6.3/src/windows.rs": "bca6eec1115989c04607a0e303b8b44702b656e469c885deb93e8a0607e8e42f"
+  },
+  "cases": 37,
+  "invalid_before_backend": 34,
+  "synthetic_normalization": 3,
+  "original_runs_each": 2,
+  "rust_pure_test": "passed in isolated storage source copy",
+  "real_credentials_read_or_written": false,
+  "Windows_runtime_acceptance": false
+}

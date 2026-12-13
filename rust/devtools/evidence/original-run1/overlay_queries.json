@@ -1,0 +1,68 @@
+{
+  "schemas_1": [
+    {
+      "seconds": 0.212288,
+      "calls": 20,
+      "peak": 1
+    },
+    {
+      "seconds": 0.212147,
+      "calls": 20,
+      "peak": 1
+    },
+    {
+      "seconds": 0.220369,
+      "calls": 20,
+      "peak": 1
+    }
+  ],
+  "schemas_4": [
+    {
+      "seconds": 0.05538,
+      "calls": 20,
+      "peak": 4
+    },
+    {
+      "seconds": 0.055613,
+      "calls": 20,
+      "peak": 4
+    },
+    {
+      "seconds": 0.055062,
+      "calls": 20,
+      "peak": 4
+    }
+  ],
+  "products_all": {
+    "seconds": 0.389222,
+    "peak_bytes": 16626624,
+    "rows": 10000
+  },
+  "products_page": {
+    "seconds": 0.000743,
+    "peak_bytes": 42329,
+    "rows": 51
+  },
+  "layout_cold": {
+    "seconds": 0.618736,
+    "font_loads": 300
+  },
+  "layout_reuse_fonts": {
+    "seconds": 0.555926,
+    "font_loads": 6
+  },
+  "layout_reuse_layout": {
+    "seconds": 0.01243,
+    "font_loads": 6
+  },
+  "receipts_sync": {
+    "submit_seconds": 0.150205,
+    "max_tick_gap_seconds": 0.157401,
+    "ticks": 9
+  },
+  "receipts_async": {
+    "submit_seconds": 0.004359,
+    "max_tick_gap_seconds": 0.014526,
+    "ticks": 26
+  }
+}

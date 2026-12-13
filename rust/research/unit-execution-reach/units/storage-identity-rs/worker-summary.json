@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "32e01d8386873302dd7e687d075d5eeb77a3c3faa6e6dcc6b6d5dfecdbfb1fb7",
+  "replay_uncompressed_sha256": "fd54850fe8e8b14c994786c7abb6a74d46b797b8bc5b28f9aeb2b44c8016377b",
+  "crate": "storage-identity-rs",
+  "case_count": 224,
+  "validated_count": 224,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "d6c52a69381fa2ce5f33e795defbc9689d8819e1d2c8a5f6a052a4041c9053e3",
+  "sources_changed": [],
+  "context": "Stdlib json.dumps/SHA256 adapter; no original business call is inferred.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/storage-identity-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 0,
+  "failures": []
+}

@@ -1,0 +1,2 @@
+   Compiling glossary-json-research v0.1.0 (/workspace/scratch/glossary-json-research)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s

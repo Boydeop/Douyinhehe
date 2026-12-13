@@ -1,0 +1,215 @@
+{
+  "schema": "douyinhehe/asr-math-exact@1",
+  "comparison": "float32 bits; no tolerance or accepted differences",
+  "packages": {
+    "numpy": "2.5.5",
+    "faster-whisper": "1.2.1",
+    "av": "16.1.0",
+    "onnxruntime": "1.32.0"
+  },
+  "config": {},
+  "stages": {
+    "filters": {
+      "shape": [
+        80,
+        201
+      ],
+      "cells": 16080,
+      "different_bits": 0,
+      "original_sha256": "2150c30cbbeb6029f52002ffa666c1c72d83dbf53f463cb8462052055806e891",
+      "native_sha256": "2150c30cbbeb6029f52002ffa666c1c72d83dbf53f463cb8462052055806e891"
+    },
+    "hann": {
+      "shape": [
+        400
+      ],
+      "cells": 400,
+      "different_bits": 0,
+      "original_sha256": "2b66ad855bb20e73e657a4df6d8f4a4c840a18431c35cf323f29143f04796c7e",
+      "native_sha256": "2b66ad855bb20e73e657a4df6d8f4a4c840a18431c35cf323f29143f04796c7e"
+    }
+  },
+  "cases": [
+    {
+      "name": "mandarin-short",
+      "audio_sha256": "9398aa40706dd57b77cbe4b6b9f0401b0058455986ad4359edb24c047f616611",
+      "speech_sha256": "9c2b870945d92737e8d2b3e5bcff8003ba4c1d7000f162a1d79f01828fb9cc35",
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301542
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 1885,
+        "dispatch": {
+          "complex_fma": false,
+          "disabled": [
+            "X86_V3",
+            "X86_V4"
+          ],
+          "svml_log10": false,
+          "vector_lanes": 4
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        1885
+      ],
+      "cells": 150800,
+      "different_bits": 0,
+      "original_sha256": "4b4e2f68869d5a73b00c28f25727e5a290b6c4ccaa06ef6851415576ba7b0948",
+      "native_sha256": "4b4e2f68869d5a73b00c28f25727e5a290b6c4ccaa06ef6851415576ba7b0948",
+      "first_differences": []
+    },
+    {
+      "name": "mandarin-pauses",
+      "audio_sha256": "3dcb364ad56e943720cbbb85447c5e2c9f175f8077d192ea88593b8b4ce51c3e",
+      "speech_sha256": "2a0df1f3dcec69f9e0bf610248d1d6dac13d799789252e1ed3c9f595c47d693e",
+      "speech_chunks": [
+        {
+          "start": 9984,
+          "end": 317184
+        },
+        {
+          "start": 359680,
+          "end": 683084
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 3942,
+        "dispatch": {
+          "complex_fma": false,
+          "disabled": [
+            "X86_V3",
+            "X86_V4"
+          ],
+          "svml_log10": false,
+          "vector_lanes": 4
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        3942
+      ],
+      "cells": 315360,
+      "different_bits": 0,
+      "original_sha256": "f4499a44dc71d1284ec853607c99a195496c9792cf41fb30558aa31a5d4bc571",
+      "native_sha256": "f4499a44dc71d1284ec853607c99a195496c9792cf41fb30558aa31a5d4bc571",
+      "first_differences": []
+    },
+    {
+      "name": "mandarin-long",
+      "audio_sha256": "80035fc990bf40f6abece83ea6fc74ee538f9aad95e0be851e848c1bd4cc472c",
+      "speech_sha256": "96ea058a7fcf84f65d0926773eb29cd1cea1422a0176e3a57a3f4e09477157da",
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301312
+        },
+        {
+          "start": 343296,
+          "end": 649984
+        },
+        {
+          "start": 693504,
+          "end": 1000192
+        },
+        {
+          "start": 1042688,
+          "end": 1349888
+        }
+      ],
+      "original_stable": true,
+      "native": {
+        "columns": 7637,
+        "dispatch": {
+          "complex_fma": false,
+          "disabled": [
+            "X86_V3",
+            "X86_V4"
+          ],
+          "svml_log10": false,
+          "vector_lanes": 4
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        7637
+      ],
+      "cells": 610960,
+      "different_bits": 0,
+      "original_sha256": "a96db0dd1f1b3de45d6d9e19ceb725e59d0dfc4adc78f1f8450b0b880f9a90ff",
+      "native_sha256": "a96db0dd1f1b3de45d6d9e19ceb725e59d0dfc4adc78f1f8450b0b880f9a90ff",
+      "first_differences": []
+    },
+    {
+      "name": "silence",
+      "audio_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+      "speech_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "speech_chunks": [],
+      "original_stable": true,
+      "native": {
+        "columns": 1,
+        "dispatch": {
+          "complex_fma": false,
+          "disabled": [
+            "X86_V3",
+            "X86_V4"
+          ],
+          "svml_log10": false,
+          "vector_lanes": 4
+        },
+        "rows": 80,
+        "runtime": {
+          "blas_asset": {
+            "path": "/workspace/Douyinhehe/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472"
+          },
+          "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+          "blas_core": "SkylakeX"
+        }
+      },
+      "shape": [
+        80,
+        1
+      ],
+      "cells": 80,
+      "different_bits": 0,
+      "original_sha256": "22b1a3e3c4ac41a30f70b6295dfd529aa4454b183e07960ade33becf44108739",
+      "native_sha256": "22b1a3e3c4ac41a30f70b6295dfd529aa4454b183e07960ade33becf44108739",
+      "first_differences": []
+    }
+  ],
+  "numpy_disabled": "X86_V3,X86_V4",
+  "passed": true
+}

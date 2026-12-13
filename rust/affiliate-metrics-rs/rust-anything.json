@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "rust/reference/metrics_oracle.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "affiliate-metrics-rs",
+  "exports": [
+    {
+      "name": "metrics",
+      "file": "rust/reference/metrics_oracle.py",
+      "line": 9,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

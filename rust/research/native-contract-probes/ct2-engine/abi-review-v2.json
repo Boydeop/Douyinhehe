@@ -1,0 +1,18 @@
+{
+  "abi_version": 2,
+  "pod_sizes": {
+    "options": 104,
+    "model_info": 24,
+    "result_info": 24,
+    "error_info": 16
+  },
+  "distinct_owned_errors": 80,
+  "copy_retry_and_single_consumption": true,
+  "threads": 8,
+  "max_message_bytes": 389,
+  "null_and_dimension_error_types": true,
+  "output_unchanged_on_error": true,
+  "absent_release_idempotent": true,
+  "source_and_component_hashes_match": true,
+  "model_inference": "not exercised; no weights"
+}

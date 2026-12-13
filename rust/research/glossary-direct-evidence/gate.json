@@ -1,0 +1,115 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-12T21:56:19Z",
+  "port": "86a5d37334ce291a",
+  "passed": false,
+  "failed": [
+    "behavior"
+  ],
+  "behavior": {
+    "matched": 56,
+    "total": 60
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "99 lines of Rust for 35 lines of Python (2.8x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_domain` (rust/domain) is read like the port; path dependency `douyin_storage` (rust/storage) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 4 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "each of the 2 functions that raise an error on purpose (`validate_glossary` and `glossary_path`) has a recorded failing case"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built /workspace/scratch/glossary-direct-experiment/bridge/python/glossary_direct_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "60 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 60 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 33 of the original's 33 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports validate_glossary, glossary_path, load_glossary, save_glossary"
+    },
+    {
+      "name": "behavior",
+      "passed": false,
+      "detail": "56/60 recorded cases match",
+      "fix": "rust-anything diff /workspace/scratch/glossary-direct-experiment/bridge to see each mismatch; fix the port, or list an intended difference in known-diffs.jsonl"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}

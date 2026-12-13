@@ -1,0 +1,122 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-10T08:46:45Z",
+  "port": "612090f9bd484a37",
+  "passed": false,
+  "failed": [
+    "fmt",
+    "error cases"
+  ],
+  "behavior": {
+    "matched": 51,
+    "total": 51
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": false,
+      "detail": "not formatted",
+      "fix": "cargo fmt --manifest-path /workspace/Douyinhehe/rust/integrations-contract-rs/Cargo.toml"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "no unsafe code"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "14 lines of Rust for 74 lines of Python (0.2x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording; path dependency `douyin_integrations` (../integrations) is read like the port"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "1 test, 2 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": false,
+      "detail": "no recorded case reaches these error paths: add inputs that fail (record --inputs)\ncontract fails at integrations_oracle.py:41",
+      "fix": "rust-anything diff /workspace/Douyinhehe/rust/integrations-contract-rs to see the cases where the port's errors differ"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built /workspace/Douyinhehe/rust/integrations-contract-rs/python/integrations_contract_rs"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "51 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 51 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 68 of the original's 68 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports contract"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "51/51 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "nothing new to try (0.0s): every input it generated is already in the recording, so only the recorded cases were checked"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": []
+}

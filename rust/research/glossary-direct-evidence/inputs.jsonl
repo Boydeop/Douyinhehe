@@ -1,0 +1,60 @@
+{"fn": "validate_glossary", "args": [{}]}
+{"fn": "validate_glossary", "args": [null]}
+{"fn": "validate_glossary", "args": [[]]}
+{"fn": "validate_glossary", "args": [true]}
+{"fn": "validate_glossary", "args": [0]}
+{"fn": "validate_glossary", "args": [1.0]}
+{"fn": "validate_glossary", "args": ["text"]}
+{"fn": "validate_glossary", "args": [{" x ": " y "}]}
+{"fn": "validate_glossary", "args": [{"": "x"}]}
+{"fn": "validate_glossary", "args": [{"x": ""}]}
+{"fn": "validate_glossary", "args": [{"x": 1}]}
+{"fn": "validate_glossary", "args": [{"x": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"}]}
+{"fn": "validate_glossary", "args": [{"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "v"}]}
+{"fn": "validate_glossary", "args": [{"\u4e2d": "Vi\u1ec7t", " A ": " one ", "A": "two"}]}
+{"fn": "validate_glossary", "args": [{"\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"}]}
+{"fn": "validate_glossary", "args": [{"0": "x", "1": "x", "2": "x", "3": "x", "4": "x", "5": "x", "6": "x", "7": "x", "8": "x", "9": "x", "10": "x", "11": "x", "12": "x", "13": "x", "14": "x", "15": "x", "16": "x", "17": "x", "18": "x", "19": "x", "20": "x", "21": "x", "22": "x", "23": "x", "24": "x", "25": "x", "26": "x", "27": "x", "28": "x", "29": "x", "30": "x", "31": "x", "32": "x", "33": "x", "34": "x", "35": "x", "36": "x", "37": "x", "38": "x", "39": "x", "40": "x", "41": "x", "42": "x", "43": "x", "44": "x", "45": "x", "46": "x", "47": "x", "48": "x", "49": "x", "50": "x", "51": "x", "52": "x", "53": "x", "54": "x", "55": "x", "56": "x", "57": "x", "58": "x", "59": "x", "60": "x", "61": "x", "62": "x", "63": "x", "64": "x", "65": "x", "66": "x", "67": "x", "68": "x", "69": "x", "70": "x", "71": "x", "72": "x", "73": "x", "74": "x", "75": "x", "76": "x", "77": "x", "78": "x", "79": "x", "80": "x", "81": "x", "82": "x", "83": "x", "84": "x", "85": "x", "86": "x", "87": "x", "88": "x", "89": "x", "90": "x", "91": "x", "92": "x", "93": "x", "94": "x", "95": "x", "96": "x", "97": "x", "98": "x", "99": "x"}]}
+{"fn": "validate_glossary", "args": [{"0": "x", "1": "x", "2": "x", "3": "x", "4": "x", "5": "x", "6": "x", "7": "x", "8": "x", "9": "x", "10": "x", "11": "x", "12": "x", "13": "x", "14": "x", "15": "x", "16": "x", "17": "x", "18": "x", "19": "x", "20": "x", "21": "x", "22": "x", "23": "x", "24": "x", "25": "x", "26": "x", "27": "x", "28": "x", "29": "x", "30": "x", "31": "x", "32": "x", "33": "x", "34": "x", "35": "x", "36": "x", "37": "x", "38": "x", "39": "x", "40": "x", "41": "x", "42": "x", "43": "x", "44": "x", "45": "x", "46": "x", "47": "x", "48": "x", "49": "x", "50": "x", "51": "x", "52": "x", "53": "x", "54": "x", "55": "x", "56": "x", "57": "x", "58": "x", "59": "x", "60": "x", "61": "x", "62": "x", "63": "x", "64": "x", "65": "x", "66": "x", "67": "x", "68": "x", "69": "x", "70": "x", "71": "x", "72": "x", "73": "x", "74": "x", "75": "x", "76": "x", "77": "x", "78": "x", "79": "x", "80": "x", "81": "x", "82": "x", "83": "x", "84": "x", "85": "x", "86": "x", "87": "x", "88": "x", "89": "x", "90": "x", "91": "x", "92": "x", "93": "x", "94": "x", "95": "x", "96": "x", "97": "x", "98": "x", "99": "x", "100": "x"}]}
+{"fn": "validate_glossary", "args": [{"$dict": [["$int", "literal"]]}]}
+{"fn": "validate_glossary", "args": [{"$dict": [[1, "not string key"]]}]}
+{"fn": "glossary_path", "args": ["Gia d\u1ee5ng"]}
+{"fn": "glossary_path", "args": ["M\u1ef9 ph\u1ea9m"]}
+{"fn": "glossary_path", "args": ["Nh\u00e0 b\u1ebfp"]}
+{"fn": "glossary_path", "args": ["Unknown"]}
+{"fn": "glossary_path", "args": [" "]}
+{"fn": "glossary_path", "args": [""]}
+{"fn": "glossary_path", "args": ["../bad"]}
+{"fn": "glossary_path", "args": ["a/b"]}
+{"fn": "glossary_path", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"fn": "glossary_path", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"fn": "glossary_path", "args": ["a\u200d"]}
+{"fn": "glossary_path", "args": ["a\u302a"]}
+{"fn": "glossary_path", "args": ["\u4e2d\u6587"]}
+{"fn": "glossary_path", "args": ["\u2167"]}
+{"fn": "glossary_path", "args": [null]}
+{"fn": "glossary_path", "args": [1]}
+{"fn": "glossary_path", "args": [{}]}
+{"fn": "glossary_path", "args": [{"$bytes": [97]}]}
+{"fn": "load_glossary", "args": ["Gia d\u1ee5ng"]}
+{"fn": "load_glossary", "args": ["M\u1ef9 ph\u1ea9m"]}
+{"fn": "load_glossary", "args": ["Nh\u00e0 b\u1ebfp"]}
+{"fn": "load_glossary", "args": ["Unknown"]}
+{"fn": "load_glossary", "args": ["Existing"]}
+{"fn": "load_glossary", "args": ["Invalid JSON"]}
+{"fn": "load_glossary", "args": ["Invalid terms"]}
+{"fn": "load_glossary", "args": ["Directory"]}
+{"fn": "load_glossary", "args": ["Bad UTF8"]}
+{"fn": "load_glossary", "args": ["Sequence"]}
+{"fn": "save_glossary", "args": ["Sequence", {" \u6536\u7eb3 ": " d\u1ecdn ", "\u6298\u53e0": "g\u1ea5p"}]}
+{"fn": "load_glossary", "args": ["Sequence"]}
+{"fn": "save_glossary", "args": ["Sequence", {"x": "second"}]}
+{"fn": "load_glossary", "args": ["Sequence"]}
+{"fn": "save_glossary", "args": ["SavedFile", {"\u7532": "A", "\u4e59": "B"}]}
+{"fn": "load_glossary", "args": ["SavedFile"]}
+{"fn": "save_glossary", "args": ["../bad", {"x": 1}]}
+{"fn": "save_glossary", "args": ["../bad", {"x": "valid"}]}
+{"fn": "save_glossary", "args": ["SavedFile", {"x": 1}]}
+{"fn": "glossary_path", "args": []}
+{"fn": "glossary_path", "args": ["a", "b"]}
+{"fn": "glossary_path", "args": [], "kwargs": {"niche": "kwarg"}}
+{"fn": "load_glossary", "args": [], "kwargs": {"unknown": "x"}}

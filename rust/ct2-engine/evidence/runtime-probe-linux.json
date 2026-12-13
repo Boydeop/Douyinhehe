@@ -1,0 +1,22 @@
+{
+  "schema": "douyinhehe/native-ct2-clean-discovery@1",
+  "argv": [
+    "/workspace/scratch/ct2-clean-bundle/native-asr-check",
+    "--mode",
+    "runtime"
+  ],
+  "override_removed": true,
+  "ld_library_path_removed": true,
+  "path": "/usr/bin:/bin",
+  "stdout": {
+    "status": "ok",
+    "native_ctranslate2": "4.9.1",
+    "bridge_abi_version": 2,
+    "runtime_path": "/workspace/scratch/ct2-clean-bundle/native/ctranslate2/libdouyin_ct2_bridge.so",
+    "weights_loaded": false,
+    "native_seed_call_succeeded": true
+  },
+  "stderr": "",
+  "model_inference_performed": false,
+  "bundle_layout_uses_real_files_not_symlinks": true
+}

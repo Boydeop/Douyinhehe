@@ -1,0 +1,39 @@
+[
+  {
+    "case": "mel_frequency_capacity",
+    "config": {
+      "feature_size": 1152921504606846976,
+      "n_fft": 1
+    },
+    "status": 1,
+    "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+    "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+  },
+  {
+    "case": "hann_capacity",
+    "config": {
+      "feature_size": 0,
+      "n_fft": 18446744073709551615
+    },
+    "status": 1,
+    "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"Maximum allowed size exceeded\"}}\n",
+    "stderr": "ValueError: Maximum allowed size exceeded\n"
+  },
+  {
+    "case": "broadcast_output_capacity",
+    "config": null,
+    "status": 1,
+    "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+    "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+  },
+  {
+    "case": "extract_frequency_capacity",
+    "config": {
+      "feature_size": 1152921504606846976,
+      "n_fft": 1
+    },
+    "status": 1,
+    "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+    "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+  }
+]

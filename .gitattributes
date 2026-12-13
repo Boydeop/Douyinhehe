@@ -1,0 +1,40 @@
+
+# Preserve unified-diff context prefixes in the reviewed tool patch.
+rust/tooling/*.patch -whitespace
+# Shell runners and parity fixtures require stable line endings on Windows.
+*.sh text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+
+# Preserve upstream font licensing verbatim.
+rust/reference/media/fonts/LICENSE.txt -whitespace
+
+# Preserve pinned upstream assembly bytes and hash.
+rust/reference/asr-evidence/svml-probe/svml_z0_log10_s_la.s text eol=lf -whitespace
+
+# Keep raw subprocess diagnostic output verbatim.
+rust/research/native-contract-probes/layout-font-fallback*.txt -whitespace
+
+# Keep pinned native SDK and numerical sources identical on Windows checkout.
+rust/ct2-engine/vendor/** text eol=lf -whitespace
+rust/ct2-engine/native/** text eol=lf
+rust/asr-math/vendor/** text eol=lf -whitespace
+
+# Preserve complete raw validation transcripts, including their final newline.
+rust/devtools/evidence/native-tests.txt -text -whitespace
+rust/reference/asr-evidence/integrated-math/tests.txt -text -whitespace
+
+# Keep captured command transcripts and review patches byte-for-byte.
+rust/asr-math/evidence/giant-fft/*-tests.txt -text -whitespace
+rust/research/bridge-ownership-evidence/initial-qt-environment-error.txt -text -whitespace
+rust/research/credentials-strip/isolated-test.txt -text -whitespace
+rust/research/credentials-strip/proposed.patch -text -whitespace
+rust/research/storage-integrity-evidence/*.txt -text -whitespace
+rust/research/storage-integrity-proposal.patch -text -whitespace
+
+# Corpus provenance verifies these source bytes across the Linux and Windows jobs.
+rust/reference/asr_audio_fixture.py text eol=lf
+rust/storage/evidence/windows-file-identity/*-linux.txt -text -whitespace
+rust/research/storage-integrity-evidence/*.patch -text -whitespace
+rust/research/glossary-json-evidence/tests.txt -text -whitespace

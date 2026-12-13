@@ -1,0 +1,4 @@
+case 29: {'views': frozenset(), 'clicks': frozenset(), 'orders': frozenset(), 'commission': 1.0}
+ original: ('TypeError', "'<' not supported between instances of 'float' and 'frozenset'")
+ Rust: ('TypeError', "'<' not supported between instances of 'float' and 'set'")
+Compared 30029 cases; original succeeded 15199; mismatches 1.

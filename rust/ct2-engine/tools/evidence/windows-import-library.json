@@ -1,0 +1,23 @@
+{
+  "actual_windows_failure": {
+    "check_run": 150818772289,
+    "kind": "LNK2019",
+    "unresolved": 24,
+    "old_librarian": "MSVC lib.exe; actual archive bytes unavailable through Azure403"
+  },
+  "independent_local_proof": {
+    "platform": "Linux x86_64",
+    "input": "exact pinned CTranslate2 4.9.1 Windows DLL",
+    "dll_sha256": "00d677b8eec690ee20fb9415c148f97f13398ca80d29a73ee3f18fa7b7bf04e0",
+    "exports": 13916,
+    "code_exports": 13146,
+    "data_exports": 770,
+    "llvm_import_library_sha256": "e0c1a9aa24201caf4b475ce280041c65249006a20bc6c813e6ff019a3ff19272",
+    "archive_symbols": 27065,
+    "all_code_bare_and_imp_symbols_verified": true,
+    "all_data_imp_symbols_verified": true,
+    "exact_seed_REL32_COFF_link": "pass; probe PE imports exact decorated seed from ctranslate2.dll; link only, not runtime execution"
+  },
+  "production_change": "Rust-bundled rust-lld -flavor link /lib creates import library; MSVC cl/link retains actual /MD shim compile/link and validation. No symbol renames, signature/ABI changes or linker suppression. Native COFF index guard checks every exact export before MSVC shim compilation.",
+  "windows_execution": "pending next CI"
+}

@@ -1,0 +1,41 @@
+{
+  "scope": "build-time verified extraction only; Linux load/tensor acceptance belongs to independent math/media evidence, Windows runtime pending CI",
+  "command": "cargo run --locked --manifest-path rust/asr-math/tools/Cargo.toml -- --output ABS --cache DIR",
+  "linux_manifest": {
+    "abi": "ILP64 scipy_cblas_sgemm64_",
+    "native_bytes": 23848649,
+    "native_file": "libscipy_openblas64_-4b78795a.so",
+    "native_member": "numpy.libs/libscipy_openblas64_-4b78795a.so",
+    "native_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472",
+    "notices": [
+      {
+        "bytes": 45809,
+        "path": "notices/NUMPY-2.5.5-WHEEL-LICENSE.txt",
+        "sha256": "8c3433f4b8b93e30a2b54a376ef8d0576a3e1e8d14b14eb288da0a75e0c99627"
+      },
+      {
+        "bytes": 1543,
+        "path": "notices/SVML-BSD-3-Clause.txt",
+        "sha256": "c17011467b4fe6e20fbfbeda4df09e58c2bca5480a063e55735a4000a379aad9"
+      }
+    ],
+    "numpy_version": "2.5.5",
+    "openblas_version": "0.3.34.237.2",
+    "platform": "linux-x86_64",
+    "python_runtime_required": false,
+    "schema": "douyinhehe/asr-math-runtime@1",
+    "wheel_filename": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+    "wheel_url": "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  "tests": {
+    "named_member_only_and_missing_member": true,
+    "cached_wheel_exact_digest_and_tamper_rejection": true,
+    "clippy_all_targets_warnings_denied": true,
+    "powershell_parse": true,
+    "actual_pinned_windows_asset_staging": true,
+    "windows_digest_notice_path_tamper_rejection": true
+  },
+  "windows_execution_verified": false,
+  "python_runtime_required": false
+}

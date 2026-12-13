@@ -1,0 +1,3 @@
+Recorded 63 cases (0 threw) in /workspace/Douyinhehe/rust/integrations-contract-rs/cases.jsonl
+  contract: 63
+Coverage: the recorded cases ran 120 of the original's 120 lines (100%)

@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "native_ctranslate2": "4.9.1",
+  "bridge_abi_version": 2,
+  "runtime_path": "/workspace/scratch/ct2-native-prepared-v2/libdouyin_ct2_bridge.so",
+  "weights_loaded": false,
+  "native_seed_call_succeeded": true,
+  "native_math": {
+    "status": "ok",
+    "numpy_version": "2.5.5",
+    "platform": "linux-x86_64",
+    "native_file": "libscipy_openblas64_-4b78795a.so",
+    "native_sha256": "ad494a874a8241624183202c0313c67605d648c3b3d6807d899bd6b350347472",
+    "native_path": "/workspace/scratch/asr-math-runtime-builder-linux/libscipy_openblas64_-4b78795a.so",
+    "blas_config": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+    "blas_core": "SkylakeX",
+    "dispatch": {
+      "complex_fma": true,
+      "svml_log10": true,
+      "vector_lanes": 16,
+      "disabled": []
+    },
+    "selftest": {
+      "rows": 80,
+      "columns": 2,
+      "sha256": "034c262b76e312bb55bcc68dfbfa607d7b8cf63738b58538af2795e0f44ca51c",
+      "finite": true
+    }
+  }
+}

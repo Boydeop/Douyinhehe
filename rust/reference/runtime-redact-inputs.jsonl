@@ -1,0 +1,13 @@
+{"fn": "redact", "args": ["Cookie: abcdefgh\nSet-Cookie: abcdefgh\nkeep this"]}
+{"fn": "redact", "args": ["https://douyin.com/video/42?share_token=secret12&vid=42"]}
+{"fn": "redact", "args": ["Authorization: Bearer abcdefghijklmn"]}
+{"fn": "redact", "args": ["api_key=\"secret1234\" password=abcdefgh msToken=token12345"]}
+{"fn": "redact", "args": ["AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"fn": "redact", "args": ["中文· Tiếng Việt 👩‍💻\nKhông có bí mật"]}
+{"fn": "redact", "args": ["sessionid:abcdefgh; other"]}
+{"fn": "redact", "args": ["X-Bogus=abcdefgh&a_bogus=longvalue"]}
+{"fn": "redact", "args": ["prefix abcde suffix", {"$tuple": ["abcde"]}]}
+{"fn": "redact", "args": ["prefix 中文中文文 suffix", {"$tuple": ["中文中文文"]}]}
+{"fn": "redact", "args": ["prefix a\nb\nc suffix", {"$tuple": ["a\nb\nc"]}]}
+{"fn": "redact", "args": ["prefix a b c suffix", {"$tuple": ["a b c"]}]}
+{"fn": "redact", "args": ["prefix abcd suffix", {"$tuple": ["abcd"]}]}

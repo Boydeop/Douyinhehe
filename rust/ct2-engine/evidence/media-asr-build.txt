@@ -1,0 +1,2 @@
+   Compiling douyin_media v4.0.0 (/workspace/Douyinhehe/rust/media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.44s

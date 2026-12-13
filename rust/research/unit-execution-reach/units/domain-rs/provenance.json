@@ -1,0 +1,17 @@
+{
+  "live_manifest_sha256": "15f621526423c02406193a91f2d4bec4b6975101269a0a0c17b2bba139f87175",
+  "live_cases_preserved_byte_identically": true,
+  "live_canonical_modules_preserved": true,
+  "crate": "domain-rs",
+  "manifest_sha256": "222c97195088a4c5447b8f11225326ba54265cd1f3d5abcb6b85c0227332a0fe",
+  "driver": "/workspace/scratch/unit-reach-review-current/snapshots/domain-rs/driver.py",
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "9e0d4f71c44c90d04253ba901dec0ef3e39dbe809cb0f072da80d86604c67d61",
+  "modules": {
+    "domain": "/workspace/Douyinhehe/rust/reference/domain_oracle.py"
+  },
+  "module_hashes": {
+    "domain": "eb6674ba5706b97635ae9c0d534deb74e2ae485aa40081246565d41ebb6bf76c"
+  },
+  "pin": null
+}

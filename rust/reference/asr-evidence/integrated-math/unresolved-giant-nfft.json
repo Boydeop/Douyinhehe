@@ -1,0 +1,21 @@
+{
+  "schema": "douyinhehe/asr-unresolved-config-boundary@1",
+  "config": {
+    "n_fft": 18446744073709551615
+  },
+  "original": {
+    "constructor_shape": [
+      80,
+      0
+    ],
+    "kind": "ValueError",
+    "message": "Maximum allowed size exceeded"
+  },
+  "native": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+  },
+  "resolved": false,
+  "binary_sha256": "fbfd012944ed11940310025fd27d38fe57f440179fceaf08bcae2505343f3567"
+}

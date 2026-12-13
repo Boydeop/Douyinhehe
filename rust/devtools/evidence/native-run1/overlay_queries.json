@@ -1,0 +1,97 @@
+{
+  "schemas_1": [
+    {
+      "seconds": 0.208409,
+      "calls": 20,
+      "peak": 1
+    },
+    {
+      "seconds": 0.210978,
+      "calls": 20,
+      "peak": 1
+    },
+    {
+      "seconds": 0.212156,
+      "calls": 20,
+      "peak": 1
+    }
+  ],
+  "schemas_4": [
+    {
+      "seconds": 0.053217,
+      "calls": 20,
+      "peak": 4
+    },
+    {
+      "seconds": 0.051488,
+      "calls": 20,
+      "peak": 4
+    },
+    {
+      "seconds": 0.051909,
+      "calls": 20,
+      "peak": 4
+    }
+  ],
+  "products_all": {
+    "seconds": 0.324736,
+    "peak_bytes": 68657152,
+    "rows": 10000
+  },
+  "products_page": {
+    "seconds": 0.00143,
+    "peak_bytes": 44793856,
+    "rows": 51
+  },
+  "layout_cold": {
+    "seconds": 9.95804,
+    "font_loads": 300
+  },
+  "layout_reuse_fonts": {
+    "seconds": 10.162836,
+    "font_loads": 6
+  },
+  "layout_reuse_layout": {
+    "seconds": 0.188854,
+    "font_loads": 6
+  },
+  "receipts_sync": {
+    "submit_seconds": 0.152359,
+    "max_tick_gap_seconds": 0.162666,
+    "ticks": 10
+  },
+  "receipts_async": {
+    "submit_seconds": 0.000155,
+    "max_tick_gap_seconds": 0.013662,
+    "ticks": 26
+  },
+  "_measurement": {
+    "engine": "native Rust",
+    "platform": {
+      "os": "linux",
+      "arch": "x86_64",
+      "build": "debug"
+    },
+    "timing": "monotonic wall clock; rounded seconds; not a Python/Qt speed-equivalence assertion",
+    "memory": "peak_bytes is sampled process resident working set in bytes (1 ms polling plus endpoints), not Python tracemalloc allocations; child memory excluded",
+    "scratch_workdir": "/workspace/scratch/devtools-native-final/overlay_queries/overlay-work-YeBp2I",
+    "methods": {
+      "schemas": "20 real native Postiz schema requests per sample, offline transport with 10 ms controlled latency",
+      "products": "10000 native Store rows; all rows serialized as JSON strings versus 51-row page",
+      "layout": "50 actual CTA layouts; actual native FreeType face-load counter and real cache resets",
+      "receipts": {
+        "ui": "headless egui Context::run using the real DesktopApp controller and its Runtime",
+        "heartbeat_interval_ms": 10,
+        "timing": "Instant wall clock; frames include controller polling and page rendering; OS scheduling is not controlled",
+        "controlled_save_delay_ms": 200,
+        "controlled_receipt_query_delay_ms": 150,
+        "audio": "explicit null mode; no source opened",
+        "external_services": false,
+        "physical_native_window": false,
+        "qt_timer_equivalence": false,
+        "sync_egui_frames": 10,
+        "async_egui_frames": 26
+      }
+    }
+  }
+}

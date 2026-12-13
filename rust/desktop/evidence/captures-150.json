@@ -1,0 +1,664 @@
+{
+  "captured_on": "2026-12-11",
+  "platform": "Linux X11 / Xvfb / Mesa software rendering",
+  "logical_scale": 1.5,
+  "physical_os_dpi_changed": false,
+  "audio": "explicit null sink, not hardware audio acceptance",
+  "summary": {
+    "captures": [
+      {
+        "file": "page-0-Khám-phá-dark-1080x700.png",
+        "page": "Khám phá",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-1-Tải-Douyin-dark-1080x700.png",
+        "page": "Tải Douyin",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-dark-1080x700.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-dark-1080x700.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-4-Affiliate-dark-1080x700.png",
+        "page": "Affiliate",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-5-Lên-lịch-dark-1080x700.png",
+        "page": "Lên lịch",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-6-Cài-đặt-dark-1080x700.png",
+        "page": "Cài đặt",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-dark-1080x700.png",
+        "page": "Hàng đợi batch",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-dark-1080x700.png",
+        "page": "Kiểm tra video",
+        "theme": "dark",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-0-Khám-phá-dark-1280x720.png",
+        "page": "Khám phá",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-1-Tải-Douyin-dark-1280x720.png",
+        "page": "Tải Douyin",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-dark-1280x720.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-dark-1280x720.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-4-Affiliate-dark-1280x720.png",
+        "page": "Affiliate",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-5-Lên-lịch-dark-1280x720.png",
+        "page": "Lên lịch",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-6-Cài-đặt-dark-1280x720.png",
+        "page": "Cài đặt",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-dark-1280x720.png",
+        "page": "Hàng đợi batch",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-dark-1280x720.png",
+        "page": "Kiểm tra video",
+        "theme": "dark",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-0-Khám-phá-dark-1450x900.png",
+        "page": "Khám phá",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-1-Tải-Douyin-dark-1450x900.png",
+        "page": "Tải Douyin",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-dark-1450x900.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-dark-1450x900.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-4-Affiliate-dark-1450x900.png",
+        "page": "Affiliate",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-5-Lên-lịch-dark-1450x900.png",
+        "page": "Lên lịch",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-6-Cài-đặt-dark-1450x900.png",
+        "page": "Cài đặt",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-dark-1450x900.png",
+        "page": "Hàng đợi batch",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-dark-1450x900.png",
+        "page": "Kiểm tra video",
+        "theme": "dark",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-0-Khám-phá-light-1080x700.png",
+        "page": "Khám phá",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-1-Tải-Douyin-light-1080x700.png",
+        "page": "Tải Douyin",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-light-1080x700.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-light-1080x700.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-4-Affiliate-light-1080x700.png",
+        "page": "Affiliate",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-5-Lên-lịch-light-1080x700.png",
+        "page": "Lên lịch",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-6-Cài-đặt-light-1080x700.png",
+        "page": "Cài đặt",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-light-1080x700.png",
+        "page": "Hàng đợi batch",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-light-1080x700.png",
+        "page": "Kiểm tra video",
+        "theme": "light",
+        "pixel_width": 1620,
+        "pixel_height": 1050
+      },
+      {
+        "file": "page-0-Khám-phá-light-1280x720.png",
+        "page": "Khám phá",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-1-Tải-Douyin-light-1280x720.png",
+        "page": "Tải Douyin",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-light-1280x720.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-light-1280x720.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-4-Affiliate-light-1280x720.png",
+        "page": "Affiliate",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-5-Lên-lịch-light-1280x720.png",
+        "page": "Lên lịch",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-6-Cài-đặt-light-1280x720.png",
+        "page": "Cài đặt",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-light-1280x720.png",
+        "page": "Hàng đợi batch",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-light-1280x720.png",
+        "page": "Kiểm tra video",
+        "theme": "light",
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      },
+      {
+        "file": "page-0-Khám-phá-light-1450x900.png",
+        "page": "Khám phá",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-1-Tải-Douyin-light-1450x900.png",
+        "page": "Tải Douyin",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-2-Studio-chỉnh-sửa-light-1450x900.png",
+        "page": "Studio chỉnh sửa",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-3-Phụ-đề---Dịch-light-1450x900.png",
+        "page": "Phụ đề · Dịch",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-4-Affiliate-light-1450x900.png",
+        "page": "Affiliate",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-5-Lên-lịch-light-1450x900.png",
+        "page": "Lên lịch",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-6-Cài-đặt-light-1450x900.png",
+        "page": "Cài đặt",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-7-Hàng-đợi-batch-light-1450x900.png",
+        "page": "Hàng đợi batch",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      },
+      {
+        "file": "page-8-Kiểm-tra-video-light-1450x900.png",
+        "page": "Kiểm tra video",
+        "theme": "light",
+        "pixel_width": 2175,
+        "pixel_height": 1350
+      }
+    ],
+    "requested_logical_scale": 1.5,
+    "scope": "Synthetic native GUI rendering and embedded playback; no live services; null audio is not audible hardware acceptance",
+    "python_application_fallback": false
+  },
+  "files": [
+    {
+      "name": "page-0-Khám-phá-dark-1080x700.png",
+      "bytes": 263189,
+      "sha256": "db70f387af34962dcb1471dab4e10b509d8bcdc656083efd2932cadb843fd4eb"
+    },
+    {
+      "name": "page-0-Khám-phá-dark-1280x720.png",
+      "bytes": 275501,
+      "sha256": "a0ad4860f81f382dc4ab7e6fea6bc2496deec191e1d7f324c858de86a4181a64"
+    },
+    {
+      "name": "page-0-Khám-phá-dark-1450x900.png",
+      "bytes": 333618,
+      "sha256": "897a2c7875cd6c81334816497662df7fb8abc297c5a15a8ddded26bb075eb476"
+    },
+    {
+      "name": "page-0-Khám-phá-light-1080x700.png",
+      "bytes": 266910,
+      "sha256": "8f4227be5409e586fa377b985e8580535c2ab83d650b63e567b0101010aac366"
+    },
+    {
+      "name": "page-0-Khám-phá-light-1280x720.png",
+      "bytes": 279586,
+      "sha256": "1fd9a43a10af2a3b773ed00eea8e71f69fbe86d7abc44a1e67119f2938e1c7f0"
+    },
+    {
+      "name": "page-0-Khám-phá-light-1450x900.png",
+      "bytes": 339710,
+      "sha256": "aefbb479daa8aa8b6ad29547b6d8d5dccbe46eeec6b0a68b7cb79e3741b6c977"
+    },
+    {
+      "name": "page-1-Tải-Douyin-dark-1080x700.png",
+      "bytes": 287176,
+      "sha256": "c59bd3058fb254e51cf0e9d058b548935a312798f77f5914f6799986c8dda8e0"
+    },
+    {
+      "name": "page-1-Tải-Douyin-dark-1280x720.png",
+      "bytes": 307882,
+      "sha256": "f43306cb0e8765134bbe3eef17a7cfec2edc9348a91c849a21ddb2458eccaeac"
+    },
+    {
+      "name": "page-1-Tải-Douyin-dark-1450x900.png",
+      "bytes": 377727,
+      "sha256": "e386eedbe468bbb3d2bce4921d2ecd05b20d0ffa3909ba2a59a84422d2d2cce0"
+    },
+    {
+      "name": "page-1-Tải-Douyin-light-1080x700.png",
+      "bytes": 286607,
+      "sha256": "508d34d7b781531521a7728aeaaea1402fff99ffdd265b0b7450c25651ffa9c0"
+    },
+    {
+      "name": "page-1-Tải-Douyin-light-1280x720.png",
+      "bytes": 307384,
+      "sha256": "4ba86a1e63ddc359e9801392f58e3779463648773484629d27ea82167b2ba556"
+    },
+    {
+      "name": "page-1-Tải-Douyin-light-1450x900.png",
+      "bytes": 378827,
+      "sha256": "c364f42a2983af4e0a6286f8c21956906123175ada401bd6dd04d8168bf39519"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-dark-1080x700.png",
+      "bytes": 290811,
+      "sha256": "1f7d0acd48e70d0635dcc2059a827c7bc8583c87e93b538f7875891f979a4d5d"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-dark-1280x720.png",
+      "bytes": 302156,
+      "sha256": "076fee4f1426cf285f5efca9f921fee0b65b7042bdfa1f211174af0f2f156386"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-dark-1450x900.png",
+      "bytes": 374533,
+      "sha256": "4d5655b2b823caa17e2ea0666d13eac40e1f0fdd85e34b78df5e14b05f0e584d"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-light-1080x700.png",
+      "bytes": 299345,
+      "sha256": "a41374991cec766f2a24ddc57ba82c1ac69d4351e6b9a2b0fdc9691146d9a64f"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-light-1280x720.png",
+      "bytes": 300991,
+      "sha256": "bf740b25e6397c5b3965655b7f7bb650730df1faedf2f81beef91cf5c1454531"
+    },
+    {
+      "name": "page-2-Studio-chỉnh-sửa-light-1450x900.png",
+      "bytes": 375606,
+      "sha256": "e41ae8a078261a2f7f349ea109b63ff239d3124da754a72f0641c06d4bb8ec96"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-dark-1080x700.png",
+      "bytes": 264961,
+      "sha256": "95b2b633bf47bb9b83cc8f12dbd418ee300a92e316246f649a1e4ca393824252"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-dark-1280x720.png",
+      "bytes": 283121,
+      "sha256": "382079d1d868d6953a18823851d3ee38b7967f3df9d1fc7d72f812e8d57e8554"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-dark-1450x900.png",
+      "bytes": 329710,
+      "sha256": "fc3e03b38ea505affbdb2137cc055005125ea582e4db347d0bfb276a9d72bfaf"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-light-1080x700.png",
+      "bytes": 266064,
+      "sha256": "cc531836d99a710acca7643c309dd45ff2f5d686f43bfa31030c296c755cd8a5"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-light-1280x720.png",
+      "bytes": 284476,
+      "sha256": "dc65989f758c211b2e33420df375467404d03292d9c723af42bcf7ba7edb65a1"
+    },
+    {
+      "name": "page-3-Phụ-đề---Dịch-light-1450x900.png",
+      "bytes": 331771,
+      "sha256": "e55ad7772b594f8a653d4a6efd4fa0827cbdb39331b2cc46bdbf3d80c6a7f1d3"
+    },
+    {
+      "name": "page-4-Affiliate-dark-1080x700.png",
+      "bytes": 341256,
+      "sha256": "b8ce86f7e3e0b40b55390a34e0e60225a0f92f1d3d2a74b12d2855061e4eb163"
+    },
+    {
+      "name": "page-4-Affiliate-dark-1280x720.png",
+      "bytes": 351245,
+      "sha256": "04d39f8bfe1ce31a21e85b79b90c89b86fdc5cdddf9a95e1e43fc76fa2be9b93"
+    },
+    {
+      "name": "page-4-Affiliate-dark-1450x900.png",
+      "bytes": 399977,
+      "sha256": "7b2f93373bc0a80d75a0fed8b84394536ac72ef8b92e579a6c956c860d713758"
+    },
+    {
+      "name": "page-4-Affiliate-light-1080x700.png",
+      "bytes": 346613,
+      "sha256": "efed48d0c1507d9d7a6d40490abf0fe9e167b295015e7819f06f2c1ab2cff422"
+    },
+    {
+      "name": "page-4-Affiliate-light-1280x720.png",
+      "bytes": 356727,
+      "sha256": "b078b34d38481a5470d3a27ae250cca8c2e9593f47a60b451be0f7d9789b39e5"
+    },
+    {
+      "name": "page-4-Affiliate-light-1450x900.png",
+      "bytes": 406823,
+      "sha256": "b15e450254710b125b46a068c739f11b6a67ad9c277233e16db72d152ab04370"
+    },
+    {
+      "name": "page-5-Lên-lịch-dark-1080x700.png",
+      "bytes": 290770,
+      "sha256": "d35babfe590930de97a3248be68df386030f6df0c2ee27d5ebd529bd4902292b"
+    },
+    {
+      "name": "page-5-Lên-lịch-dark-1280x720.png",
+      "bytes": 315965,
+      "sha256": "09e4d598a7adaf5e37d0f8d6d3e0e129f0a83a5f2048b16e14b13f23e6f4f8cb"
+    },
+    {
+      "name": "page-5-Lên-lịch-dark-1450x900.png",
+      "bytes": 368035,
+      "sha256": "fb11f707a39221be2219ed41a483d598ad3dc6a85ecd9b909ed82af7ab4e4de0"
+    },
+    {
+      "name": "page-5-Lên-lịch-light-1080x700.png",
+      "bytes": 289165,
+      "sha256": "ef3bc903ee3ef0674a7afadde5be5001237317fa3a0278f191c9bd6389b06852"
+    },
+    {
+      "name": "page-5-Lên-lịch-light-1280x720.png",
+      "bytes": 314024,
+      "sha256": "28b1802e43d837b8e7c6a84e14befb55abe6afd22694f560363ab8c8495b108a"
+    },
+    {
+      "name": "page-5-Lên-lịch-light-1450x900.png",
+      "bytes": 366880,
+      "sha256": "7fa99343dc976880ea4c342d5eeda559f81885a8de3f6a53619d1a2a00344d54"
+    },
+    {
+      "name": "page-6-Cài-đặt-dark-1080x700.png",
+      "bytes": 271415,
+      "sha256": "dea662905ee254da22938117e647a663db7f50eb7a521c4177396ee0bc80c8ca"
+    },
+    {
+      "name": "page-6-Cài-đặt-dark-1280x720.png",
+      "bytes": 287483,
+      "sha256": "695c096deac9fefd4cc8ab8d821ef6e09c9e9eb23a694f960d57aee028f63714"
+    },
+    {
+      "name": "page-6-Cài-đặt-dark-1450x900.png",
+      "bytes": 330769,
+      "sha256": "680cd0a70199ac9433152dee2d8948ba765a4bcb9dbc9fcd01c23ee6f9a21f32"
+    },
+    {
+      "name": "page-6-Cài-đặt-light-1080x700.png",
+      "bytes": 274448,
+      "sha256": "b0312fa310eccf05c25eafeca4cefe11d71b7e6599f26aed9eee4d7d0da3e22e"
+    },
+    {
+      "name": "page-6-Cài-đặt-light-1280x720.png",
+      "bytes": 290812,
+      "sha256": "4ac2202c336bf047622c3b62bc8c3da05084ca7cae0ac0c72251e9d856954720"
+    },
+    {
+      "name": "page-6-Cài-đặt-light-1450x900.png",
+      "bytes": 334796,
+      "sha256": "6688bb3063bbad8b847774941f13a31252feb31608c07870076d9f2f08f013ba"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-dark-1080x700.png",
+      "bytes": 301355,
+      "sha256": "ab3d00b0ca42a0c3fef9e6505f22465f67917fdcdea1b2b9ecd7d08774882c45"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-dark-1280x720.png",
+      "bytes": 317629,
+      "sha256": "9370ad0b9575d0115c1d92f0b51ab6faed6b2b23b1c38b326f9bf7b1d1fc3ff6"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-dark-1450x900.png",
+      "bytes": 465635,
+      "sha256": "5043c9be3b9d7fce35c909fd2705ab882f33b4e79116af51dffa6333570ed070"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-light-1080x700.png",
+      "bytes": 303739,
+      "sha256": "7412fc78f2f78d0410e0a309baef42cb2c8aab52af7279931dee2b17dfd60656"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-light-1280x720.png",
+      "bytes": 320079,
+      "sha256": "3c3f6a8ea285e1a2871429a98f467e3cda14b81fa7126fefddba3b274e67217e"
+    },
+    {
+      "name": "page-7-Hàng-đợi-batch-light-1450x900.png",
+      "bytes": 472916,
+      "sha256": "f4dbf2b622ac858c65d084928f473f98d23d755f81e134b482688e15352da803"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-dark-1080x700.png",
+      "bytes": 306649,
+      "sha256": "4da03242816cd4b8837de200604f76f61db3757a3e3fe90283305e2a15019b3b"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-dark-1280x720.png",
+      "bytes": 316758,
+      "sha256": "cdaafe75b994bcb3c76008dbf4fefda5dbdd748f65f4720710c69ae99ebd2783"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-dark-1450x900.png",
+      "bytes": 338629,
+      "sha256": "cc6a073f2f63fdb3d0b5b614e95a8330f6cd53f1254db529746982165403073c"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-light-1080x700.png",
+      "bytes": 308347,
+      "sha256": "efd9d4783c85c659e39b54d0dbdb49cf16855db788f4ddcabc7f79a2b614eebf"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-light-1280x720.png",
+      "bytes": 318521,
+      "sha256": "8faa14c654cc7e24bc57a83d64afc8a2fb50f409d908220fdb68f555306ddbe4"
+    },
+    {
+      "name": "page-8-Kiểm-tra-video-light-1450x900.png",
+      "bytes": 340740,
+      "sha256": "4000cddb8bab7d7ca25d65d3780e5293f4d1e68a6a36fa1257aa69ef408e4c50"
+    }
+  ]
+}

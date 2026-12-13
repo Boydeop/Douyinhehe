@@ -1,0 +1,149 @@
+[
+  {
+    "audio": "mandarin-short",
+    "stable_original_twice": true,
+    "stable_native_twice": true,
+    "report": {
+      "schema": "douyinhehe/asr-features-diagnostic@1",
+      "diagnostic_only": true,
+      "numpy_version": "2.5.5",
+      "input_sha256": "9398aa40706dd57b77cbe4b6b9f0401b0058455986ad4359edb24c047f616611",
+      "original_features_sha256": "5331733d7cebad028ae1f72a17a5335d4442ccac1af5803eaffad649519ce8b9",
+      "native_features_sha256": "5331733d7cebad028ae1f72a17a5335d4442ccac1af5803eaffad649519ce8b9",
+      "original_shape": [
+        80,
+        1885
+      ],
+      "native_shape": [
+        80,
+        1885
+      ],
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301542
+        }
+      ],
+      "config": {},
+      "exact_equal": true,
+      "cells": 150800,
+      "different_bits": 0,
+      "max_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "first_differences": []
+    }
+  },
+  {
+    "audio": "mandarin-pauses",
+    "stable_original_twice": true,
+    "stable_native_twice": true,
+    "report": {
+      "schema": "douyinhehe/asr-features-diagnostic@1",
+      "diagnostic_only": true,
+      "numpy_version": "2.5.5",
+      "input_sha256": "3dcb364ad56e943720cbbb85447c5e2c9f175f8077d192ea88593b8b4ce51c3e",
+      "original_features_sha256": "7b7a355642ff3d8b6339ee56924d06cff69c11a5584dd001f17866aca488e129",
+      "native_features_sha256": "7b7a355642ff3d8b6339ee56924d06cff69c11a5584dd001f17866aca488e129",
+      "original_shape": [
+        80,
+        3942
+      ],
+      "native_shape": [
+        80,
+        3942
+      ],
+      "speech_chunks": [
+        {
+          "start": 9984,
+          "end": 317184
+        },
+        {
+          "start": 359680,
+          "end": 683084
+        }
+      ],
+      "config": {},
+      "exact_equal": true,
+      "cells": 315360,
+      "different_bits": 0,
+      "max_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "first_differences": []
+    }
+  },
+  {
+    "audio": "mandarin-long",
+    "stable_original_twice": true,
+    "stable_native_twice": true,
+    "report": {
+      "schema": "douyinhehe/asr-features-diagnostic@1",
+      "diagnostic_only": true,
+      "numpy_version": "2.5.5",
+      "input_sha256": "80035fc990bf40f6abece83ea6fc74ee538f9aad95e0be851e848c1bd4cc472c",
+      "original_features_sha256": "036243601b613560beebe3434fdfe255b8799b7cbe994928c60624079c3ab7c6",
+      "native_features_sha256": "036243601b613560beebe3434fdfe255b8799b7cbe994928c60624079c3ab7c6",
+      "original_shape": [
+        80,
+        7637
+      ],
+      "native_shape": [
+        80,
+        7637
+      ],
+      "speech_chunks": [
+        {
+          "start": 0,
+          "end": 301312
+        },
+        {
+          "start": 343296,
+          "end": 649984
+        },
+        {
+          "start": 693504,
+          "end": 1000192
+        },
+        {
+          "start": 1042688,
+          "end": 1349888
+        }
+      ],
+      "config": {},
+      "exact_equal": true,
+      "cells": 610960,
+      "different_bits": 0,
+      "max_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "first_differences": []
+    }
+  },
+  {
+    "audio": "silence",
+    "stable_original_twice": true,
+    "stable_native_twice": true,
+    "report": {
+      "schema": "douyinhehe/asr-features-diagnostic@1",
+      "diagnostic_only": true,
+      "numpy_version": "2.5.5",
+      "input_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+      "original_features_sha256": "2dae267aa6c79618a9b27aa784f74f934eff944701d28d69a0d3fb92217e242a",
+      "native_features_sha256": "2dae267aa6c79618a9b27aa784f74f934eff944701d28d69a0d3fb92217e242a",
+      "original_shape": [
+        80,
+        1
+      ],
+      "native_shape": [
+        80,
+        1
+      ],
+      "speech_chunks": [],
+      "config": {},
+      "exact_equal": true,
+      "cells": 80,
+      "different_bits": 0,
+      "max_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "first_differences": []
+    }
+  }
+]

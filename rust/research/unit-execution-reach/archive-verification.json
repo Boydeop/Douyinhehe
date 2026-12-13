@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "cases_verified": 2399,
+  "checks": "Every case reference, raw recording line hash, output hash, equal typed comparison hashes, per-case trace source/site hashes and compressed replay hashes rechecked from final archive inputs.",
+  "units": [
+    {
+      "crate": "affiliate-metrics-rs",
+      "cases": 331,
+      "replay_gzip_sha256": "b918841aaff60dd3362f6ecfc82e1d0013987d39f69005d93e4f6f1fd2a43c4f",
+      "recorded_raw_sha256": "e787ffaaadbd5c2573a6ddf710ad234de7f7caf154863fc4153df1c326595a3e",
+      "original_module_hashes": {
+        "metrics": "7fa3fcf3d6cd51a228967e977b9383a99037cbedb4ec021b3e61601a0a301b56"
+      }
+    },
+    {
+      "crate": "domain-rs",
+      "cases": 1228,
+      "replay_gzip_sha256": "3354cdbcd0ac835ca81652c624a2d7fd7d9ea51d127b20a8018415a2309182d8",
+      "recorded_raw_sha256": "9e0d4f71c44c90d04253ba901dec0ef3e39dbe809cb0f072da80d86604c67d61",
+      "original_module_hashes": {
+        "domain": "eb6674ba5706b97635ae9c0d534deb74e2ae485aa40081246565d41ebb6bf76c"
+      }
+    },
+    {
+      "crate": "integrations-contract-rs",
+      "cases": 63,
+      "replay_gzip_sha256": "0c11d43a158d6d9de783799e8dc77d6260e40cd109200c0bbeaa173bf598d056",
+      "recorded_raw_sha256": "394b6db18b85adb5024ddfa45b676832d61dbe8bd544f3ddb6267d36652f7d57",
+      "original_module_hashes": {
+        "contract": "b37e9382d2a8404da4cdf707abbe84a3c32933086e46666da6680fdac97e7f9d"
+      }
+    },
+    {
+      "crate": "media-contract-rs",
+      "cases": 261,
+      "replay_gzip_sha256": "c95102ae0ae6f6ac6b2becb63d5aaa095fa2ab90a4537f7a272f1624f4efe6ea",
+      "recorded_raw_sha256": "07fd617808ad03e4f0ac0baf06eeb8769adcca1a77f08d0715f97db9d0356faf",
+      "original_module_hashes": {
+        "media_contract": "1544d00902c03683e35d549e61697c7fbf524fd8c256359cd0fe94d0d2f4df5c"
+      }
+    },
+    {
+      "crate": "runtime-redact-rs",
+      "cases": 239,
+      "replay_gzip_sha256": "52b946d6a5d9af3df55621f8f660c51a3a8f29d3a22e4a34e0eb377e260f4794",
+      "recorded_raw_sha256": "da600f74dbe326210371dc4935c7a383dc611bb1e97fba3da2c1e3eda093f927",
+      "original_module_hashes": {
+        "redact": "8b506a94d1d4109eae838e5a3eaa237e12bbb2de4bef28f7ec447069135cca35"
+      }
+    },
+    {
+      "crate": "storage-identity-rs",
+      "cases": 224,
+      "replay_gzip_sha256": "32e01d8386873302dd7e687d075d5eeb77a3c3faa6e6dcc6b6d5dfecdbfb1fb7",
+      "recorded_raw_sha256": "d6c52a69381fa2ce5f33e795defbc9689d8819e1d2c8a5f6a052a4041c9053e3",
+      "original_module_hashes": {
+        "identity": "c47254fefab9349e89239441640a528f091b5b615585e0b008c705e383d3fa6f"
+      }
+    },
+    {
+      "crate": "storage-project-rs",
+      "cases": 53,
+      "replay_gzip_sha256": "06362b12ee55d3941d834682464c426a3ce9b10b2e69bf62beca61fff8cc38de",
+      "recorded_raw_sha256": "c027098378e33835ad587437c1e927d9707dabee4e44ac5f5c7c3c660a5e8d33",
+      "original_module_hashes": {
+        "normalize": "b88a32534217ee214ce51d84ad0b45f6735e3cdfb601bbc836b6368156180f51"
+      }
+    }
+  ]
+}

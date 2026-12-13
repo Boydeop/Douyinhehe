@@ -1,0 +1,478 @@
+{
+  "reference": "80ede5664f4b3b0d37368019853272dd572626df",
+  "cases": [
+    {
+      "name": "mixed-numeric-missing-receipt",
+      "ids": [
+        "a",
+        123
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": "a"
+        }
+      ],
+      "cancelled": false,
+      "request_key": "3092f293ffe08db7eb5033d32c0edc21b3d0472872c23ae38dafd72fe7d24376",
+      "outcome": {
+        "ok": false,
+        "kind": "ReceiptUncertain",
+        "message": "Postiz đã nhận lượt gửi nhưng receipt thiếu/trùng kênh hoặc sai cấu trúc. Cần đối soát trước khi gửi lại.",
+        "posts": [
+          {
+            "post_id": "p",
+            "integration_id": "a"
+          }
+        ]
+      },
+      "calls": [
+        "/public/v1/upload",
+        "/public/v1/posts"
+      ],
+      "post_payloads": [
+        {
+          "type": "schedule",
+          "date": "2099-01-01T00:00:00.000Z",
+          "shortLink": false,
+          "tags": [],
+          "posts": [
+            {
+              "integration": {
+                "id": 123
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            },
+            {
+              "integration": {
+                "id": "a"
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "unknown",
+      "receipt_media": {
+        "id": "media",
+        "path": "uploaded"
+      },
+      "receipt_posts": [
+        {
+          "post_id": "p",
+          "integration_id": "a"
+        }
+      ]
+    },
+    {
+      "name": "boolean-integer-deduplication",
+      "ids": [
+        "a",
+        true,
+        1
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": "a"
+        }
+      ],
+      "cancelled": false,
+      "request_key": "adad5a3664a67d8585a73ec0ee34b835c36677a466e5f45f7206062fa262bd97",
+      "outcome": {
+        "ok": false,
+        "kind": "ReceiptUncertain",
+        "message": "Postiz đã nhận lượt gửi nhưng receipt thiếu/trùng kênh hoặc sai cấu trúc. Cần đối soát trước khi gửi lại.",
+        "posts": [
+          {
+            "post_id": "p",
+            "integration_id": "a"
+          }
+        ]
+      },
+      "calls": [
+        "/public/v1/upload",
+        "/public/v1/posts"
+      ],
+      "post_payloads": [
+        {
+          "type": "schedule",
+          "date": "2099-01-01T00:00:00.000Z",
+          "shortLink": false,
+          "tags": [],
+          "posts": [
+            {
+              "integration": {
+                "id": 1
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            },
+            {
+              "integration": {
+                "id": "a"
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "unknown",
+      "receipt_media": {
+        "id": "media",
+        "path": "uploaded"
+      },
+      "receipt_posts": [
+        {
+          "post_id": "p",
+          "integration_id": "a"
+        }
+      ]
+    },
+    {
+      "name": "float-integer-deduplication",
+      "ids": [
+        "a",
+        1.0,
+        1
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": "a"
+        }
+      ],
+      "cancelled": false,
+      "request_key": "da97d1d9577a5b66cffbaf230da643e1aad0b8ff5f64cb3c7f6bf009c629f235",
+      "outcome": {
+        "ok": false,
+        "kind": "ReceiptUncertain",
+        "message": "Postiz đã nhận lượt gửi nhưng receipt thiếu/trùng kênh hoặc sai cấu trúc. Cần đối soát trước khi gửi lại.",
+        "posts": [
+          {
+            "post_id": "p",
+            "integration_id": "a"
+          }
+        ]
+      },
+      "calls": [
+        "/public/v1/upload",
+        "/public/v1/posts"
+      ],
+      "post_payloads": [
+        {
+          "type": "schedule",
+          "date": "2099-01-01T00:00:00.000Z",
+          "shortLink": false,
+          "tags": [],
+          "posts": [
+            {
+              "integration": {
+                "id": 1
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            },
+            {
+              "integration": {
+                "id": "a"
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "unknown",
+      "receipt_media": {
+        "id": "media",
+        "path": "uploaded"
+      },
+      "receipt_posts": [
+        {
+          "post_id": "p",
+          "integration_id": "a"
+        }
+      ]
+    },
+    {
+      "name": "list-id-unhashable",
+      "ids": [
+        [
+          "x"
+        ]
+      ],
+      "body": [],
+      "cancelled": false,
+      "request_key": "e44c254ff5eadcdf27bf2192d50b31dd65a053b2ba35bef5966a7761c35c7cb2",
+      "outcome": {
+        "ok": false,
+        "kind": "TypeError",
+        "message": "unhashable type: 'list'",
+        "posts": []
+      },
+      "calls": [],
+      "post_payloads": [],
+      "status": "unknown",
+      "receipt_media": null,
+      "receipt_posts": []
+    },
+    {
+      "name": "dict-id-unhashable",
+      "ids": [
+        {
+          "x": "y"
+        }
+      ],
+      "body": [],
+      "cancelled": false,
+      "request_key": "a55e7f486c3b0699fd9dabce889fb35c97161599833f1996e832669f3a582f73",
+      "outcome": {
+        "ok": false,
+        "kind": "TypeError",
+        "message": "unhashable type: 'dict'",
+        "posts": []
+      },
+      "calls": [],
+      "post_payloads": [],
+      "status": "unknown",
+      "receipt_media": null,
+      "receipt_posts": []
+    },
+    {
+      "name": "duplicate-string-id",
+      "ids": [
+        "a",
+        "a"
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": "a"
+        }
+      ],
+      "cancelled": false,
+      "request_key": "686bb04657ee8bd2b3a0971b9afb1fb4afbc4829dd032a01cb27ef0c24cf21fc",
+      "outcome": {
+        "ok": true,
+        "provider_posts": [
+          {
+            "post_id": "p",
+            "integration_id": "a"
+          }
+        ]
+      },
+      "calls": [
+        "/public/v1/upload",
+        "/public/v1/posts"
+      ],
+      "post_payloads": [
+        {
+          "type": "schedule",
+          "date": "2099-01-01T00:00:00.000Z",
+          "shortLink": false,
+          "tags": [],
+          "posts": [
+            {
+              "integration": {
+                "id": "a"
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "accepted",
+      "receipt_media": {
+        "id": "media",
+        "path": "uploaded"
+      },
+      "receipt_posts": [
+        {
+          "post_id": "p",
+          "integration_id": "a"
+        }
+      ]
+    },
+    {
+      "name": "whitespace-id-preserved",
+      "ids": [
+        " a "
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": " a "
+        }
+      ],
+      "cancelled": false,
+      "request_key": "c9664ea2ba0a7f8815c34f1e959e320b4848379f443a4798d910610a8c72246b",
+      "outcome": {
+        "ok": true,
+        "provider_posts": [
+          {
+            "post_id": "p",
+            "integration_id": " a "
+          }
+        ]
+      },
+      "calls": [
+        "/public/v1/upload",
+        "/public/v1/posts"
+      ],
+      "post_payloads": [
+        {
+          "type": "schedule",
+          "date": "2099-01-01T00:00:00.000Z",
+          "shortLink": false,
+          "tags": [],
+          "posts": [
+            {
+              "integration": {
+                "id": " a "
+              },
+              "value": [
+                {
+                  "content": "Nguồn fixture",
+                  "image": [
+                    {
+                      "id": "media",
+                      "path": "uploaded"
+                    }
+                  ]
+                }
+              ],
+              "settings": {
+                "__type": "youtube"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "accepted",
+      "receipt_media": {
+        "id": "media",
+        "path": "uploaded"
+      },
+      "receipt_posts": [
+        {
+          "post_id": "p",
+          "integration_id": " a "
+        }
+      ]
+    },
+    {
+      "name": "cancel-during-initial-verification",
+      "ids": [
+        "a"
+      ],
+      "body": [
+        {
+          "postId": "p",
+          "integration": "a"
+        }
+      ],
+      "cancelled": true,
+      "request_key": "686bb04657ee8bd2b3a0971b9afb1fb4afbc4829dd032a01cb27ef0c24cf21fc",
+      "outcome": {
+        "ok": false,
+        "kind": "CancelledError",
+        "message": "Đã hủy tác vụ.",
+        "posts": []
+      },
+      "calls": [],
+      "post_payloads": [],
+      "status": "not_sent",
+      "receipt_media": null,
+      "receipt_posts": []
+    }
+  ]
+}

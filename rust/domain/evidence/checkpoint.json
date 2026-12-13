@@ -1,0 +1,17 @@
+{
+  "original_commit": "80ede5664f4b3b0d37368019853272dd572626df",
+  "tool": "rust-anything5.2.0 with separately reviewed codec patch",
+  "metrics_recorded": 331,
+  "domain_recorded": 1228,
+  "native_tests": 31,
+  "fresh_cases": 1014,
+  "comparisons": "exact; no tolerances, no known diffs, no dropped inputs",
+  "independent_metrics_probe": {
+    "calls": 30029,
+    "successful_original_outputs": 15199,
+    "mismatches": 1,
+    "open": "frozenset marshalled as set by temporary Python bindings"
+  },
+  "independent_review": "Reported product domain findings fixed and independently verified: decimal exponent panic/error classes, double BOM, CR-only SRT and Unicode repr; whole-app/GUI and Python-library obligations remain separately tracked.",
+  "integration_contract_tests": 16
+}

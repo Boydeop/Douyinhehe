@@ -1,0 +1,700 @@
+[
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'sha256'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'id'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'path'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": true
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": false
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Phiên bản asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": null
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1.9
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 2.99
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 2
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 0.9
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Phiên bản asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": -0.9
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Phiên bản asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": -1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Phiên bản asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 0
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "Phiên bản asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "2"
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 2
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "+2"
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 2
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "  ٢_٣  "
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 23
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "1.0"
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "invalid literal for int() with base 10: '1.0'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "bad"
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "invalid literal for int() with base 10: 'bad'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "1__2"
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "invalid literal for int() with base 10: '1__2'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": []
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": {}
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": null,
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "None",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": true,
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "True",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": 12,
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "12",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": 1.0,
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "1.0",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": {},
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "{}",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": [
+        "x",
+        "a'b"
+      ],
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "['x', \"a'b\"]",
+        "path": "/tmp/douyin-storage-reference-asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "~/asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/workspace/Douyinhehe/~/asset.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "../relative.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "ok": {
+        "id": "id",
+        "path": "/workspace/relative.wav",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": null,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": true,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'bool'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": 12,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'int'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": {},
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": null,
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": true,
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": 12,
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {
+      "id": "id",
+      "path": "/tmp/douyin-storage-reference-asset.wav",
+      "sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "version": 1
+    },
+    "expected": {
+      "error": {
+        "kind": "ValueError",
+        "message": "SHA-256 của asset không hợp lệ."
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": null,
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "'NoneType' object is not subscriptable"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": [],
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "list indices must be integers or slices, not str"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": true,
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "'bool' object is not subscriptable"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": "bad",
+    "expected": {
+      "error": {
+        "kind": "TypeError",
+        "message": "string indices must be integers, not 'str'"
+      }
+    }
+  },
+  {
+    "working_directory": "/workspace/Douyinhehe",
+    "input": {},
+    "expected": {
+      "error": {
+        "kind": "KeyError",
+        "message": "'sha256'"
+      }
+    }
+  }
+]

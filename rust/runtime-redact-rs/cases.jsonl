@@ -1,0 +1,239 @@
+{"fn": "redact", "args": [".leadingtrailing.", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a😀b😀c", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["  padded  ", {}], "ok": "  padded  ", "post": true}
+{"fn": "redact", "args": ["ns:key.path", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["", "x"], "ok": "", "post": true}
+{"fn": "redact", "args": ["line1\nline2", {}], "ok": "line1\nline2", "post": true}
+{"fn": "redact", "args": ["a.b.c", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["HELLOemoji 👍🏽 mix", {"a": "b"}], "ok": "HELLOemoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト", {"a": {"b": "c"}}], "ok": "日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", {}], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": ["ab", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["😀", []], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["straße", []], "ok": "straße", "post": true}
+{"fn": "redact", "args": [".leadinga😀b😀c", {}], "ok": ".leadinga😀b😀c", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト", {"$undefined": true}], "ok": "日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["HELLO", {"a": "b"}], "ok": "HELLO", "post": true}
+{"fn": "redact", "args": ["ab", {"a": {"b": "c"}}], "ok": "ab", "post": true}
+{"fn": "redact", "args": ["İstanbultab\tseparated", []], "ok": "İstanbultab\tseparated", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ab"], "ok": "ab", "post": true}
+{"fn": "redact", "args": ["trailing.", {"a": {"b": "c"}}], "ok": "trailing.", "post": true}
+{"fn": "redact", "args": ["😀", {}], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["é", {"$undefined": true}], "ok": "é", "post": true}
+{"fn": "redact", "args": ["trailing.", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["atab\tseparated"], "ok": "atab\tseparated", "post": true}
+{"fn": "redact", "args": [".leading", {"a": "b"}], "ok": ".leading", "post": true}
+{"fn": "redact", "args": ["a..b", []], "ok": "a..b", "post": true}
+{"fn": "redact", "args": ["ns:key.path", {"$undefined": true}], "ok": "ns:key.path", "post": true}
+{"fn": "redact", "args": ["src/a/b.ts", {"a": "b"}], "ok": "src/a/b.ts", "post": true}
+{"fn": "redact", "args": ["a.b.cns:key.path", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["﻿bom"], "ok": "﻿bom", "post": true}
+{"fn": "redact", "args": ["a:b:c", {"a": {"b": "c"}}], "ok": "a:b:c", "post": true}
+{"fn": "redact", "args": ["Hello World", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト", {}], "ok": "日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["﻿bom", {}], "ok": "﻿bom", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["src/a/b.ts", {"$undefined": true}], "ok": "src/a/b.ts", "post": true}
+{"fn": "redact", "args": ["line1\nline2"], "ok": "line1\nline2", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", {"a": {"b": "c"}}], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト﻿bom", {"a": {"b": "c"}}], "ok": "日本語のテキスト﻿bom", "post": true}
+{"fn": "redact", "args": ["﻿bom", {"a": {"b": "c"}}], "ok": "﻿bom", "post": true}
+{"fn": "redact", "args": ["ünïcödé"], "ok": "ünïcödé", "post": true}
+{"fn": "redact", "args": ["straße", {"a": {"b": "c"}}], "ok": "straße", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", {"a": {"b": "c"}}], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": [":straße", []], "ok": ":straße", "post": true}
+{"fn": "redact", "args": ["é", {"a": "b"}], "ok": "é", "post": true}
+{"fn": "redact", "args": [".leading", []], "ok": ".leading", "post": true}
+{"fn": "redact", "args": ["tab\tseparated", {"a": {"b": "c"}}], "ok": "tab\tseparated", "post": true}
+{"fn": "redact", "args": ["ab", {"$undefined": true}], "ok": "ab", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", {"$undefined": true}], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["{name} has {count} itemsab", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a.b.cİstanbul", {}], "ok": "a.b.cİstanbul", "post": true}
+{"fn": "redact", "args": ["trailing.İstanbul", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", {"a": "b"}], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": [":", {"a": {"b": "c"}}], "ok": ":", "post": true}
+{"fn": "redact", "args": ["a.b.c", {"$undefined": true}], "ok": "a.b.c", "post": true}
+{"fn": "redact", "args": ["a:b:c", {}], "ok": "a:b:c", "post": true}
+{"fn": "redact", "args": ["", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a日本語のテキスト", {"a": {"b": "c"}}], "ok": "a日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["a😀b😀c"], "ok": "a😀b😀c", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": [".leading", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["ab", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["key_name-1", []], "ok": "key_name-1", "post": true}
+{"fn": "redact", "args": ["İstanbultab\tseparated"], "ok": "İstanbultab\tseparated", "post": true}
+{"fn": "redact", "args": ["straße", {"a": "b"}], "ok": "straße", "post": true}
+{"fn": "redact", "args": [":", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["a", {"$undefined": true}], "ok": "a", "post": true}
+{"fn": "redact", "args": ["abcstraße", []], "ok": "abcstraße", "post": true}
+{"fn": "redact", "args": ["HELLO:", {"$undefined": true}], "ok": "HELLO:", "post": true}
+{"fn": "redact", "args": ["😀", "x"], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["a😀b😀ca😀b😀c", {"a": "b"}], "ok": "a😀b😀ca😀b😀c", "post": true}
+{"fn": "redact", "args": ["abemoji 👍🏽 mix", {}], "ok": "abemoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["ünïcödé", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["key_name-1😀", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a:b:ctrailing.", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", {"$undefined": true}], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": ["hellosrc/a/b.ts", {}], "ok": "hellosrc/a/b.ts", "post": true}
+{"fn": "redact", "args": ["Hello World", {}], "ok": "Hello World", "post": true}
+{"fn": "redact", "args": ["a.b.c😀", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", {"$undefined": true}], "ok": "./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", {}], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["abc", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["line1\nline2", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["hello", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["a.b.c", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["Hello World", []], "ok": "Hello World", "post": true}
+{"fn": "redact", "args": ["key_name-1", {"$undefined": true}], "ok": "key_name-1", "post": true}
+{"fn": "redact", "args": ["straße", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a.b.c", {}], "ok": "a.b.c", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣa😀b😀c"], "ok": "ΣΊΣΥΦΟΣa😀b😀c", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", []], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["key_name-1", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a😀b😀c", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ünïcödé", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["tab\tseparated", {"$undefined": true}], "ok": "tab\tseparated", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": [":😀"], "ok": ":😀", "post": true}
+{"fn": "redact", "args": ["ünïcödé", []], "ok": "ünïcödé", "post": true}
+{"fn": "redact", "args": ["ns:key.path", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["İstanbul", {"$undefined": true}], "ok": "İstanbul", "post": true}
+{"fn": "redact", "args": ["hello", {"a": "b"}], "ok": "hello", "post": true}
+{"fn": "redact", "args": ["﻿bom", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["a", {}], "ok": "a", "post": true}
+{"fn": "redact", "args": ["ns:key.path", []], "ok": "ns:key.path", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items﻿bom", "x"], "ok": "{name} has {count} items﻿bom", "post": true}
+{"fn": "redact", "args": ["ns:key.path😀", []], "ok": "ns:key.path😀", "post": true}
+{"fn": "redact", "args": ["İstanbul", {"a": {"b": "c"}}], "ok": "İstanbul", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト"], "ok": "日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ns:key.path", {"a": "b"}], "ok": "ns:key.path", "post": true}
+{"fn": "redact", "args": ["a", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["key_name-1é", {"$undefined": true}], "ok": "key_name-1é", "post": true}
+{"fn": "redact", "args": ["hello world", "x"], "ok": "hello world", "post": true}
+{"fn": "redact", "args": ["trailing.日本語のテキスト", []], "ok": "trailing.日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["hello", {}], "ok": "hello", "post": true}
+{"fn": "redact", "args": ["key_name-1key_name-1"], "ok": "key_name-1key_name-1", "post": true}
+{"fn": "redact", "args": ["hello world", {"a": "b"}], "ok": "hello world", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items"], "ok": "{name} has {count} items", "post": true}
+{"fn": "redact", "args": ["a", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["  padded  ", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["aline1\nline2", {"$undefined": true}], "ok": "aline1\nline2", "post": true}
+{"fn": "redact", "args": ["a..b", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["HELLO", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": ["hello world", {}], "ok": "hello world", "post": true}
+{"fn": "redact", "args": ["ab", []], "ok": "ab", "post": true}
+{"fn": "redact", "args": ["", {}], "ok": "", "post": true}
+{"fn": "redact", "args": ["emoji 👍🏽 mix", "x"], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "redact", "args": ["a..babc"], "ok": "a..babc", "post": true}
+{"fn": "redact", "args": ["😀", {"a": {"b": "c"}}], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["a.b.c", {"a": "b"}], "ok": "a.b.c", "post": true}
+{"fn": "redact", "args": ["trailing.", {"a": "b"}], "ok": "trailing.", "post": true}
+{"fn": "redact", "args": ["  padded  日本語のテキスト", []], "ok": "  padded  日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["a:b:cé", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["tab\tseparated", {}], "ok": "tab\tseparated", "post": true}
+{"fn": "redact", "args": ["line1\nline2", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["{name} has {count} items", {"a": {"b": "c"}}], "ok": "{name} has {count} items", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", ["a", 1]], "error": "TypeError: object of type 'int' has no len()", "post": true}
+{"fn": "redact", "args": [".leading﻿bom", {"a": "b"}], "ok": ".leading﻿bom", "post": true}
+{"fn": "redact", "args": ["ünïcödé", {"a": {"b": "c"}}], "ok": "ünïcödé", "post": true}
+{"fn": "redact", "args": ["ünïcödé.leading", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ünïcödé", {}], "ok": "ünïcödé", "post": true}
+{"fn": "redact", "args": ["straße", {"$undefined": true}], "ok": "straße", "post": true}
+{"fn": "redact", "args": ["İstanbul", {"a": "b"}], "ok": "İstanbul", "post": true}
+{"fn": "redact", "args": ["a:b:c", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a😀b😀c", {"a": {"b": "c"}}], "ok": "a😀b😀c", "post": true}
+{"fn": "redact", "args": ["a😀b😀c", {"$undefined": true}], "ok": "a😀b😀c", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", {}], "ok": "./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["tab\tseparated./x/**/*.json", {"a": {"b": "c"}}], "ok": "tab\tseparated./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["HELLO日本語のテキスト", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", {"a": {"b": "c"}}], "ok": "./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["hello worldé", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": [":", {}], "ok": ":", "post": true}
+{"fn": "redact", "args": ["a..b", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a:b:ca..b", {"a": {"b": "c"}}], "ok": "a:b:ca..b", "post": true}
+{"fn": "redact", "args": ["./x/**/*.jsonHello World", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["Hello World", {"$undefined": true}], "ok": "Hello World", "post": true}
+{"fn": "redact", "args": ["abc", {"a": {"b": "c"}}], "ok": "abc", "post": true}
+{"fn": "redact", "args": ["  padded  ", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ab", {}], "ok": "ab", "post": true}
+{"fn": "redact", "args": ["key_name-1"], "ok": "key_name-1", "post": true}
+{"fn": "redact", "args": ["﻿bom", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a:b:c"], "ok": "a:b:c", "post": true}
+{"fn": "redact", "args": ["line1\nline2", {"$undefined": true}], "ok": "line1\nline2", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json{name} has {count} items", []], "ok": "./x/**/*.json{name} has {count} items", "post": true}
+{"fn": "redact", "args": ["line1\nline2", "x"], "ok": "line1\nline2", "post": true}
+{"fn": "redact", "args": ["a:b:c", {"$undefined": true}], "ok": "a:b:c", "post": true}
+{"fn": "redact", "args": ["a.b.c", "x"], "ok": "a.b.c", "post": true}
+{"fn": "redact", "args": ["Hello World", {"a": {"b": "c"}}], "ok": "Hello World", "post": true}
+{"fn": "redact", "args": ["﻿boma😀b😀c", {}], "ok": "﻿boma😀b😀c", "post": true}
+{"fn": "redact", "args": ["", {"a": {"b": "c"}}], "ok": "", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["line1\nline2", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["😀", {"$undefined": true}], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["éΣΊΣΥΦΟΣ", {}], "ok": "éΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": ["abc", []], "ok": "abc", "post": true}
+{"fn": "redact", "args": ["hello", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["line1\nline2", {"a": {"b": "c"}}], "ok": "line1\nline2", "post": true}
+{"fn": "redact", "args": ["a..b  padded  ", {"$undefined": true}], "ok": "a..b  padded  ", "post": true}
+{"fn": "redact", "args": ["日本語のテキスト", "x"], "ok": "日本語のテキスト", "post": true}
+{"fn": "redact", "args": ["a.b.c", "."], "ok": "a.b.c", "post": true}
+{"fn": "redact", "args": ["ns:key.pathstraße", {"a": "b"}], "ok": "ns:key.pathstraße", "post": true}
+{"fn": "redact", "args": ["﻿bom", true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "redact", "args": ["src/a/b.ts", {}], "ok": "src/a/b.ts", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", []], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": ["😀"], "ok": "😀", "post": true}
+{"fn": "redact", "args": ["a:b:c﻿bom", "x"], "ok": "a:b:c﻿bom", "post": true}
+{"fn": "redact", "args": ["src/a/b.ts", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["abc", {"$undefined": true}], "ok": "abc", "post": true}
+{"fn": "redact", "args": ["  padded  ", null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "redact", "args": ["HELLO﻿bom", {"$undefined": true}], "ok": "HELLO﻿bom", "post": true}
+{"fn": "redact", "args": ["./x/**/*.jsoné", {"$undefined": true}], "ok": "./x/**/*.jsoné", "post": true}
+{"fn": "redact", "args": ["é", "x"], "ok": "é", "post": true}
+{"fn": "redact", "args": ["﻿bom", {"$undefined": true}], "ok": "﻿bom", "post": true}
+{"fn": "redact", "args": ["src/a/b.ts", "x"], "ok": "src/a/b.ts", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json", "x"], "ok": "./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["ΣΊΣΥΦΟΣ", "x"], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "redact", "args": ["./x/**/*.json"], "ok": "./x/**/*.json", "post": true}
+{"fn": "redact", "args": ["héllo wörld", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["👍🏽 thumbs", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["日本語", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["é", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["İstanbul", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ılık ırmak", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["👨‍👩‍👧 family", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a b", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a😀b", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a²b x½ y①", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["aⅠb Ⅻ", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a𐐀b 𝐀bc", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["कि ٣٤", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["Iı İi", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["K K k", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ſ s S", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["x‍y 👨‍👩‍👧", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["a b c　d", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["١٢٣ ٤٥", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["𝟘𝟙 ²³", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["snake_case foo-bar o'neil", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ǅungla Ǆ", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["one\r\ntwo threefour", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["café café", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["ΣΑΣ σας ς", 0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "redact", "args": ["Cookie: abcdefgh\nSet-Cookie: abcdefgh\nkeep this"], "ok": "[REDACTED_COOKIE_HEADER]\n[REDACTED_COOKIE_HEADER]\nkeep this", "post": true}
+{"fn": "redact", "args": ["https://douyin.com/video/42?share_token=secret12&vid=42"], "ok": "https://douyin.com/video/42?share_token=[REDACTED]&vid=42", "post": true}
+{"fn": "redact", "args": ["Authorization: Bearer abcdefghijklmn"], "ok": "Authorization: Bearer [REDACTED]", "post": true}
+{"fn": "redact", "args": ["api_key=\"secret1234\" password=abcdefgh msToken=token12345"], "ok": "api_key=[REDACTED]\" password=[REDACTED] msToken=[REDACTED]", "post": true}
+{"fn": "redact", "args": ["AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"], "ok": "[REDACTED_GEMINI_KEY]", "post": true}
+{"fn": "redact", "args": ["中文· Tiếng Việt 👩‍💻\nKhông có bí mật"], "ok": "中文· Tiếng Việt 👩‍💻\nKhông có bí mật", "post": true}
+{"fn": "redact", "args": ["sessionid:abcdefgh; other"], "ok": "sessionid:[REDACTED]; other", "post": true}
+{"fn": "redact", "args": ["X-Bogus=abcdefgh&a_bogus=longvalue"], "ok": "X-Bogus=[REDACTED]&a_bogus=[REDACTED]", "post": true}
+{"fn": "redact", "args": ["prefix abcde suffix", {"$tuple": ["abcde"]}], "ok": "prefix [REDACTED] suffix", "post": true}
+{"fn": "redact", "args": ["prefix 中文中文文 suffix", {"$tuple": ["中文中文文"]}], "ok": "prefix [REDACTED] suffix", "post": true}
+{"fn": "redact", "args": ["prefix a\nb\nc suffix", {"$tuple": ["a\nb\nc"]}], "ok": "prefix [REDACTED] suffix", "post": true}
+{"fn": "redact", "args": ["prefix a b c suffix", {"$tuple": ["a b c"]}], "ok": "prefix [REDACTED] suffix", "post": true}
+{"fn": "redact", "args": ["prefix abcd suffix", {"$tuple": ["abcd"]}], "ok": "prefix abcd suffix", "post": true}

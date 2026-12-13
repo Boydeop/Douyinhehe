@@ -1,0 +1,144 @@
+name: Rust migration checks
+on:
+  push:
+    branches: [rewrite/rust-feature-parity]
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust-parity.yml']
+  workflow_dispatch:
+concurrency:
+  group: rust-migration-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  runtime-and-playback:
+    name: Runtime and native playback (${{ matrix.os }}, ${{ matrix.scale }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            scale: '1'
+          - os: windows-latest
+            scale: '1'
+          - os: windows-latest
+            scale: '1.25'
+          - os: windows-latest
+            scale: '1.5'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-target
+      DOUYINHEHE_UI_SCALE: ${{ matrix.scale }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/runtime -> ../../rust-target
+            rust/desktop-spike -> ../../rust-target
+            rust/devtools -> ../../rust-target
+          key: native-playback-llvm19-v2-${{ matrix.os }}
+      - name: Linux runtime and native window dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg clang-19 libclang-19-dev llvm-19-dev libxkbcommon-dev libegl1-mesa-dev libdbus-1-dev xvfb
+          clang-19 --version
+          llvm-config-19 --version
+          resource_dir="$(clang-19 -print-resource-dir)"
+          test -f "$resource_dir/include/stddef.h"
+          # Bindgen and the C compiler must agree on target/header layout.
+          # An unpinned libclang generated opaque ma_device/ma_context records
+          # in the first Ubuntu run, which cannot satisfy the safe Rust wrapper.
+          {
+            echo 'LIBCLANG_PATH=/usr/lib/llvm-19/lib'
+            echo 'LLVM_CONFIG_PATH=/usr/bin/llvm-config-19'
+            echo 'CC=clang-19'
+            echo 'CXX=clang++-19'
+            echo "BINDGEN_EXTRA_CLANG_ARGS=-resource-dir=$resource_dir --target=$(clang-19 -dumpmachine)"
+          } >> "$GITHUB_ENV"
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Windows native media tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install llvm --version=19.1.7 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'LLVM installation failed' }
+          & 'C:\Program Files\LLVM\bin\clang.exe' --version
+          choco install ffmpeg --version=9.0.2 --no-progress -y --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+          $env:LIBCLANG_PATH = 'C:\Program Files\LLVM\bin'
+          if (-not (Test-Path (Join-Path $env:LIBCLANG_PATH 'libclang.dll'))) { throw 'LLVM/libclang unavailable' }
+          "LIBCLANG_PATH=$env:LIBCLANG_PATH" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Linux runtime format, clippy and contracts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -e
+          bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/runtime/Cargo.toml --check
+          bash rust/tooling/ci-command.sh cargo clippy --manifest-path rust/runtime/Cargo.toml --all-targets -- -D warnings
+          bash rust/tooling/ci-command.sh cargo test --manifest-path rust/runtime/Cargo.toml
+      - name: Windows runtime format, clippy and contracts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Git Bash prepends Git/usr/bin/link.exe. Keep Windows Rust commands
+          # in PowerShell and explicitly select the installed x64 MSVC linker.
+          if (-not $env:VCToolsInstallDir) { throw 'MSVC developer environment unavailable' }
+          $linker = Join-Path $env:VCToolsInstallDir 'bin/Hostx64/x64/link.exe'
+          if (-not (Test-Path -LiteralPath $linker -PathType Leaf)) { throw "Missing MSVC linker: $linker" }
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = $linker
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$linker" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Using MSVC linker: $linker"
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'rust-playback-evidence'
+          New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          . ./rust/desktop-spike/ci/checked.ps1
+          Invoke-DouyinChecked 'Runtime formatting' { & cargo fmt --manifest-path rust/runtime/Cargo.toml --check } $evidence
+          Invoke-DouyinChecked 'Runtime clippy' { & cargo clippy --manifest-path rust/runtime/Cargo.toml --all-targets -- -D warnings } $evidence
+          Invoke-DouyinChecked 'Runtime contracts' { & cargo test --manifest-path rust/runtime/Cargo.toml } $evidence
+      - name: Linux playback format, clippy and real FFmpeg tests
+        if: runner.os == 'Linux'
+        run: |
+          bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/desktop-spike/Cargo.toml --check
+          bash rust/tooling/ci-command.sh cargo clippy --manifest-path rust/desktop-spike/Cargo.toml --all-targets -- -D warnings
+          bash rust/tooling/ci-command.sh cargo test --manifest-path rust/desktop-spike/Cargo.toml -- --test-threads=1
+      - name: Native developer helper contracts
+        if: runner.os == 'Linux'
+        run: |
+          bash rust/tooling/ci-command.sh cargo fmt --manifest-path rust/devtools/Cargo.toml --check
+          bash rust/tooling/ci-command.sh cargo clippy --locked --manifest-path rust/devtools/Cargo.toml --all-targets -- -D warnings
+          bash rust/tooling/ci-command.sh cargo test --locked --manifest-path rust/devtools/Cargo.toml
+      - name: Windows embedded playback window and null-sink smoke
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./rust/desktop-spike/ci/windows-smoke.ps1 -Evidence rust-playback-evidence
+      - name: Windows native developer helper contracts
+        if: runner.os == 'Windows' && matrix.scale == '1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./rust/desktop-spike/ci/checked.ps1
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'rust-playback-evidence'
+          . ./rust/packaging/native_font_headers.ps1
+          Set-DouyinNativeFontHeaders -ManifestPath rust/devtools/Cargo.toml -Evidence $evidence -Target x86_64-pc-windows-msvc
+          Invoke-DouyinChecked 'Developer helper formatting' { & cargo fmt --manifest-path rust/devtools/Cargo.toml --check } $evidence
+          Invoke-DouyinChecked 'Developer helper clippy' { & cargo clippy --locked --manifest-path rust/devtools/Cargo.toml --all-targets -- -D warnings } $evidence
+          Invoke-DouyinChecked 'Developer helper contracts' { & cargo test --locked --manifest-path rust/devtools/Cargo.toml } $evidence
+      - name: Preserve playback evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-playback-${{ matrix.os }}-${{ matrix.scale }}
+          path: rust-playback-evidence/
+          if-no-files-found: warn
+
+# These are feasibility/runtime gates while the full port is in progress.
+# They do not replace the application parity, model, GUI or cutover gates.

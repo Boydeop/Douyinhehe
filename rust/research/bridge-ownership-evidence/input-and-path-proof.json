@@ -1,0 +1,85 @@
+{
+  "backup": "/workspace/scratch/bridge-ownership-backup-20261212T155815Z",
+  "crates": [
+    {
+      "crate": "domain-rs",
+      "cases": 1228,
+      "input_file": "/workspace/scratch/bridge-ownership-work-20261212T155815Z/inputs/domain-rs.jsonl",
+      "input_sha256": "c56c3f49a3a20331f3915a9aafa9df482816522d9116eda36417a048a07afb7b",
+      "canonical_mappings": [
+        {
+          "field": "unit",
+          "old": "domain_oracle.py",
+          "new": "rust/reference/domain_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/domain_oracle.py"
+        },
+        {
+          "field": "exports/0/file",
+          "old": "domain_oracle.py",
+          "new": "rust/reference/domain_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/domain_oracle.py"
+        }
+      ]
+    },
+    {
+      "crate": "storage-identity-rs",
+      "cases": 224,
+      "input_file": "/workspace/scratch/bridge-ownership-work-20261212T155815Z/inputs/storage-identity-rs.jsonl",
+      "input_sha256": "96c01948517e217e59aababa16450caa9baca39e376cb494027b139cafd2eef3",
+      "canonical_mappings": [
+        {
+          "field": "unit",
+          "old": "storage_identity_oracle.py",
+          "new": "rust/reference/storage_identity_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py"
+        },
+        {
+          "field": "exports/0/file",
+          "old": "storage_identity_oracle.py",
+          "new": "rust/reference/storage_identity_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py"
+        }
+      ]
+    },
+    {
+      "crate": "storage-project-rs",
+      "cases": 53,
+      "input_file": "/workspace/scratch/bridge-ownership-work-20261212T155815Z/inputs/storage-project-rs.jsonl",
+      "input_sha256": "0f8ac4c57e1aa3a67f77a29adf1bf0d70ec81aa10d82465fd27c61eec3c9a2ae",
+      "canonical_mappings": [
+        {
+          "field": "unit",
+          "old": "storage_project_oracle.py",
+          "new": "rust/reference/storage_project_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py"
+        },
+        {
+          "field": "exports/0/file",
+          "old": "storage_project_oracle.py",
+          "new": "rust/reference/storage_project_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py"
+        }
+      ]
+    },
+    {
+      "crate": "integrations-contract-rs",
+      "cases": 63,
+      "input_file": "/workspace/scratch/bridge-ownership-work-20261212T155815Z/inputs/integrations-contract-rs.jsonl",
+      "input_sha256": "992a445d8f711d6823aaf849b26d6ec99949daa55baf9febac300964207b8f22",
+      "canonical_mappings": [
+        {
+          "field": "unit",
+          "old": "integrations_oracle.py",
+          "new": "rust/reference/integrations_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py"
+        },
+        {
+          "field": "exports/0/file",
+          "old": "integrations_oracle.py",
+          "new": "rust/reference/integrations_oracle.py",
+          "canonical": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py"
+        }
+      ]
+    }
+  ]
+}

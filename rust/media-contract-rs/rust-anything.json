@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "rust/reference/media_contract.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "media-contract-rs",
+  "exports": [
+    {
+      "name": "media_contract",
+      "file": "rust/reference/media_contract.py",
+      "line": 11,
+      "params": [
+        {
+          "name": "payload",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

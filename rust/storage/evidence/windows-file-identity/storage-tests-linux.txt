@@ -1,0 +1,61 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling douyin_storage v0.1.0 (/workspace/Douyinhehe/rust/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.00s
+     Running unittests src/lib.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/8a794814c435cc86/out/douyin_storage-8a794814c435cc86)
+
+running 4 tests
+test files::windows_identity_tests::extended_volume_and_inode_match_cpython_with_legacy_fallbacks ... ok
+test files::windows_identity_tests::file_identity_json_keeps_full_128_bit_inode_as_an_integer ... ok
+test files::windows_identity_tests::windows_filetime_uses_unix_epoch_and_retains_pre_epoch_values ... ok
+test credentials::tests::save_validation_matches_original_before_backend_access ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asset_values.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/ba51b22572d8dd40/out/asset_values-ba51b22572d8dd40)
+
+running 1 test
+test asset_values_match_original_python_coercions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_normalization.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/d4e3bca68b296479/out/project_normalization-d4e3bca68b296479)
+
+running 1 test
+test project_values_match_recorded_original_conversions_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/python_store_parity.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/427a50199c5711f2/out/python_store_parity-427a50199c5711f2)
+
+running 1 test
+test store_matches_ten_recorded_original_scenarios ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/storage_contracts.rs (/workspace/scratch/rust-target/debug/build/douyin_storage/dc33b20cabae4b7c/out/storage_contracts-dc33b20cabae4b7c)
+
+running 12 tests
+test canonical_identity_preserves_python_spaces_unicode_and_exponents ... ok
+test expiry_accepts_original_python_iso_calendar_and_week_shapes ... ok
+test atomic_unicode_text_and_qsettings_import_do_not_drop_legacy_keys ... ok
+test project_equality_matches_python_without_losing_large_integer_neighbors ... ok
+test project_snapshot_and_assets_keep_newer_edits_and_old_files ... ok
+test legacy_schema_keeps_records_and_adds_only_missing_columns ... ok
+test hashing_detects_mutation_during_read_and_honors_cancellation ... ok
+test rights_expiry_hash_and_private_scrub_remain_enforced ... ok
+test durable_submission_dedup_uncertainty_and_owner_checks_survive_reopen ... ok
+test sources_products_cache_and_publications_preserve_behavior ... ok
+test render_ownership_recovery_and_retry_are_atomic ... ok
+test two_render_claimants_never_claim_the_same_row ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+   Doc-tests douyin_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

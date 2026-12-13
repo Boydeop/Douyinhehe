@@ -1,0 +1,21 @@
+{
+  "schema": "douyinhehe/asr-giant-fft-cli-boundary@1",
+  "original_twice": [
+    {
+      "kind": "ValueError",
+      "message": "Maximum allowed size exceeded"
+    },
+    {
+      "kind": "ValueError",
+      "message": "Maximum allowed size exceeded"
+    }
+  ],
+  "native": {
+    "kind": "ValueError",
+    "message": "Maximum allowed size exceeded"
+  },
+  "exact": true,
+  "native_exit": 1,
+  "output_exists": false,
+  "binary_sha256": "b077a33f57e6b4a5b8ce875d77cf52e426543471e9411c92a3f12067c96bab26"
+}

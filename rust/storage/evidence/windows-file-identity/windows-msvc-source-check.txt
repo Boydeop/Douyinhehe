@@ -1,0 +1,13 @@
+     Locking 10 packages to highest Rust 1.100.1 compatible versions
+      Adding windows-sys v0.61.2 (available: v0.101.0)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling anyhow v1.0.105
+    Checking windows-link v0.2.1
+    Checking windows-sys v0.61.2
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.230
+    Checking windows_identity_compile v0.1.0 (/tmp/windows-identity-compile)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.29s

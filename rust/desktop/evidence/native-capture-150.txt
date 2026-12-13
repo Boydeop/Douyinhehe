@@ -1,0 +1,4 @@
+   Compiling douyin_desktop v4.0.0 (/workspace/Douyinhehe/rust/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.92s
+     Running `/workspace/scratch/desktop-full-target/debug/examples/native-smoke`
+Rust native desktop capture success=true captures=54/54 pixels_per_point=1.500 null_audio=true output=/workspace/scratch/rust-desktop-ui-final-150 failure=

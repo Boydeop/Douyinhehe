@@ -1,0 +1,11 @@
+usage: DouyinhehePro [-h] [--self-test] [--ui-smoke-test] [--ocr-self-test]
+                     [--render-self-test] [--version] [--doctor]
+
+options:
+  -h, --help          show this help message and exit
+  --self-test         Check packaged dependencies, then exit
+  --ui-smoke-test     Construct UI and check navigation offscreen
+  --ocr-self-test     Run bundled OCR offline inference test
+  --render-self-test  Render one synthetic clip using bundled FFmpeg
+  --version           Print application version
+  --doctor            Check downloader and local video tools

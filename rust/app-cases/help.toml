@@ -1,0 +1,8 @@
+bin.name = "DouyinhehePro"
+args = ["--help"]
+env.add.DOUYINHEHE_HOME = "/workspace/scratch/rust-cli-oracle"
+env.add.QT_QPA_PLATFORM = "offscreen"
+env.add.XDG_CACHE_HOME = "/workspace/scratch/rust-cli-oracle/cache"
+env.add.XDG_CONFIG_HOME = "/workspace/scratch/rust-cli-oracle/config"
+status.code = 0
+fs.sandbox = true

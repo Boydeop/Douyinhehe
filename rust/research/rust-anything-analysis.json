@@ -1,0 +1,815 @@
+{
+  "schema": "rust-anything/analyze@1",
+  "language": "python",
+  "summary": {
+    "packages": 1,
+    "source_files": 57,
+    "test_files": 28,
+    "ui_files": 0,
+    "loc": 7683,
+    "units": 4,
+    "ready": 1,
+    "caution": 3,
+    "blocked": 0,
+    "keep": 0,
+    "parse_errors": 0
+  },
+  "packages": [
+    {
+      "name": "douyinhehe",
+      "dir": "",
+      "order": 1,
+      "runtime": "portable",
+      "workspace_deps": [],
+      "test_files": 28,
+      "units": [
+        "launcher.py",
+        "scripts/",
+        "src/douyinhehe/",
+        "src/douyinhehe/controllers/"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "launcher.py",
+      "package": "douyinhehe",
+      "files": [
+        "launcher.py"
+      ],
+      "loc": 4,
+      "wave": 1,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "src/douyinhehe/"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 0,
+      "density": 0.0,
+      "priority": 58,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/douyinhehe/`: port it first, or port them together."
+      ]
+    },
+    {
+      "id": "scripts/",
+      "package": "douyinhehe",
+      "files": [
+        "scripts/benchmark_history_discovery.py",
+        "scripts/benchmark_overlay_queries.py",
+        "scripts/benchmark_task_resources.py",
+        "scripts/ci_check.py",
+        "scripts/f2_worker.py"
+      ],
+      "loc": 475,
+      "wave": 1,
+      "readiness": 59,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 5,
+          "samples": [
+            "scripts/benchmark_overlay_queries.py:142",
+            "scripts/benchmark_task_resources.py:135",
+            "scripts/ci_check.py:10"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 8,
+          "samples": [
+            "scripts/benchmark_overlay_queries.py:31",
+            "scripts/benchmark_overlay_queries.py:32",
+            "scripts/benchmark_overlay_queries.py:33"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "scripts/benchmark_overlay_queries.py:45",
+            "scripts/benchmark_task_resources.py:80",
+            "scripts/benchmark_task_resources.py:113"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "scripts/benchmark_history_discovery.py:23"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 28,
+          "samples": [
+            "scripts/benchmark_history_discovery.py:33",
+            "scripts/benchmark_history_discovery.py:49",
+            "scripts/benchmark_history_discovery.py:66"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 8,
+          "samples": [
+            "scripts/ci_check.py:28",
+            "scripts/f2_worker.py:23",
+            "scripts/f2_worker.py:25"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/douyinhehe/"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "f2",
+        "httpx",
+        "pyside6"
+      ],
+      "direct_tests": 4,
+      "fan_in": 0,
+      "density": 8.8,
+      "priority": 70,
+      "exports": 7,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "No export can be bridged: `main` stays in Python: a command-line entry point: it stays in Python, and `app front-door` takes the command line over when the whole app moves. Porting it means adding a data-only function, an API change.",
+        "2 PyPI dependencies not in the crate table: check them by hand.",
+        "Imports `src/douyinhehe/`: port it first, or port them together.",
+        "4 test files import it directly."
+      ]
+    },
+    {
+      "id": "src/douyinhehe/",
+      "package": "douyinhehe",
+      "files": [
+        "src/douyinhehe/__init__.py",
+        "src/douyinhehe/__main__.py",
+        "src/douyinhehe/affiliate.py",
+        "src/douyinhehe/affiliate_reports.py",
+        "src/douyinhehe/app.py",
+        "src/douyinhehe/assets.py",
+        "src/douyinhehe/async_tables.py",
+        "src/douyinhehe/batch.py",
+        "src/douyinhehe/channel_settings.py",
+        "src/douyinhehe/core.py",
+        "src/douyinhehe/credentials.py",
+        "src/douyinhehe/cta_presets.py",
+        "src/douyinhehe/delivery.py",
+        "src/douyinhehe/diagnostics.py",
+        "src/douyinhehe/downloader.py",
+        "src/douyinhehe/editor_ops.py",
+        "src/douyinhehe/editor_workspace.py",
+        "src/douyinhehe/file_ops.py",
+        "src/douyinhehe/glossary.py",
+        "src/douyinhehe/logging_support.py",
+        "src/douyinhehe/media.py",
+        "src/douyinhehe/ocr_support.py",
+        "src/douyinhehe/overlay_layout.py",
+        "src/douyinhehe/postiz_contracts.py",
+        "src/douyinhehe/processes.py",
+        "src/douyinhehe/projects.py",
+        "src/douyinhehe/publisher.py",
+        "src/douyinhehe/requests.py",
+        "src/douyinhehe/resources.py",
+        "src/douyinhehe/studio_engine.py",
+        "src/douyinhehe/studio_ui.py",
+        "src/douyinhehe/submissions.py",
+        "src/douyinhehe/subtitle_qc.py",
+        "src/douyinhehe/subtitles.py",
+        "src/douyinhehe/table_models.py",
+        "src/douyinhehe/tasks.py",
+        "src/douyinhehe/theme.py",
+        "src/douyinhehe/tts_adapters.py",
+        "src/douyinhehe/ui_actions.py",
+        "src/douyinhehe/ui_theme.py",
+        "src/douyinhehe/video_geometry.py",
+        "src/douyinhehe/view_contracts.py",
+        "src/douyinhehe/workers.py"
+      ],
+      "loc": 6444,
+      "wave": 0,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 51,
+          "samples": [
+            "src/douyinhehe/app.py:382",
+            "src/douyinhehe/assets.py:57",
+            "src/douyinhehe/batch.py:289"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 23,
+          "samples": [
+            "src/douyinhehe/affiliate_reports.py:34",
+            "src/douyinhehe/batch.py:32",
+            "src/douyinhehe/batch.py:162"
+          ]
+        },
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 22,
+          "samples": [
+            "src/douyinhehe/app.py:245",
+            "src/douyinhehe/batch.py:289",
+            "src/douyinhehe/cta_presets.py:29"
+          ]
+        },
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/douyinhehe/app.py:263"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 139,
+          "samples": [
+            "src/douyinhehe/app.py:66",
+            "src/douyinhehe/app.py:315",
+            "src/douyinhehe/app.py:381"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 25,
+          "samples": [
+            "src/douyinhehe/app.py:46",
+            "src/douyinhehe/app.py:72",
+            "src/douyinhehe/channel_settings.py:23"
+          ]
+        },
+        {
+          "risk": "division-semantics",
+          "severity": "medium",
+          "count": 25,
+          "samples": [
+            "src/douyinhehe/batch.py:188",
+            "src/douyinhehe/editor_ops.py:141",
+            "src/douyinhehe/editor_ops.py:142"
+          ]
+        },
+        {
+          "risk": "generators",
+          "severity": "medium",
+          "count": 8,
+          "samples": [
+            "src/douyinhehe/batch.py:246",
+            "src/douyinhehe/core.py:160",
+            "src/douyinhehe/submissions.py:72"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "src/douyinhehe/__main__.py:95",
+            "src/douyinhehe/core.py:28",
+            "src/douyinhehe/core.py:29"
+          ]
+        },
+        {
+          "risk": "concurrency",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "src/douyinhehe/batch.py:243",
+            "src/douyinhehe/processes.py:26",
+            "src/douyinhehe/processes.py:128"
+          ]
+        },
+        {
+          "risk": "integer-semantics",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/douyinhehe/file_ops.py:88"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 322,
+          "samples": [
+            "src/douyinhehe/__main__.py:18",
+            "src/douyinhehe/__main__.py:45",
+            "src/douyinhehe/__main__.py:58"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 82,
+          "samples": [
+            "src/douyinhehe/app.py:80",
+            "src/douyinhehe/app.py:81",
+            "src/douyinhehe/app.py:351"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 29,
+          "samples": [
+            "src/douyinhehe/assets.py:57",
+            "src/douyinhehe/core.py:33",
+            "src/douyinhehe/core.py:61"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/douyinhehe/controllers/"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "faster-whisper",
+        "google",
+        "httpx",
+        "keyring",
+        "pil",
+        "pyside6",
+        "pyttsx3",
+        "rapidocr",
+        "yt-dlp"
+      ],
+      "direct_tests": 28,
+      "fan_in": 3,
+      "density": 4.2,
+      "priority": 27,
+      "exports": 165,
+      "bridgeable": 81,
+      "parse_errors": 0,
+      "notes": [
+        "7 PyPI dependencies not in the crate table: check them by hand.",
+        "Import cycle with src/douyinhehe/controllers/: port them together.",
+        "Imports `src/douyinhehe/controllers/`: port it first, or port them together.",
+        "28 test files import it directly.",
+        "Status caution: listed under start here only because fewer than three units are ready. Read its risks before you pick it."
+      ]
+    },
+    {
+      "id": "src/douyinhehe/controllers/",
+      "package": "douyinhehe",
+      "files": [
+        "src/douyinhehe/controllers/__init__.py",
+        "src/douyinhehe/controllers/affiliate.py",
+        "src/douyinhehe/controllers/batch.py",
+        "src/douyinhehe/controllers/delivery.py",
+        "src/douyinhehe/controllers/download.py",
+        "src/douyinhehe/controllers/publish.py",
+        "src/douyinhehe/controllers/settings.py",
+        "src/douyinhehe/controllers/subtitles.py"
+      ],
+      "loc": 760,
+      "wave": 0,
+      "readiness": 55,
+      "status": "caution",
+      "bridge": "pyo3",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "src/douyinhehe/controllers/download.py:167",
+            "src/douyinhehe/controllers/download.py:184"
+          ]
+        },
+        {
+          "risk": "unordered-iteration",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "src/douyinhehe/controllers/publish.py:151",
+            "src/douyinhehe/controllers/publish.py:152"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 26,
+          "samples": [
+            "src/douyinhehe/controllers/affiliate.py:33",
+            "src/douyinhehe/controllers/batch.py:52",
+            "src/douyinhehe/controllers/batch.py:64"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 36,
+          "samples": [
+            "src/douyinhehe/controllers/affiliate.py:34",
+            "src/douyinhehe/controllers/affiliate.py:38",
+            "src/douyinhehe/controllers/affiliate.py:68"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 13,
+          "samples": [
+            "src/douyinhehe/controllers/affiliate.py:19",
+            "src/douyinhehe/controllers/batch.py:24",
+            "src/douyinhehe/controllers/batch.py:26"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "src/douyinhehe/controllers/affiliate.py:49",
+            "src/douyinhehe/controllers/publish.py:135",
+            "src/douyinhehe/controllers/publish.py:176"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/douyinhehe/"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "pyside6"
+      ],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 2.2,
+      "priority": 51,
+      "exports": 7,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "No export can be bridged as it is: `bridge` names each export's reason; porting means an API change.",
+        "1 PyPI dependency not in the crate table: check it by hand.",
+        "Import cycle with src/douyinhehe/: port them together.",
+        "Imports `src/douyinhehe/`: port it first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    }
+  ],
+  "start_here": [
+    "src/douyinhehe/"
+  ],
+  "dependencies": [
+    {
+      "name": "pyside6",
+      "used_by": 3,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "f2",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "faster-whisper",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "google",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "keyring",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "pyttsx3",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "rapidocr",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "yt-dlp",
+      "used_by": 1,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "pil",
+      "used_by": 1,
+      "crates": "image",
+      "fit": "partial",
+      "note": ""
+    },
+    {
+      "name": "httpx",
+      "used_by": 2,
+      "crates": "reqwest",
+      "fit": "good",
+      "note": ""
+    }
+  ],
+  "whole_app": {
+    "shape": "cli",
+    "entry_points": [
+      {
+        "kind": "cli",
+        "path": "douyinhehe.__main__:main",
+        "name": "douyinhehe",
+        "evidence": "pyproject.toml scripts"
+      },
+      {
+        "kind": "cli",
+        "path": "launcher.py",
+        "evidence": "`if __name__ == \"__main__\"` at launcher.py:4"
+      },
+      {
+        "kind": "cli",
+        "path": "scripts/benchmark_history_discovery.py",
+        "evidence": "`if __name__ == \"__main__\"` at scripts/benchmark_history_discovery.py:96"
+      },
+      {
+        "kind": "cli",
+        "path": "scripts/benchmark_overlay_queries.py",
+        "evidence": "`if __name__ == \"__main__\"` at scripts/benchmark_overlay_queries.py:154"
+      },
+      {
+        "kind": "cli",
+        "path": "scripts/benchmark_task_resources.py",
+        "evidence": "`if __name__ == \"__main__\"` at scripts/benchmark_task_resources.py:145"
+      },
+      {
+        "kind": "cli",
+        "path": "scripts/ci_check.py",
+        "evidence": "`if __name__ == \"__main__\"` at scripts/ci_check.py:27"
+      },
+      {
+        "kind": "cli",
+        "path": "scripts/f2_worker.py",
+        "evidence": "`if __name__ == \"__main__\"` at scripts/f2_worker.py:94"
+      },
+      {
+        "kind": "cli",
+        "path": "src/douyinhehe/__main__.py",
+        "evidence": "`if __name__ == \"__main__\"` at src/douyinhehe/__main__.py:165"
+      }
+    ],
+    "dependencies": [
+      {
+        "name": "pyside6",
+        "names": [
+          "pyside6"
+        ],
+        "declared": false,
+        "used_by": 3,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "f2",
+        "names": [
+          "f2"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "faster-whisper",
+        "names": [
+          "faster-whisper"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "google",
+        "names": [
+          "google"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "keyring",
+        "names": [
+          "keyring"
+        ],
+        "declared": true,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "pyttsx3",
+        "names": [
+          "pyttsx3"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "rapidocr",
+        "names": [
+          "rapidocr"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "yt-dlp",
+        "names": [
+          "yt-dlp"
+        ],
+        "declared": false,
+        "used_by": 1,
+        "crates": null,
+        "fit": "unknown",
+        "note": ""
+      },
+      {
+        "name": "pillow",
+        "names": [
+          "pil",
+          "pillow"
+        ],
+        "declared": true,
+        "used_by": 1,
+        "crates": "image",
+        "fit": "partial",
+        "note": ""
+      },
+      {
+        "name": "httpx",
+        "names": [
+          "httpx"
+        ],
+        "declared": true,
+        "used_by": 2,
+        "crates": "reqwest",
+        "fit": "good",
+        "note": ""
+      }
+    ],
+    "pieces": [
+      {
+        "wave": 0,
+        "units": [
+          "src/douyinhehe/",
+          "src/douyinhehe/controllers/"
+        ],
+        "loc": 7204,
+        "tangled": true
+      },
+      {
+        "wave": 1,
+        "units": [
+          "launcher.py"
+        ],
+        "loc": 4,
+        "tangled": false
+      },
+      {
+        "wave": 1,
+        "units": [
+          "scripts/"
+        ],
+        "loc": 475,
+        "tangled": false
+      }
+    ],
+    "decisions": [
+      {
+        "id": "D1",
+        "topic": "shape",
+        "question": "The app is a cli, entered through douyinhehe (douyinhehe.__main__:main), launcher.py, scripts/benchmark_history_discovery.py, scripts/benchmark_overlay_queries.py, scripts/benchmark_task_resources.py, scripts/ci_check.py, scripts/f2_worker.py, src/douyinhehe/__main__.py. Port every entry point, in that shape?",
+        "recommendation": "Yes: a clap front door (`app front-door`) takes every command over first"
+      },
+      {
+        "id": "D2",
+        "topic": "dependency pyside6",
+        "question": "Which crate replaces pyside6 (used by 3 units)?",
+        "recommendation": "Research it against primary sources into rust/research/pyside6.md before porting what uses it"
+      },
+      {
+        "id": "D3",
+        "topic": "dependency f2",
+        "question": "Which crate replaces f2 (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/f2.md before porting what uses it"
+      },
+      {
+        "id": "D4",
+        "topic": "dependency faster-whisper",
+        "question": "Which crate replaces faster-whisper (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/faster-whisper.md before porting what uses it"
+      },
+      {
+        "id": "D5",
+        "topic": "dependency google",
+        "question": "Which crate replaces google (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/google.md before porting what uses it"
+      },
+      {
+        "id": "D6",
+        "topic": "dependency keyring",
+        "question": "Which crate replaces keyring (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/keyring.md before porting what uses it"
+      },
+      {
+        "id": "D7",
+        "topic": "dependency pyttsx3",
+        "question": "Which crate replaces pyttsx3 (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/pyttsx3.md before porting what uses it"
+      },
+      {
+        "id": "D8",
+        "topic": "dependency rapidocr",
+        "question": "Which crate replaces rapidocr (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/rapidocr.md before porting what uses it"
+      },
+      {
+        "id": "D9",
+        "topic": "dependency yt-dlp",
+        "question": "Which crate replaces yt-dlp (used by 1 unit)?",
+        "recommendation": "Research it against primary sources into rust/research/yt-dlp.md before porting what uses it"
+      },
+      {
+        "id": "D10",
+        "topic": "dependency pillow",
+        "question": "pillow maps to image only in part (used by 1 unit). Use it?",
+        "recommendation": "Use image, and record cases for the behavior it does not cover"
+      },
+      {
+        "id": "D11",
+        "topic": "tangled units",
+        "question": "src/douyinhehe/, src/douyinhehe/controllers/ import each other (7204 lines). Port them as one piece?",
+        "recommendation": "Yes: one piece in wave 0, no glue between its parts"
+      }
+    ]
+  }
+}

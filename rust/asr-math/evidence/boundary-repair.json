@@ -1,0 +1,46 @@
+{
+  "schema": "douyinhehe/asr-math-boundary-repair@1",
+  "library_sha256": "f3004c915a3cf5b43ca714ad5d483e7006d7b88355e71093f80df4e09d519512",
+  "oracle_sha256": "70b4dc8320718b47c3c4b178b989da536a3f5c93c6b4509eb4a81a75edfc14b0",
+  "cases": [
+    {
+      "case": "mel_frequency_capacity",
+      "config": {
+        "feature_size": 1152921504606846976,
+        "n_fft": 1
+      },
+      "status": 1,
+      "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+      "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+    },
+    {
+      "case": "hann_capacity",
+      "config": {
+        "feature_size": 0,
+        "n_fft": 18446744073709551615
+      },
+      "status": 1,
+      "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"Maximum allowed size exceeded\"}}\n",
+      "stderr": "ValueError: Maximum allowed size exceeded\n"
+    },
+    {
+      "case": "broadcast_output_capacity",
+      "config": null,
+      "status": 1,
+      "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+      "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+    },
+    {
+      "case": "extract_frequency_capacity",
+      "config": {
+        "feature_size": 1152921504606846976,
+        "n_fft": 1
+      },
+      "status": 1,
+      "stdout": "{\"error\":{\"kind\":\"ValueError\",\"message\":\"array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\"}}\n",
+      "stderr": "ValueError: array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size.\n"
+    }
+  ],
+  "passed": true,
+  "scope": "four concrete independent capacity panic regressions; original error messages independently verified; no oversized buffers allocated"
+}

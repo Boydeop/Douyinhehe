@@ -1,0 +1,4 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Checking douyin_ct2_engine v0.1.0 (/workspace/Douyinhehe/rust/ct2-engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.83s

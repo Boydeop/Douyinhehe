@@ -1,0 +1,51 @@
+[
+  {
+    "crate": "affiliate-metrics-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/metrics_oracle.py",
+    "case_objects": 331
+  },
+  {
+    "crate": "domain-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/domain_oracle.py",
+    "case_objects": 1228
+  },
+  {
+    "crate": "storage-identity-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py",
+    "case_objects": 224
+  },
+  {
+    "crate": "storage-project-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py",
+    "case_objects": 53
+  },
+  {
+    "crate": "media-contract-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/media_contract.py",
+    "case_objects": 261
+  },
+  {
+    "crate": "integrations-contract-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py",
+    "case_objects": 63
+  },
+  {
+    "crate": "runtime-redact-rs",
+    "canonical_root": "/workspace/Douyinhehe",
+    "included": true,
+    "absolute_original_unit": "/workspace/Douyinhehe/src/douyinhehe/logging_support.py",
+    "case_objects": 239
+  }
+]

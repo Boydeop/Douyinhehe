@@ -1,0 +1,39 @@
+{
+  "schema": "douyinhehe/native-asr-math-integration-evidence@1",
+  "recorded_utc": "2026-12-12T15:46:04.800412+00:00",
+  "binary": "/workspace/scratch/douyin-asr-target/debug/asr_oracle",
+  "binary_sha256": "fbfd012944ed11940310025fd27d38fe57f440179fceaf08bcae2505343f3567",
+  "source_sha256": {
+    "rust/media/src/models/asr.rs": "dc4e2d38c6035f82b6d2af588e0da6921194c65a2e7696c9234f7d90c94e9eda",
+    "rust/media/src/models.rs": "064273b30eae2c6cfee3a34cc0e75a85c12285bedd09453fa3118526d3b93f8a",
+    "rust/media/src/bin/asr_oracle.rs": "6c80ed4c0a069786d4290a360610241fd4f818a3c53bb2bd643b7e50f6e8ce51",
+    "rust/media/Cargo.toml": "e190df3d68783d01a58d7595dfa0fbefc6c7b7a3a8d3295e3b4ec9c9b15e1a71",
+    "rust/media/Cargo.lock": "4e1196b58497ee638a5a0b1c5b3d72f00dc97d9c0d732a28392abe92002f3d81",
+    "rust/asr-math/src/lib.rs": "f3004c915a3cf5b43ca714ad5d483e7006d7b88355e71093f80df4e09d519512",
+    "rust/reference/asr_feature_compare.py": "2ba1e206520c45fbde6788fc3ffcc58d794683e21986a5b8105307b5140e6088"
+  },
+  "tests": {
+    "passed": 10,
+    "failed": 0,
+    "ignored": 0
+  },
+  "clippy": "native-asr all-targets -D warnings",
+  "feature_comparison": {
+    "original_runs_each": 2,
+    "native_runs_each": 2,
+    "different_bits": 0,
+    "original_runtime": "/workspace/scratch/asr-oracle-compat/bin/python",
+    "reference_driver": "rust/reference/asr_feature_compare.py",
+    "config": "default",
+    "inputs": "/workspace/scratch/asr-mandarin-fixtures",
+    "native_path": "real FFmpeg decode + Silero VAD + reviewed native feature math",
+    "diagnostic_tensor_injection": false
+  },
+  "not_acceptance": [
+    "runner official model SRT/error corpus",
+    "Windows asset loading/tensor/inference",
+    "GPU",
+    "all malformed-model config parity"
+  ],
+  "unresolved": "n_fft=usizeMAX final ValueError message differs; see unresolved-giant-nfft.json"
+}

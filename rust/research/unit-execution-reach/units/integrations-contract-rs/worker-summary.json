@@ -1,0 +1,15 @@
+{
+  "replay_sha256": "0c11d43a158d6d9de783799e8dc77d6260e40cd109200c0bbeaa173bf598d056",
+  "replay_uncompressed_sha256": "0df15635ca621dab50212dbb3be9e2086905c62bf9ee8ad59d835ee698364913",
+  "crate": "integrations-contract-rs",
+  "case_count": 63,
+  "validated_count": 63,
+  "driver_sha256": "b86034eea5bbc909df464fb8eb74fead0af7ab48f102a9c0b1433b9c461512c3",
+  "cases_file_sha256": "394b6db18b85adb5024ddfa45b676832d61dbe8bd544f3ddb6267d36652f7d57",
+  "sources_changed": [],
+  "context": "Original URL/receipt/Qt form/Gemini/submission orchestration with fake Client/Store/cache boundaries; no real HTTP/Store SQL inferred.",
+  "scratch_cwd": "/workspace/scratch/unit-reach-review-current/workers/integrations-contract-rs/cwd",
+  "pin": null,
+  "import_call_events_suppressed": 19,
+  "failures": []
+}

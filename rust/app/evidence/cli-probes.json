@@ -1,0 +1,13 @@
+{
+  "reference": "80ede5664f4b3b0d37368019853272dd572626df",
+  "probes": 67,
+  "matched": 67,
+  "differences": [],
+  "scope": "CLI flag order/abbreviations/help/errors/version only; not native GUI/model parity",
+  "binary": "/workspace/Douyinhehe/rust/app/target/debug/douyinhehepro",
+  "silent_ui_smoke": {
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0
+  }
+}

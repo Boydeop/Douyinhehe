@@ -1,0 +1,162 @@
+{
+  "schema": "douyinhehe/bridge-ownership-metadata@1",
+  "backup": "/workspace/scratch/bridge-ownership-backup-20261212T155815Z",
+  "work": "/workspace/scratch/bridge-ownership-work-20261212T155815Z",
+  "four_bridges": [
+    {
+      "crate": "domain-rs",
+      "cases": 1228,
+      "case_bytes_unchanged_after_gate": true,
+      "normal_build_passed": true,
+      "normal_gate_passed": true,
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      },
+      "held_out": "44 fresh and 50 perturbed inputs match the original (seed 133821735, 0.5s)",
+      "bench": [
+        {
+          "fn": "domain",
+          "cases": 1228,
+          "original_ns": 215672.6767108317,
+          "rust_ns": 32260.67223192403,
+          "speedup": 6.685312542787301
+        }
+      ]
+    },
+    {
+      "crate": "storage-identity-rs",
+      "cases": 224,
+      "case_bytes_unchanged_after_gate": true,
+      "normal_build_passed": true,
+      "normal_gate_passed": true,
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      },
+      "held_out": "nothing new to try (0.1s): every input it generated is already in the recording, so only the recorded cases were checked",
+      "bench": [
+        {
+          "fn": "identity",
+          "cases": 224,
+          "original_ns": 3488.781371986858,
+          "rust_ns": 3426.264419151125,
+          "speedup": 1.0182463888327749
+        }
+      ]
+    },
+    {
+      "crate": "storage-project-rs",
+      "cases": 53,
+      "case_bytes_unchanged_after_gate": true,
+      "normal_build_passed": true,
+      "normal_gate_passed": true,
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      },
+      "held_out": "nothing new to try (0.1s): every input it generated is already in the recording, so only the recorded cases were checked",
+      "bench": [
+        {
+          "fn": "normalize",
+          "cases": 53,
+          "original_ns": 2991.55922007614,
+          "rust_ns": 8122.667965220715,
+          "speedup": 0.3682976126668316
+        }
+      ]
+    },
+    {
+      "crate": "integrations-contract-rs",
+      "cases": 63,
+      "case_bytes_unchanged_after_gate": true,
+      "normal_build_passed": true,
+      "normal_gate_passed": true,
+      "comparison": {
+        "float_tolerance": null,
+        "ignore_key_order": false,
+        "messages": true,
+        "unchecked_messages": 0,
+        "known_diffs": 0,
+        "dropped": 0
+      },
+      "held_out": "nothing new to try (0.1s): every input it generated is already in the recording, so only the recorded cases were checked",
+      "bench": [
+        {
+          "fn": "contract",
+          "cases": 63,
+          "original_ns": 257108.56044454323,
+          "rust_ns": 22041.7820473982,
+          "speedup": 11.664599527010212
+        }
+      ]
+    }
+  ],
+  "app_inventory": [
+    {
+      "crate": "affiliate-metrics-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/metrics_oracle.py",
+      "case_objects": 331
+    },
+    {
+      "crate": "domain-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/domain_oracle.py",
+      "case_objects": 1228
+    },
+    {
+      "crate": "storage-identity-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_identity_oracle.py",
+      "case_objects": 224
+    },
+    {
+      "crate": "storage-project-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/storage_project_oracle.py",
+      "case_objects": 53
+    },
+    {
+      "crate": "media-contract-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/media_contract.py",
+      "case_objects": 261
+    },
+    {
+      "crate": "integrations-contract-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/rust/reference/integrations_oracle.py",
+      "case_objects": 63
+    },
+    {
+      "crate": "runtime-redact-rs",
+      "canonical_root": "/workspace/Douyinhehe",
+      "included": true,
+      "absolute_original_unit": "/workspace/Douyinhehe/src/douyinhehe/logging_support.py",
+      "case_objects": 239
+    }
+  ],
+  "visible_units": 7,
+  "no_original_port_or_case_logic_changes": true,
+  "no_decisions_bindings_waivers_known_diffs_edited": true,
+  "registry_export_reduction_claim": false
+}

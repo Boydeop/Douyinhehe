@@ -1,0 +1,45 @@
+from pathlib import Path
+import sys,json,struct,importlib.util,hashlib,ast,dataclasses,os
+repo=Path('/workspace/Douyinhehe');work=Path('/workspace/scratch/bridge-ownership-work-latest.txt').read_text().strip();work=Path(work)
+backup=Path(json.loads((work/'preparation.json').read_text())['backup'])
+name,phase=sys.argv[1:]
+saved=backup/'crates'/name;current=repo/'rust'/name
+old=[json.loads(row) for row in (saved/'cases.jsonl').read_text().split('\n') if row.strip()]
+new=[json.loads(row) for row in (current/'cases.jsonl').read_text().split('\n') if row.strip()]
+assert len(old)==len(new),(name,'count',len(old),len(new))
+def module(path,label):
+ spec=importlib.util.spec_from_file_location(label,path);m=importlib.util.module_from_spec(spec);sys.modules[label]=m;spec.loader.exec_module(m);return m
+codec=module(current/'.rust-anything/driver.py','ownership_codec_'+name.replace('-','_'))
+def ast_func(path,fn):
+ tree=ast.parse(path.read_text());return ast.dump(next(node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name==fn),include_attributes=False)
+for fn in ['enc','enc_str','standard_value','dec','dataclass_named']:
+ assert ast_func(saved/'.rust-anything/driver.py',fn)==ast_func(current/'.rust-anything/driver.py',fn),(name,'codec function changed',fn)
+config=json.loads((current/'rust-anything.json').read_text());original=(current/config['root']/config['unit']).resolve();codec.load(str(original))
+def freeze(v):
+ if v is None:return ('none',)
+ if type(v) is bool:return ('bool',v)
+ if type(v) is int:return ('int',str(v))
+ if type(v) is float:return ('float64-bits',struct.pack('>d',v).hex())
+ if isinstance(v,str):return ('str-codepoints',tuple(map(ord,v)))
+ if isinstance(v,bytes):return ('bytes',v.hex())
+ if isinstance(v,list):return ('list',tuple(freeze(x) for x in v))
+ if isinstance(v,tuple):return ('tuple',tuple(freeze(x) for x in v))
+ if isinstance(v,dict):return ('ordered-dict',tuple((freeze(k),freeze(x)) for k,x in v.items()))
+ if isinstance(v,(set,frozenset)):return (type(v).__name__,tuple(sorted((freeze(x) for x in v),key=repr)))
+ if isinstance(v,os.PathLike):return ('path',freeze(os.fspath(v)))
+ if dataclasses.is_dataclass(v):return ('dataclass',type(v).__module__,type(v).__qualname__,tuple((f.name,freeze(getattr(v,f.name))) for f in dataclasses.fields(v)))
+ if hasattr(v,'__dict__'):return ('object',type(v).__module__,type(v).__qualname__,freeze(vars(v)))
+ raise AssertionError(('unhandled decoded comparison type',type(v).__module__,type(v).__qualname__))
+for index,(before,after) in enumerate(zip(old,new)):
+ # First compare all transport fields, insertion order and scalar types exactly;
+ # then use the reviewed driver's decoder and compare decoded typed values.
+ assert freeze(before)==freeze(after),(name,index,'transport record changed')
+ assert freeze(codec.dec(before))==freeze(codec.dec(after)),(name,index,'decoded input/result/post-state changed')
+assert (current/'src/port.rs').read_bytes()==(saved/'src/port.rs').read_bytes(),(name,'port source changed')
+item=next(x for x in json.loads((backup/'backup-manifest.json').read_text())['crates'] if x['crate']==name)
+for source in item['originals']:
+ assert hashlib.sha256(Path(source['canonical']).read_bytes()).hexdigest()==source['sha256'],(name,'original source changed',source)
+path=work/phase/name;path.mkdir(parents=True,exist_ok=True)
+for file in ['cases.jsonl','recorded-from.json','rust-anything.json']:(path/file).write_bytes((current/file).read_bytes())
+report={'crate':name,'phase':phase,'cases':len(new),'all_ordered_transport_fields_identical':True,'all_decoded_inputs_answers_poststate_bit_identical':True,'reviewed_codec_ast_identical':True,'port_source_unchanged':True,'all_original_source_hashes_unchanged':True,'cases_bytes_identical':(saved/'cases.jsonl').read_bytes()==(current/'cases.jsonl').read_bytes(),'cases_sha256':hashlib.sha256((current/'cases.jsonl').read_bytes()).hexdigest()}
+(path/'comparison.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

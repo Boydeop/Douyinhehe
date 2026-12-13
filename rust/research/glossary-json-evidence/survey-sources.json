@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "pydantic/jiter",
+    "commit": "d430e2994de9cc28e6e4f2b919417c46fd8f1e67",
+    "path": "crates/jiter/src/errors.rs",
+    "url": "https://raw.githubusercontent.com/pydantic/jiter/d430e2994de9cc28e6e4f2b919417c46fd8f1e67/crates/jiter/src/errors.rs",
+    "sha256": "31e39ec4e58eb98a5070469e3048f2abd9dce0aadd56f5aa1bd96f75c53fd74a"
+  },
+  {
+    "repo": "pydantic/jiter",
+    "commit": "d430e2994de9cc28e6e4f2b919417c46fd8f1e67",
+    "path": "crates/jiter/src/jiter.rs",
+    "url": "https://raw.githubusercontent.com/pydantic/jiter/d430e2994de9cc28e6e4f2b919417c46fd8f1e67/crates/jiter/src/jiter.rs",
+    "sha256": "6876176971fd2c95f8cf279879d35e4e402fe9dead67be67f6fbfced9bb5686c"
+  },
+  {
+    "repo": "RustPython/RustPython",
+    "commit": "ae70461f6e31c00357fe7456e79f874b8f763f68",
+    "path": "crates/stdlib/src/json.rs",
+    "url": "https://raw.githubusercontent.com/RustPython/RustPython/ae70461f6e31c00357fe7456e79f874b8f763f68/crates/stdlib/src/json.rs",
+    "sha256": "8d8ceef32a027918635e03fb45fbf834142a115b741a17b4d9bac9bf32d73557"
+  },
+  {
+    "repo": "RustPython/RustPython",
+    "commit": "ae70461f6e31c00357fe7456e79f874b8f763f68",
+    "path": "crates/common/src/json.rs",
+    "url": "https://raw.githubusercontent.com/RustPython/RustPython/ae70461f6e31c00357fe7456e79f874b8f763f68/crates/common/src/json.rs",
+    "sha256": "70728f3dc5edb7615ffc71fb3479f84e68cf6cea006cac0e7e53a84cb49ab37a"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "scope": "Windows AMD64 COFF cross-link executed on Linux; the produced probe DLL was not loaded or executed",
+  "failed_windows_check": 150818772289,
+  "original_failure": "LNK2019 for 24 references after the import library path was resolved",
+  "pinned_input_dll_sha256": "00d677b8eec690ee20fb9415c148f97f13398ca80d29a73ee3f18fa7b7bf04e0",
+  "full_pe_exports": 13916,
+  "archive_generator": "Rust toolchain rust-lld -flavor link /lib",
+  "probe_obj_sha256": "cd7f4558b30539ffca2b83ae321750f991dd5d2e35d76ffaace710a6df07937c",
+  "import_lib_sha256": "e0c1a9aa24201caf4b475ce280041c65249006a20bc6c813e6ff019a3ff19272",
+  "probe_dll_sha256": "344b26d04dcd2ccfbd5c315f9aa462f0288925d98f3970f48bbc47f5c5d286b4",
+  "probe_imports": [
+    "DLL Name: ctranslate2.dll",
+    "?set_device_index@ctranslate2@@YAXW4Device@1@H@Z",
+    "?set_random_seed@ctranslate2@@YAXI@Z"
+  ]
+}

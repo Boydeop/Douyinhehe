@@ -1,0 +1,70 @@
+{
+  "communicate": [
+    {
+      "seconds": 0.1585,
+      "peak_bytes": 33609541,
+      "returned_bytes": 16777216
+    },
+    {
+      "seconds": 0.101,
+      "peak_bytes": 33637443,
+      "returned_bytes": 16777216
+    },
+    {
+      "seconds": 0.0555,
+      "peak_bytes": 33637620,
+      "returned_bytes": 16777216
+    }
+  ],
+  "bounded": [
+    {
+      "seconds": 0.103,
+      "peak_bytes": 5530791,
+      "returned_bytes": 2097152
+    },
+    {
+      "seconds": 0.1016,
+      "peak_bytes": 5530463,
+      "returned_bytes": 2097152
+    },
+    {
+      "seconds": 0.1016,
+      "peak_bytes": 5530887,
+      "returned_bytes": 2097152
+    }
+  ],
+  "progress_burst": {
+    "reports": 10000,
+    "signals": 2,
+    "seconds": 0.003534,
+    "last": "9999"
+  },
+  "schema_cold": {
+    "rpc_count": 20,
+    "seconds": 0.046572
+  },
+  "schema_warm": {
+    "rpc_count": 0,
+    "seconds": 0.000124
+  },
+  "schema_force": {
+    "rpc_count": 20,
+    "seconds": 0.048252
+  },
+  "project_snapshot_500": {
+    "seconds": [
+      0.006873,
+      0.003573,
+      0.010087,
+      0.00371,
+      0.003689
+    ],
+    "median": 0.00371,
+    "json_bytes": 186004
+  },
+  "slow_project_async": {
+    "submit_seconds": 0.010974,
+    "timer_ticks": 34,
+    "max_tick_gap_seconds": 0.015684
+  }
+}

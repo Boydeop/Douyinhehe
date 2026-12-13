@@ -1,0 +1,27 @@
+{
+  "unit": "rust/reference/storage_identity_oracle.py",
+  "files": 1,
+  "fingerprint": "0a21182b846fa485",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 224,
+  "cases_hash": "8710328ba8dec20b",
+  "coverage": {
+    "lines": 5,
+    "reached": 5,
+    "files": [
+      {
+        "file": "rust/reference/storage_identity_oracle.py",
+        "lines": 5,
+        "reached": 5,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 224,
+  "dropped": 0,
+  "inapplicable": 0
+}
