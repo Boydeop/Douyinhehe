@@ -14,28 +14,27 @@ on:
   workflow_dispatch:
 concurrency:
   group: rust-asr-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   exact-mandarin-corpus:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
       CARGO_BUILD_JOBS: '2'
       CMAKE_BUILD_PARALLEL_LEVEL: '2'
       CARGO_TARGET_DIR: ${{ github.workspace }}/asr-target
-      CARGO_PROFILE_DEV_OPT_LEVEL: '1'
       HF_HUB_DISABLE_XET: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         env:
           CACHE_ON_FAILURE: 'true'
         with:
@@ -47,6 +46,20 @@ jobs:
             rust/asr-math/tools -> ../../../asr-target
           key: native-ctranslate2-4.9.1-cabi-v1
           save-if: 'true'
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ${{ runner.temp }}/ct2-wheels
+            ${{ runner.temp }}/math-wheels
+            ${{ runner.temp }}/asr-hf-cache
+          key: weighted-linux-ct2491-numpy255-${{ hashFiles('rust/reference/asr_ci_config.py') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ${{ runner.temp }}/ct2-wheels
+            ${{ runner.temp }}/math-wheels
+            ${{ runner.temp }}/asr-hf-cache
+          key: weighted-linux-pinned-assets-ct2491-numpy255-${{ hashFiles('rust/reference/asr_ci_config.py') }}
       - name: Native build and synthetic Mandarin dependencies
         run: |
           sudo apt-get update
@@ -54,6 +67,8 @@ jobs:
           mkdir -p asr-evidence
           ffmpeg -version > asr-evidence/ffmpeg-version.txt
           espeak-ng --version > asr-evidence/espeak-version.txt
+          rustc -Vv > asr-evidence/rustc-version.txt
+          rustc -Vv > asr-evidence/rustc-version.txt
       - name: Separate compatible original ASR environment
         run: |
           python -m venv asr-reference
@@ -93,20 +108,21 @@ jobs:
       - name: Check real native bridge interfaces and result ownership
         env:
           DOUYINHEHE_CT2_BRIDGE: ${{ github.workspace }}/.native/ctranslate2/libdouyin_ct2_bridge.so
-        run: cargo test --locked --manifest-path rust/ct2-engine/Cargo.toml
+        run: cargo test --locked --release --manifest-path rust/ct2-engine/Cargo.toml
       - name: Build actual native CTranslate2 ASR and run algorithm contracts
         run: |
-          cargo build --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle
-          cargo test --manifest-path rust/media/Cargo.toml --features native-asr --lib models::asr::tests
+          cargo build --locked --release --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle
+          cargo test --locked --release --manifest-path rust/media/Cargo.toml --features native-asr --lib models::asr::tests
       - name: Pin official converted Whisper model revision
         run: |
           asr-reference/bin/python - <<'PY'
           from pathlib import Path
-          import json, os, re
+          import json, os, sys
           from huggingface_hub import HfApi
-          info = HfApi().model_info('Systran/faster-whisper-tiny', files_metadata=True)
-          assert re.fullmatch('[0-9a-f]{40}', info.sha), info.sha
-          record = {'repository': 'Systran/faster-whisper-tiny', 'revision': info.sha,
+          sys.path.insert(0, "rust/reference")
+          from asr_ci_config import MODEL, pinned_model_info
+          info = pinned_model_info(HfApi())
+          record = {'repository': MODEL, 'revision': info.sha,
                     'source': 'https://huggingface.co/Systran/faster-whisper-tiny',
                     'files': [vars(row) for row in info.siblings]}
           Path('asr-evidence/model-revision.json').write_text(json.dumps(record, indent=2, default=str))
@@ -115,7 +131,7 @@ jobs:
           PY
       - name: Exercise native model download, verification and cache
         run: |
-          "$CARGO_TARGET_DIR/debug/asr_oracle" --mode download --model tiny \
+          "$CARGO_TARGET_DIR/release/asr_oracle" --mode download --model tiny \
             --revision "$ASR_MODEL_REVISION" --cache "$RUNNER_TEMP/asr-hf-cache" \
             > asr-evidence/native-model-download.json
           asr-reference/bin/python - <<'PY'
@@ -142,42 +158,10 @@ jobs:
       - name: Compare original twice and native exact SRT and Silero boundaries
         env:
           PYTHONPATH: src
-        run: |
-          asr-reference/bin/python - <<'PY'
-          from pathlib import Path
-          import json, os, subprocess, sys
-          failures = []
-          results = []
-          for mode in ('vad', 'asr'):
-              for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence'):
-                  folder = Path('asr-evidence') / mode / name
-                  command = [sys.executable, 'rust/reference/asr_parity.py',
-                      '--rust-binary', str(Path(os.environ['CARGO_TARGET_DIR']) / 'debug/asr_oracle'),
-                      '--model-dir', os.environ['ASR_MODEL_DIR'], '--audio', f'asr-evidence/audio/{name}.wav',
-                      '--vad-model', os.environ['ASR_VAD_MODEL'], '--runtime', os.environ['ASR_ORT_LIBRARY'],
-                      '--threads', '2', '--seed', '42', '--output-dir', str(folder)]
-                  if mode == 'vad': command.append('--vad-only')
-                  outcome = subprocess.run(command, check=False, timeout=1800)
-                  if mode == 'asr' and outcome.returncode:
-                      diagnostic = [sys.executable, 'rust/reference/asr_feature_compare.py',
-                          '--rust-binary', str(Path(os.environ['CARGO_TARGET_DIR']) / 'debug/asr_oracle'),
-                          '--model-dir', os.environ['ASR_MODEL_DIR'], '--audio', f'asr-evidence/audio/{name}.wav',
-                          '--vad-model', os.environ['ASR_VAD_MODEL'], '--runtime', os.environ['ASR_ORT_LIBRARY'],
-                          '--output-dir', str(Path('asr-evidence/diagnostic') / name),
-                          '--original-report', str(folder / 'asr-parity.json')]
-                      diagnostic_result = subprocess.run(diagnostic, check=False, timeout=1800)
-                      if diagnostic_result.returncode:
-                          print(f'::warning title=ASR diagnostic failed::{name}: diagnostic exit {diagnostic_result.returncode}; ordinary parity remains failed')
-                  results.append({'mode': mode, 'audio': name, 'returncode': outcome.returncode})
-                  if outcome.returncode: failures.append(f'{mode}/{name}')
-          Path('asr-evidence/summary.json').write_text(json.dumps({'cases': results, 'failures': failures}, indent=2))
-          if failures:
-              print('::error title=Native ASR parity blocked::Exact comparison failed: ' + ', '.join(failures)[:1600])
-              sys.exit(1)
-          PY
+        run: asr-reference/bin/python rust/reference/asr_linux_compare.py
       - name: Preserve exact model, audio and comparison provenance
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: rust-native-asr-parity
           path: asr-evidence/

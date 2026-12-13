@@ -18,7 +18,7 @@ permissions:
   contents: read
 concurrency:
   group: windows-weighted-asr-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   authored-audio:
     runs-on: ubuntu-24.04
@@ -26,8 +26,8 @@ jobs:
     outputs:
       corpus-sha: ${{ steps.corpus.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
       - name: Generate unchanged authored Mandarin fixtures once
@@ -60,7 +60,7 @@ jobs:
           path.write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding='utf-8')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
               stream.write(f'sha={sha(path)}\n')
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-asr-authored-audio
           path: asr-authored-audio/
@@ -78,7 +78,6 @@ jobs:
       CARGO_BUILD_JOBS: '2'
       CMAKE_BUILD_PARALLEL_LEVEL: '2'
       CARGO_INCREMENTAL: '0'
-      CARGO_PROFILE_DEV_OPT_LEVEL: '1'
       RUSTFLAGS: '-C target-feature=+crt-static'
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -86,16 +85,16 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: windows-asr-authored-audio
           path: asr-windows-evidence/audio
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - uses: dtolnay/rust-toolchain@1.100.1
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
         with:
           arch: x64
       - name: Pin actual MSVC compiler and linker
@@ -113,7 +112,7 @@ jobs:
           $sha = (Get-FileHash -Algorithm SHA256 (Join-Path $bin 'cl.exe')).Hash.ToLowerInvariant()
           "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           @{compiler=(Join-Path $bin 'cl.exe');sha256=$sha;toolset=$env:VCToolsVersion;sdk=$env:WindowsSDKVersion;rustflags=$env:RUSTFLAGS;ct2_shim_crt='separate upstream-compatible /MD'} | ConvertTo-Json | Set-Content -Encoding utf8 asr-windows-evidence/compiler.json
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         env:
           CACHE_ON_FAILURE: 'true'
         with:
@@ -125,12 +124,12 @@ jobs:
             rust/asr-math/tools -> ../../../windows-asr-target
           key: weighted-windows-ct2491-math255-static-${{ steps.compiler.outputs.sha }}
           save-if: 'true'
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ${{ runner.temp }}/windows-asr-wheels
             ${{ runner.temp }}/windows-asr-hf-cache
-          key: weighted-windows-pinned-native-wheels-ct2491-numpy255-v1
+          key: weighted-windows-pinned-assets-ct2491-numpy255-${{ hashFiles('rust/reference/asr_ci_config.py') }}
       - name: Install Windows build and audio decoding tools
         run: |
           $ErrorActionPreference = 'Stop'
@@ -166,9 +165,9 @@ jobs:
           Copy-Item (Join-Path $ct2 'ct2-runtime.json') asr-windows-evidence/native-engine.json
           Copy-Item (Join-Path $math 'asr-math-runtime.json') asr-windows-evidence/native-feature-math.json
           Set-DouyinNativeFontHeaders -ManifestPath (Join-Path $env:GITHUB_WORKSPACE 'rust/media/Cargo.toml') -Evidence asr-windows-evidence -Target $target -Features @('native-asr') | Out-Null
-          Invoke-DouyinChecked -Title 'native-bridge-ownership-tests' -Command { cargo test --locked --target $target --manifest-path rust/ct2-engine/Cargo.toml } -Evidence asr-windows-evidence
-          Invoke-DouyinChecked -Title 'native-asr-build' -Command { cargo build --locked --target $target --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle } -Evidence asr-windows-evidence
-          Invoke-DouyinChecked -Title 'native-asr-contract-tests' -Command { cargo test --locked --target $target --manifest-path rust/media/Cargo.toml --features native-asr --lib models::asr::tests -- --test-threads=1 } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'native-bridge-ownership-tests' -Command { cargo test --locked --release --target $target --manifest-path rust/ct2-engine/Cargo.toml } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'native-asr-build' -Command { cargo build --locked --release --target $target --manifest-path rust/media/Cargo.toml --features native-asr --bin asr_oracle } -Evidence asr-windows-evidence
+          Invoke-DouyinChecked -Title 'native-asr-contract-tests' -Command { cargo test --locked --release --target $target --manifest-path rust/media/Cargo.toml --features native-asr --lib models::asr::tests -- --test-threads=1 } -Evidence asr-windows-evidence
       - name: Original twice versus actual native Windows weighted ASR and Silero
         env:
           PYTHONPATH: src
@@ -177,12 +176,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           . rust/desktop-spike/ci/checked.ps1
           $python = Join-Path $env:GITHUB_WORKSPACE 'asr-windows-reference/Scripts/python.exe'
-          $binary = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/debug/asr_oracle.exe'
+          $binary = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/release/asr_oracle.exe'
           Invoke-DouyinChecked -Title 'windows-acceptance-guard-fixtures' -Command { & $python rust/reference/asr_windows_acceptance_test.py } -Evidence asr-windows-evidence
           Invoke-DouyinChecked -Title 'windows-eight-case-weighted-acceptance' -Command { & $python rust/reference/asr_windows_acceptance.py --binary $binary --evidence asr-windows-evidence --model-cache (Join-Path $env:RUNNER_TEMP 'windows-asr-hf-cache') --corpus-dir asr-windows-evidence/audio --corpus-sha $env:ASR_CORPUS_SHA } -Evidence asr-windows-evidence
       - name: Preserve raw Windows model, engine, audio and comparison evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: exact-windows-native-weighted-asr
           path: |

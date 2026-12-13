@@ -15,6 +15,8 @@ import subprocess
 import sys
 import wave
 
+from asr_ci_config import AUDIO_NAMES, CASE_TIMEOUT, DIAGNOSTIC_TIMEOUT, MODEL, SEED, THREADS, acceptance_failures, classify_case, pinned_model_info
+
 
 PINS = {
     'numpy': '2.5.5', 'faster-whisper': '1.2.1', 'ctranslate2': '4.9.1',
@@ -78,7 +80,7 @@ def verify_corpus(root, expected_sha):
         if path.is_symlink() or not path.is_file() or path.stat().st_size != record['bytes'] or digest(path) != record['sha256']:
             raise RuntimeError(f'Transferred corpus file changed: {name}')
     manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
-    expected = {f'{name}.wav' for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence')}
+    expected = {f'{name}.wav' for name in AUDIO_NAMES}
     if (set(manifest.get('files', {})) != expected or manifest.get('sample_rate') != 16000
             or manifest.get('channels') != 1 or manifest.get('sample_format') != 's16le'):
         raise RuntimeError('Authored corpus fixture set or PCM format differs')
@@ -92,30 +94,6 @@ def verify_corpus(root, expected_sha):
                 raise RuntimeError(f'Authored WAV format or duration differs: {name}')
     return {'provenance_sha256': expected_sha, 'manifest_sha256': digest(root / 'manifest.json'),
         'generator_sha256': provenance['generator_sha256'], 'files': manifest['files']}
-
-
-def classify_case(report, returncode):
-    original = report.get('original', [])
-    exact = (returncode == 0 and report.get('status') == 'pass'
-        and report.get('original_stable') is True and report.get('exact_match') is True
-        and len(original) == 2)
-    inferred = (exact and all(row.get('status') == 'ok' for row in original)
-        and report.get('native', {}).get('status') == 'ok')
-    return exact, inferred
-
-
-def acceptance_failures(results):
-    failures = [f"{row['mode']}/{row['audio']}" for row in results if row.get('exact_parity') is not True]
-    expected = {(mode, name) for mode in ('vad', 'asr')
-        for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence')}
-    if len(results) != 8 or {(row['mode'], row['audio']) for row in results} != expected:
-        failures.append('corpus/incomplete-or-duplicate-cases')
-    # Exact matching rejection is valid behavior, but cannot prove weighted ASR.
-    if not any(row['mode'] == 'asr' and row['audio'] != 'silence'
-            and row.get('exact_parity') is True and row.get('successful_inference') is True
-            for row in results):
-        failures.append('weighted-asr/no-successful-non-silence-inference')
-    return failures
 
 
 def main():
@@ -146,7 +124,7 @@ def main():
         'native_binary': str(binary), 'native_binary_sha256': digest(binary),
         'ort_library': str(runtime), 'ort_sha256': digest(runtime),
         'vad_model': str(vad), 'vad_sha256': digest(vad),
-        'rustflags': os.environ.get('RUSTFLAGS'), 'device': 'cpu', 'threads': 2, 'seed': 42,
+        'rustflags': os.environ.get('RUSTFLAGS'), 'device': 'cpu', 'threads': THREADS, 'seed': SEED,
         'reference_sources': {str(path): digest(path) for path in (Path(__file__),
             Path('rust/reference/asr_audio_fixture.py'), Path('rust/reference/asr_parity.py'))},
         'fixture_tools': {name: {'path': str(Path(shutil.which(name)).resolve(strict=True)),
@@ -161,11 +139,9 @@ def main():
             or native_runtime.get('native_math', {}).get('status') != 'ok'
             or native_runtime.get('native_math', {}).get('selftest', {}).get('finite') is not True):
         raise RuntimeError('Native engine/math runtime acceptance failed')
-    info = HfApi().model_info('Systran/faster-whisper-tiny', files_metadata=True)
-    if not re.fullmatch('[0-9a-f]{40}', info.sha):
-        raise RuntimeError(f'Invalid official model revision {info.sha}')
+    info = pinned_model_info(HfApi())
     write_json(evidence / 'model-revision.json', {
-        'repository': 'Systran/faster-whisper-tiny', 'revision': info.sha,
+        'repository': MODEL, 'revision': info.sha,
         'source': 'https://huggingface.co/Systran/faster-whisper-tiny',
         'files': [vars(row) for row in info.siblings],
     })
@@ -181,35 +157,48 @@ def main():
         for file in sorted(model.iterdir()) if file.is_file()
     })
     results = []
+
+    def checkpoint():
+        failures = acceptance_failures(results)
+        temporary = evidence / 'summary.tmp'
+        write_json(temporary, {'platform': 'windows-x86_64', 'device': 'cpu',
+            'profile': 'release', 'model': MODEL, 'revision': info.sha,
+            'cases': results, 'failures': failures})
+        temporary.replace(evidence / 'summary.json')
+        return failures
+
+    checkpoint()
     for mode in ('vad', 'asr'):
-        for name in ('mandarin-short', 'mandarin-pauses', 'mandarin-long', 'silence'):
+        for name in AUDIO_NAMES:
             folder = evidence / mode / name
             common = ['--rust-binary', binary, '--model-dir', model, '--audio', corpus / f'{name}.wav',
                 '--vad-model', vad, '--runtime', runtime]
             command = [sys.executable, 'rust/reference/asr_parity.py', *common,
-                '--threads', '2', '--seed', '42', '--output-dir', folder]
+                '--threads', str(THREADS), '--seed', str(SEED), '--output-dir', folder]
             if mode == 'vad':
                 command.append('--vad-only')
             try:
-                outcome = run(command, folder / 'comparison', required=False)
+                outcome = run(command, folder / 'comparison', timeout=CASE_TIMEOUT, required=False)
                 report = json.loads((folder / 'asr-parity.json').read_text(encoding='utf-8'))
                 exact, inferred = classify_case(report, outcome.returncode)
                 results.append({'mode': mode, 'audio': name, 'returncode': outcome.returncode,
                     'exact_parity': exact, 'successful_inference': inferred,
                     'report': str(folder / 'asr-parity.json')})
-                if not exact:
-                    if mode == 'asr':
-                        run([sys.executable, 'rust/reference/asr_feature_compare.py', *common,
-                            '--output-dir', evidence / 'diagnostic' / name,
-                            '--original-report', folder / 'asr-parity.json'],
-                            evidence / 'diagnostic' / name / 'comparison', required=False)
             except Exception as error:
                 results.append({'mode': mode, 'audio': name, 'exact_parity': False,
                     'successful_inference': False, 'error': repr(error)})
+            checkpoint()
+            report_path = folder / 'asr-parity.json'
+            if mode == 'asr' and not results[-1]['exact_parity'] and report_path.is_file():
+                try:
+                    run([sys.executable, 'rust/reference/asr_feature_compare.py', *common,
+                        '--output-dir', evidence / 'diagnostic' / name,
+                        '--original-report', report_path],
+                        evidence / 'diagnostic' / name / 'comparison', timeout=DIAGNOSTIC_TIMEOUT, required=False)
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    results[-1]['diagnostic_error'] = repr(error)
+                    checkpoint()
     failures = acceptance_failures(results)
-    write_json(evidence / 'summary.json', {'platform': 'windows-x86_64', 'device': 'cpu',
-        'model': 'official tiny', 'revision': info.sha, 'cases': results, 'failures': failures,
-        'scope': 'All authored fixtures compare exact behavior, including stable expected rejections, original twice versus native; at least one non-silence ASR fixture must recognize successfully. No hardware audio, microphone, GPU, live-provider or full-application acceptance.'})
     if failures:
         raise RuntimeError('Exact Windows ASR acceptance failed: ' + ', '.join(failures))
     print('PASS: 4 Windows ASR + 4 real Silero VAD exact behavior comparisons, original twice; successful non-silence weighted inference verified.')
