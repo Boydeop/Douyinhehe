@@ -297,11 +297,14 @@ try {
     $mathRuntime = Join-Path $WorkRoot 'asr-math-runtime-build'
     Invoke-Native cargo @('run','--locked','--release','--target',$target,'--manifest-path','rust/asr-math/tools/Cargo.toml','--','--output',$mathRuntime,'--cache',(Join-Path $Cache 'math-wheels'))
     $previousTestBridge = [Environment]::GetEnvironmentVariable('DOUYINHEHE_CT2_BRIDGE','Process')
+    $previousTestMath = [Environment]::GetEnvironmentVariable('DOUYINHEHE_ASR_MATH_RUNTIME','Process')
     try {
         $env:DOUYINHEHE_CT2_BRIDGE = Join-Path $ct2Runtime 'douyin_ct2_bridge.dll'
+        $env:DOUYINHEHE_ASR_MATH_RUNTIME = Join-Path $mathRuntime 'asr-math-runtime.json'
         Invoke-Native cargo @('test','--locked','--target',$target,'--manifest-path','rust/media/Cargo.toml','--features','native-asr','--lib','models::asr::tests','--','--test-threads=1')
     } finally {
         [Environment]::SetEnvironmentVariable('DOUYINHEHE_CT2_BRIDGE',$previousTestBridge,'Process')
+        [Environment]::SetEnvironmentVariable('DOUYINHEHE_ASR_MATH_RUNTIME',$previousTestMath,'Process')
     }
 
     $ct2Evidence = Join-Path $Evidence 'ct2-engine-build'
